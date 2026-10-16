@@ -166,7 +166,7 @@ The blog now lives at `/blog/` on the main site. In this order (don't delete bef
   - `/authors/:author` → `https://levelzenergy.co.uk/blog/author/:author/`
   - `/sitemap.xml` → `https://levelzenergy.co.uk/sitemap.xml`
   - anything else → `https://levelzenergy.co.uk/blog/`
-  Either (a) point the `blog.` DNS at Netlify, add it as a domain alias on the site, and add the matching `[[redirects]]` (host-specific, `force = true`) to `netlify.toml`; or (b) temporarily put an `.htaccess` with those RewriteRules on the current blog host. The ready-made rules are in the old package `D:\levelz-energy-website-main-with-blog (1).zip` (`netlify.toml` blog section and `blog-redirects.htaccess`).
+  Either (a) point the `blog.` DNS at Netlify and add it as a domain alias on the site (the host-specific `[[redirects]]` are now in `netlify.toml`, added 2026-10-16, every old sitemap URL checked); or (b) temporarily put an `.htaccess` with those RewriteRules on the current blog host. The ready-made rules are in the old package `D:\levelz-energy-website-main-with-blog (1).zip` (`netlify.toml` blog section and `blog-redirects.htaccess`).
 - [ ] Test a few old URLs return 301 to the right new pages.
 - [ ] Download a backup of the old blog's FTP files and database, then delete the FTP content for the blog subdomain (owner does this; it's no longer needed).
 - [ ] Keep the redirects in place for at least a year (option a keeps them free on Netlify); then the `blog.` DNS record can be removed.

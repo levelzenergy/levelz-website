@@ -248,6 +248,42 @@
   status = 301
   force = true
 
+# ---------------------------------------------------------------------------
+# Old blog subdomain -> /blog/ on the main site (every URL in the old blog's
+# sitemap checked against a real page, 2026-10-16). Same condition as above:
+# blog.levelzenergy.co.uk must point at Netlify and be a domain alias here.
+# First match wins, so the most specific rules come first.
+# ---------------------------------------------------------------------------
+[[redirects]]
+  from = "https://blog.levelzenergy.co.uk/guides/:category/:slug"
+  to = "https://levelzenergy.co.uk/blog/:slug/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://blog.levelzenergy.co.uk/guides/:category"
+  to = "https://levelzenergy.co.uk/blog/category/:category/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://blog.levelzenergy.co.uk/authors/:author"
+  to = "https://levelzenergy.co.uk/blog/author/:author/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://blog.levelzenergy.co.uk/sitemap.xml"
+  to = "https://levelzenergy.co.uk/sitemap.xml"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://blog.levelzenergy.co.uk/*"
+  to = "https://levelzenergy.co.uk/blog/"
+  status = 301
+  force = true
+
 # Keep generated image sizes between deploys so builds stay fast.
 [[plugins]]
   package = "netlify-plugin-cache"
