@@ -17,8 +17,8 @@
                               // not "Custom HTML" tags.
   var GA4_ID = '';            // e.g. 'G-XXXXXXXXXX'
   var PIXEL_ID = '';          // e.g. '1234567890'
-  var UPPROMOTE_SRC = '';     // UpPromote third-party tracking script URL
-  var CONSENT_VERSION = 2;    // bump when the privacy policy's cookie section changes
+  var UPPROMOTE_SRC = 'https://pixel.uppromote.com/collect/v1/collect?shop=cmr4st-qf.myshopify.com';     // UpPromote third-party tracking script URL
+  var CONSENT_VERSION = 3;    // bump when the privacy policy's cookie section changes
   var KEY = 'lz-consent-v2';
   var MAX_AGE = 365 * 24 * 60 * 60 * 1000;
 
@@ -83,7 +83,9 @@
   function purge(c) {
     var names = [];
     if (!c.a) names.push(/^_ga/, /^_gid$/, /^_gat/);
-    if (!c.m) names.push(/^_fbp$/, /^_fbc$/, /^sca_/, /^uppromote/i);
+    if (!c.m) names.push(/^_fbp$/, /^_fbc$/, /^sca_/, /^scaaf_/, /^_up_/, /^up_uppromote/, /^uppromote/i);
+    /* UpPromote keeps copies in browser storage too. */
+    if (!c.m) { try { Object.keys(localStorage).forEach(function (k) { if (/^(scaaf_|_up_|__up_|up_uppromote)/.test(k)) del(k); }); } catch (e) {} }
     if (!names.length) return;
     var host = location.hostname.split('.');
     var domains = [''];
@@ -119,8 +121,8 @@
     box.innerHTML =
       '<h2 id="lzc-title"' + (withSettings ? '' : ' class="sr-only"') + '>Cookies</h2>' +
       (withSettings
-        ? '<p>We use essential storage so the basket and game work, and our own site analytics to see which pages and buttons help (switch it off below). With your OK we also use Google Analytics, and marketing cookies to measure ads and affiliate links. <a href="/privacy#cookies">Cookie details</a></p>'
-        : '<p>We measure how our site is used ourselves: private, never shared or used for ads. Can we also use optional cookies for analytics and ads? <a href="/privacy#cookies">Cookie details</a></p>') +
+        ? '<p>We use essential storage so the basket and game work, and our own site analytics to see which pages and buttons help (switch it off below). With your OK we also use Google Analytics, and marketing cookies to measure ads and affiliate links. If you came here through a creator’s link, our affiliate partner UpPromote has already noted it so the creator gets credit. <a href="/privacy#cookies">Cookie details</a></p>'
+        : '<p>We measure how our site is used ourselves: private, never shared or used for ads. Can we also use optional cookies for analytics and ads? If you came through a creator’s link, UpPromote has noted it so they get credit. <a href="/privacy#cookies">Cookie details</a></p>') +
       '<div class="lzc-opts"' + (withSettings ? '' : ' hidden') + '>' +
       '<label><input type="checkbox" checked disabled> Essential <span>Always on: basket, cookie choice, game scores</span></label>' +
       '<label><input type="checkbox" data-c="s"' + (c.s !== false ? ' checked' : '') + '> Site analytics <span>Our own, on this site only: which pages and buttons are used, so we can improve the site. Never shared or used for ads.</span></label>' +

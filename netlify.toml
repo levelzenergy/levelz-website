@@ -19,12 +19,12 @@
 # Shopify's "Buy with Shop Pay" button (cdn.shopify.com script, shop.app),
 # and Google Tag Manager + its preview/debug mode (tagassistant.google.com).
 # 'unsafe-inline' is for style attributes only; no inline scripts run.
-# Add UpPromote's script host to script-src/connect-src when you paste it in.
+# UpPromote (affiliate tracking): *.uppromote.com allowed in script-src, img-src and connect-src.
 # ---------------------------------------------------------------------------
 [[headers]]
   for = "/*"
   [headers.values]
-    Content-Security-Policy = "default-src 'self'; script-src 'self' https://cdn.shopify.com https://www.googletagmanager.com https://tagassistant.google.com https://connect.facebook.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.shopify.com https://www.google-analytics.com https://www.googletagmanager.com https://www.facebook.com; font-src 'self'; connect-src 'self' https://*.myshopify.com https://cdn.shopify.com https://shop.app https://www.googletagmanager.com https://tagassistant.google.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.facebook.com; frame-src https://shop.app https://tagassistant.google.com https://www.googletagmanager.com; form-action 'self' https://*.myshopify.com https://shop.levelzenergy.co.uk; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://cdn.shopify.com https://www.googletagmanager.com https://tagassistant.google.com https://connect.facebook.net https://*.uppromote.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.shopify.com https://www.google-analytics.com https://www.googletagmanager.com https://www.facebook.com https://*.uppromote.com; font-src 'self'; connect-src 'self' https://*.myshopify.com https://cdn.shopify.com https://shop.app https://www.googletagmanager.com https://tagassistant.google.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.facebook.com https://*.uppromote.com; frame-src https://shop.app https://tagassistant.google.com https://www.googletagmanager.com; form-action 'self' https://*.myshopify.com https://shop.levelzenergy.co.uk; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
