@@ -106,6 +106,9 @@ Owner works plan-first: evaluate and plan before big changes, then implement. Br
 - Squad carousel cards (home "Meet our creator squad" and each profile's "More of the squad") use tall photos from `squadImage` (`src/assets/creators/vertical/`; abicoops, depthplayscod, northernsausage, trisp still on their old `image` until tall versions arrive).
 - Homepage "Loved by" carousel has its own photos (`lovedImage` in `creators.js`, files in `src/assets/creators/loved/`); other pages keep `image`. marzgaming02 and thejameslife removed everywhere (12 creators).
 
+- **Went live 2026-10-16:** Shopify primary domain `shop.levelzenergy.co.uk` (checkout links confirmed on it), then Cloudflare DNS: apex CNAME (flattened) `apex-loadbalancer.netlify.com`, `www` CNAME `levelz.netlify.app`, both DNS only; Netlify certificate covers apex + www, www 301s to apex. Checked: home page, `/api/scores` 200, `/gummies.html` 301 to `/gummies`.
+- DNS notes for later: SPF (`v=spf1 ip4:5.134.14.166 include:spf.myukcloud.com include:spf.protection.outlook.com -all`) doesn't include Google although MX is Google Workspace; Brevo DKIM records exist (likely the newsletter platform); leftover `_acme-challenge` TXT, cPanel host records (5.134.14.166) and `testing.`/`new.`/`old.`/`sign.` subdomains to review.
+
 ## Shopify original DNS (backup, before moving the domain to Netlify)
 - `levelzenergy.co.uk` A `23.227.38.65`
 - `www.levelzenergy.co.uk` CNAME `shops.myshopify.com`
