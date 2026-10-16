@@ -167,3 +167,7 @@ The portal now lives at `/brand/`. Host-specific 301s are already in `netlify.to
 - TikTok's developer logo pack says logos need prior written permission; owner was told, chose to use the official icon.
 - (Done 2026-10-16) Legacy React site removed and the Eleventy site moved to the repo root; Netlify base directory is blank. The old site is in git history (first commit on levelzenergy/levelz-website).
 - Optional later: embedded Shopify login via Customer Account API (reported ~60-day order history limit for headless — check with Shopify first).
+
+## Git
+- Never add Claude/Anthropic attribution (no Co-Authored-By trailer, no "Generated with Claude Code") to commits or PRs.
+- Commit as the repo-local identity `levelzenergy <342893990+levelzenergy@users.noreply.github.com>`; Netlify (free plan, one contributor) only builds commits from that linked account.
