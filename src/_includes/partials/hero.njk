@@ -13,7 +13,7 @@
           {%- for pass in [0, 1] %}{% for c in creators %}
           <li{% if pass %} aria-hidden="true"{% endif %}>
             <a href="/creators/{{ c.slug }}/"{% if pass %} tabindex="-1"{% endif %}>
-              <span class="loved__ring">{{ cm.avatar(c, "loved__img", "128", "64px") }}</span>
+              <span class="loved__ring">{{ cm.avatar(c, "loved__img", "128", "64px", c.lovedImage) }}</span>
               <span class="px loved__handle">{{ cm.label(c) }}</span>
             </a>
           </li>

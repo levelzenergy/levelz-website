@@ -15,7 +15,7 @@ Owner works plan-first: evaluate and plan before big changes, then implement. Br
   - `site.js` company details (address, phone, email, trademark notice), social links, footer links
   - `arcade.js` flavours, power-ups, crew, marquee text, narrator lines
   - `product.js` product page gallery, specs, actives, how-to-use, "read this bit properly" rules
-  - `creators.js` the 14 creator/streamer partners (photo, bio, channel links)
+  - `creators.js` the 12 creator/streamer partners (photo, bio, channel links)
   - `blogConfig.json` blog categories, authors, CTA, link targets for `{{EXT:key:text}}`
   - `shopify.js` Storefront API settings (blank until Shopify details arrive)
   - `guides.js` which blog post explains each ingredient
@@ -67,7 +67,7 @@ Owner works plan-first: evaluate and plan before big changes, then implement. Br
 - Shopify Storefront API cart + checkout hand-off coded (waiting for credentials); basket persists across pages; Account link appears once `accountUrl` is set.
 - GDPR consent rebuild + privacy policy rewrite (cookie table, transfers, accounts, subscriptions, affiliates).
 - Accessibility: basket drawer as proper dialog, narrator (bottom-left, no timeout), game keyboard only when focused, blink stops after 4s, skip links, landmarks, labels, errors, autocomplete.
-- Content/design amends: new hero (Loved-by creator carousel with pixel circles, centred main block, marquee inside first screen), new nav + logo, social icons, 18px white copy, team cards tinted, creator squad carousel + 14 creator profile pages, Kumo game copy + shared all-time score and top-ten board, contact page with form and company details, trademark notice, "Read this bit properly" cards, ® everywhere.
+- Content/design amends: new hero (Loved-by creator carousel with pixel circles, centred main block, marquee inside first screen), new nav + logo, social icons, 18px white copy, team cards tinted, creator squad carousel + 12 creator profile pages, Kumo game copy + shared all-time score and top-ten board, contact page with form and company details, trademark notice, "Read this bit properly" cards, ® everywhere.
 
 ## Done in session 2 (2026-10-14)
 - Brand portal moved from the PHP subdomain into `/brand/` and reskinned onto the site's design system (site header/footer + portal tabs). Colour and Typography guidance rewritten for the current tokens/fonts; eyebrow tags removed; loader screen and Google Fonts dropped; agreement gate kept structurally identical (now a proper modal dialog). Footer link added.
@@ -83,7 +83,7 @@ Owner works plan-first: evaluate and plan before big changes, then implement. Br
 - High-score names: `src/js/profanity.js` (LDNOOBW English list, CC BY 4.0, curated + UK slang; CONTAINS / WHOLE / SAFE lists). Checked in the game (error message) and in `scores.mjs` (rude name → score kept, no name; stored rude names hidden on read).
 
 - Crew (≤560px): odd last card (Rich) centred. Crew setup/session box is a pop-up on phones (≤760px, `home.js`); inline as before on desktop.
-- Creator carousel arrows are inline SVG (◀/▶ showed as emoji on iPhone); @handles wrap. Creator bios no longer shown on profile pages (owner decision); all 14 profiles are now indexable and in the sitemap.
+- Creator carousel arrows are inline SVG (◀/▶ showed as emoji on iPhone); @handles wrap. Creator bios no longer shown on profile pages (owner decision); all 12 profiles are now indexable and in the sitemap.
 - Home page "Read up before you level up": 3 blog cards (no-crash, are energy gummies safe, L-theanine + caffeine), picked by slug in `index.njk`.
 
 - **First-party analytics + "Levelz HQ" dashboard (Phase 1)** at `/admin/` (hidden like the brand portal: noindex meta + `X-Robots-Tag`, not linked, not in robots.txt/sitemap). Owner decision: runs for all visitors without consent (PECR analytics exemption, DUAA 2025): never shared, no ads, no IPs, opt-out switch "Site analytics" in cookie Settings + Global Privacy Control respected. GA4/Meta/UpPromote stay opt-in. Consent version bumped to 2.

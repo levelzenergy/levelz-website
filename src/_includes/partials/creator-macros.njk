@@ -1,7 +1,8 @@
 {#- Creator avatar: their photo, or a branded initial until a photo is added. -#}
-{% macro avatar(c, cls = "", widths = "160", sizes = "80px") -%}
-{%- if c.image -%}
-<img class="{{ cls }}" src="{{ c.image }}" alt="" eleventy:widths="{{ widths }}" sizes="{{ sizes }}">
+{% macro avatar(c, cls = "", widths = "160", sizes = "80px", src = "") -%}
+{%- set pic = src or c.image -%}
+{%- if pic -%}
+<img class="{{ cls }}" src="{{ pic }}" alt="" eleventy:widths="{{ widths }}" sizes="{{ sizes }}">
 {%- else -%}
 <span class="{{ cls }} creator-ph" aria-hidden="true"><span class="px">{{ (c.handle or c.name) | first | upper }}</span></span>
 {%- endif -%}

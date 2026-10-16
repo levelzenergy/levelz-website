@@ -15,7 +15,7 @@ const POSTS = [
   ["energy-gummies-vs-energy-powder-tubs", 2], ["energy-gummies-vs-powder-tub-brands", 1], ["vegan-gluten-free-energy-gaming", 1],
   ["ready-to-eat-vs-mix-it-yourself-gaming-energy", 1],
 ].map(([s, w]) => [`/blog/${s}/`, w]);
-const CREATORS = ["abicoops", "marzgaming02", "tobiasdafirst", "trisp", "thejameslife", "lilgoona", "depthplayscod", "northernsausage", "faizye", "stingzy"];
+const CREATORS = ["abicoops", "tobiasdafirst", "trisp", "lilgoona", "depthplayscod", "northernsausage", "faizye", "stingzy"];
 const SECTIONS = {
   "/": ["shop", "flavours", "arcade", "powerups", "crew", "creators", "blog", "squad"],
   "/gummies": ["phero", "inside", "facts", "how", "guides"],

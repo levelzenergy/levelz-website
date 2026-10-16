@@ -323,11 +323,9 @@ export default {
     { name: "aidenshack", image: "aidenshack.JPG", type: "Streamer" },
     { name: "depthplayscod", image: "depthplayscod.JPG", type: "Streamer" },
     { name: "lilgoona", image: "lilgoona.jpeg", type: "Streamer" },
-    { name: "marzgaming02", image: "marzgaming02.JPG", type: "Streamer" },
     { name: "nathanyeadon", image: "nathanyeadon.jpeg", type: "Streamer" },
     { name: "tobiasdafirst", image: "tobiasdafirst.JPG", type: "Streamer" },
     { name: "trisp", image: "trisp.JPG", type: "Streamer" },
-    { name: "the_jameslife", image: "thejameslife.JPG", type: "Streamer" },
     { name: "northernsausagettv", image: "northernsausage.JPG", type: "Streamer" },
   ],
 
