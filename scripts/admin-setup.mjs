@@ -1,5 +1,5 @@
 /* Makes the Netlify environment variables for the /admin/ login.
-   Run in v2/:
+   Run in the repo root:
      npm run admin:setup                       asks for a password, with 2FA
      npm run admin:setup -- --generate         makes a strong password for you
      npm run admin:setup -- --generate --no-2fa   ...and no 2FA (testing only)
@@ -53,7 +53,7 @@ if (generate) {
     `Put the password in your password manager, paste the variables into Netlify, then delete this file.\n\n` +
     `PASSWORD: ${pw}\n${twoFa ? "" : "2FA: off (testing). Leave ADMIN_TOTP_SECRET out of Netlify.\n"}` +
     `\nNetlify environment variables (scope: Functions):\n${lines.join("\n")}\n${totpNote}`, { mode: 0o600 });
-  console.log(`Written to v2/${file} (not published, git-ignored). ${twoFa ? "" : "2FA is off."}`);
+  console.log(`Written to ${file} (not published, git-ignored). ${twoFa ? "" : "2FA is off."}`);
 } else {
   console.log("\nPaste these into Netlify (Environment variables, scope: Functions):\n\n" + lines.join("\n") + "\n" + totpNote);
 }

@@ -1,7 +1,7 @@
 /* Brand portal export for brand.levelzenergy.co.uk (static files on the
    CloudPanel / nginx host, behind Cloudflare).
-   Run in v2/:  npm run brand:export   (production build, then export)
-   Output: v2/brand-export/ — upload EVERYTHING inside it to the subdomain's
+   Run in the repo root:  npm run brand:export   (production build, then export)
+   Output: brand-export/ — upload EVERYTHING inside it to the subdomain's
    web root. The server rules (noindex header, caching, old PHP redirects) live
    in the nginx vhost, not in the files: see scripts/brand-nginx.conf.
 
@@ -74,7 +74,7 @@ const README = `LEVELZ BRAND PORTAL — upload to brand.levelzenergy.co.uk
 
 1. First time only: in CloudPanel, Sites > brand.levelzenergy.co.uk > Vhost,
    replace the first server { } block with the one in
-   v2/scripts/brand-nginx.conf, and save. It serves the portal straight from
+   scripts/brand-nginx.conf, and save. It serves the portal straight from
    disk, keeps every page, image and the ZIP out of search engines, and
    redirects old links like /assets.php.
 2. Upload EVERYTHING in this folder to the subdomain's web root (overwrite).
@@ -161,6 +161,6 @@ await fs.writeFile(path.join(OUT, "README-UPLOAD.txt"), README);
 
 const total = (await walk(OUT)).length;
 const bytes = (await Promise.all((await walk(OUT)).map((f) => fs.stat(f).then((s) => s.size)))).reduce((a, b) => a + b, 0);
-console.log(`Brand portal exported to v2/brand-export/: ${pages} pages, ${total} files, ${(bytes / 1048576).toFixed(1)} MB (version ${STAMP}).`);
+console.log(`Brand portal exported to brand-export/: ${pages} pages, ${total} files, ${(bytes / 1048576).toFixed(1)} MB (version ${STAMP}).`);
 console.log(`Links to new-site pages now go to ${LIVE}: ${[...sentLive.keys()].sort().join(", ") || "none"}`);
 console.log("Upload everything inside it to brand.levelzenergy.co.uk, then purge Cloudflare. Server rules: scripts/brand-nginx.conf. See README-UPLOAD.txt.");

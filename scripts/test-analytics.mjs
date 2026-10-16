@@ -1,6 +1,6 @@
 /* End-to-end check of the analytics back end, without Netlify:
    collector -> checkout pixel -> order webhook -> summary -> admin login -> data.
-   Uses a temporary folder instead of Netlify Blobs. Run in v2/: npm run test:analytics */
+   Uses a temporary folder instead of Netlify Blobs. Run in the repo root: npm run test:analytics */
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";

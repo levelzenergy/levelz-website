@@ -7,12 +7,10 @@ Owner works plan-first: evaluate and plan before big changes, then implement. Br
 
 | Path | What |
 |---|---|
-| `v2/` | **The current site.** Eleventy 3 + plain ES-module JavaScript (no React, no framework). This is what gets deployed. |
-| repo root (`index.html`, `home.js`, `gummies.js`, `arcade.css`, …) | The **old** React-compiled site, kept untouched for comparison. Delete once v2 is live. |
-| `replacement images/` | New WebPs from the owner (two files, `gummies-berry-crop.webp` and `gummies-white.webp`, are corrupt/all null bytes and need re-exporting). Not wired in yet — owner will supply final images. |
-| `.claude/launch.json` | Preview servers: `v2` (Eleventy, port 8080) and `legacy` (old site, port 8001). |
+| repo root | **The site.** Eleventy 3 + plain ES-module JavaScript (no React, no framework). This is what gets deployed. |
+| `.claude/launch.json` | Preview servers: `site` (Eleventy, port 8080), `site-built`, `analytics-local`, `brand-export`. |
 
-### Inside `v2/`
+### Layout (repo root)
 - `src/_data/` — **edit content here once, every page updates**:
   - `site.js` company details (address, phone, email, trademark notice), social links, footer links
   - `arcade.js` flavours, power-ups, crew, marquee text, narrator lines
@@ -31,12 +29,12 @@ Owner works plan-first: evaluate and plan before big changes, then implement. Br
   - `src/brand/media/` downloadable originals (`/brand/media/`); `src/brand/partners/` showcase streamer photos (`/brand/partners/`) — **never in the ZIP, by owner decision**.
   - `lib/brandpack.js` renders on build (cached in `.cache/brand-pack`, only re-rendered when inputs change): 2000px PNGs of every vector logo, logo-on-colour 1080² SVG/PNG, banner backgrounds (7 colourways × 6 sizes, SVG/PNG) → `/brand/pack/`. Then the "Download all" ZIP (`lib/zip.js`, cached in `.cache/brand-zip`) is built from `packManifest()`: listed groups + generated files + other files in `media/` + README. ~200 files, ~30MB.
   - `eleventy.config.js` imports `brandPortal.js`, so **restart the dev server after editing it** for the pack/ZIP to update.
-  - **FTP copy for brand.levelzenergy.co.uk** (temporary, so partners can use it without the new site being public): `npm run brand:export` makes a production build in `.cache/brand-build` and writes `v2/brand-export/` (git-ignored) — portal at the root, only the CSS/JS/fonts/images it uses, links to new-site pages sent to the live `levelzenergy.co.uk` home, new-site menu/basket/footer links hidden (`export.css`), no analytics (track.js stub) or cookie banner, and `README-UPLOAD.txt`. Re-run and re-upload after portal changes. The Netlify `brand.` redirects in `netlify.toml` only matter if that DNS ever points at Netlify. Host facts (2026-10-15): CloudPanel **nginx** (+ Varnish) behind Cloudflare, so no `.htaccess`; the vhost's static rule sent `expires max` (old 404s from mid-upload got stuck in caches). Server rules now live in `v2/scripts/brand-nginx.conf` (paste over the first server block in CloudPanel's Vhost editor): static files from disk, X-Robots-Tag noindex on everything, 7-day file caching, ZIP 1h, old `.php` redirects. Every export also stamps a new `?v=` on all scripts, styles and JS imports; purge Cloudflare after uploading.
+  - **FTP copy for brand.levelzenergy.co.uk** (temporary, so partners can use it without the new site being public): `npm run brand:export` makes a production build in `.cache/brand-build` and writes `brand-export/` (git-ignored) — portal at the root, only the CSS/JS/fonts/images it uses, links to new-site pages sent to the live `levelzenergy.co.uk` home, new-site menu/basket/footer links hidden (`export.css`), no analytics (track.js stub) or cookie banner, and `README-UPLOAD.txt`. Re-run and re-upload after portal changes. The Netlify `brand.` redirects in `netlify.toml` only matter if that DNS ever points at Netlify. Host facts (2026-10-15): CloudPanel **nginx** (+ Varnish) behind Cloudflare, so no `.htaccess`; the vhost's static rule sent `expires max` (old 404s from mid-upload got stuck in caches). Server rules now live in `scripts/brand-nginx.conf` (paste over the first server block in CloudPanel's Vhost editor): static files from disk, X-Robots-Tag noindex on everything, 7-day file caching, ZIP 1h, old `.php` redirects. Every export also stamps a new `?v=` on all scripts, styles and JS imports; purge Cloudflare after uploading.
 - `netlify/functions/scores.mjs` — shared game scores (all-time record + top-ten board) at `/api/scores`, stored in Netlify Blobs
 - `lib/brand.js` — adds ® automatically (see rules below)
 - `netlify.toml` — build, security headers/CSP, caching, redirects from old URLs, functions dir, build cache plugin
 
-## Commands (run in `v2/`)
+## Commands (run in ``)
 - `npm run dev` — local preview at http://localhost:8080 with live reload (no GitHub needed)
 - `npm run build` — production build into `_site/` (Netlify runs this itself)
 - **Restart the dev server after editing `eleventy.config.js`** — config changes aren't hot-reloaded.
@@ -62,7 +60,7 @@ Owner works plan-first: evaluate and plan before big changes, then implement. Br
 - **GDPR:** `consent.js` — separate Analytics/Marketing choices, equal "Reject all", versioned + timestamped consent, deletes tracking cookies on withdrawal. GA4/Pixel/UpPromote only load after consent.
 
 ## Done in session 1 (2026-10-14)
-- Rebuilt the React site as Eleventy + plain JS in `v2/`, pixel-matched, then: removed loading screen, colour-blind mode, age gate, prototype checkout, fake "code sent" newsletter message, game discount codes and game email capture.
+- Rebuilt the React site as Eleventy + plain JS in ``, pixel-matched, then: removed loading screen, colour-blind mode, age gate, prototype checkout, fake "code sent" newsletter message, game discount codes and game email capture.
 - Speed: home 4.9MB → ~0.5MB, gummies 4.3MB → ~0.2MB; responsive AVIF/WebP, self-hosted fonts, one CSS file, no framework.
 - Security headers + CSP, redirects from old `.html`/product URLs, Netlify Forms (newsletter "squad", "contact").
 - Blog (16 posts) migrated from the old static generator into Eleventy and reskinned; categories, authors, pagination, RSS, sitemap, llms.txt, FAQ schema; internal linking both ways.
@@ -95,14 +93,14 @@ Owner works plan-first: evaluate and plan before big changes, then implement. Br
   - Dashboard: `src/admin.njk`, `src/js/admin.js`, `src/css/admin.css` (published by `admin.11ty.js`, not in site.css).
   - Also tracked: every link/button click or tap (named `section:text` or `data-track`), rage clicks (3+ in 0.8s same spot), dead clicks (taps on images/cards/pouches), device type (UA-based phone/tablet/desktop), OS, browser incl. Instagram/TikTok/Facebook in-app. Dashboard has Devices (visits + visitors split) and Frustration panels.
   - GTM-ready: `track.js` pushes GA4-style events to `window.dataLayer` (lz_page, view_item, add_to_cart, view_cart, begin_checkout, generate_lead, lz_click, lz_outbound, lz_rage_click, lz_dead_click, lz_section_view, lz_game_start/over, lz_consent). `GTM_ID` in `consent.js` loads GTM only after analytics or marketing consent; set GA4/Meta up inside GTM and leave `GA4_ID`/`PIXEL_ID` blank. CSP blocks inline scripts, so use GTM tag templates, not Custom HTML. Purchase events come from Shopify's own GA4/Meta integration (checkout is on Shopify).
-  - 2FA is optional: no `ADMIN_TOTP_SECRET` = password only (currently the plan for testing). `npm run admin:setup -- --generate --no-2fa` writes `v2/.admin-credentials.txt` (git-ignored, not published).
+  - 2FA is optional: no `ADMIN_TOTP_SECRET` = password only (currently the plan for testing). `npm run admin:setup -- --generate --no-2fa` writes `.admin-credentials.txt` (git-ignored, not published).
   - Tests: `npm run test:analytics` (38 checks). Local preview with functions: launch config `analytics-local` (`node scripts/local-server.mjs`, port 8095, local password in the script header).
   - **Demo data switch** in the dashboard header (`?demo=1`, `netlify/lib/demo.mjs`): made-up but realistic visits (~2.5% buying) on the real pages, buttons, sections, creators and discount codes, generated on the fly through the real `summarise()`; never stored, real data untouched, clearly bannered. Shown as a prompt when there's no real data yet. Also a "How to read this dashboard" guide at the top. Phase 2 (Search Console/Bing data, blog return, frustration signals, page speed, quest cards) and Phase 3 (A/B tests) not built.
 
 ## Still to do (next sessions)
 
 ### Owner to supply / set up
-**Shopify** (`v2/src/_data/shopify.js`)
+**Shopify** (`src/_data/shopify.js`)
 - [ ] Store domain (`xxxx.myshopify.com`)
 - [ ] Headless sales channel → public Storefront API token + API version
 - [ ] Variant IDs for Sour Mixed Berry and Sour Tropical Fruit
@@ -116,12 +114,12 @@ Owner works plan-first: evaluate and plan before big changes, then implement. Br
 - [ ] GA4 + Meta Pixel in Shopify Customer events; checkout privacy settings
 
 **Analytics dashboard (Levelz HQ)**
-- [ ] Credentials generated (2FA off for testing) in `v2/.admin-credentials.txt`: paste `ADMIN_PASSWORD_HASH` and `ADMIN_SESSION_SECRET` into Netlify env vars (Functions scope), store the password in a password manager, delete the file
+- [ ] Credentials generated (2FA off for testing) in `.admin-credentials.txt`: paste `ADMIN_PASSWORD_HASH` and `ADMIN_SESSION_SECRET` into Netlify env vars (Functions scope), store the password in a password manager, delete the file
 - [ ] Before real launch: turn 2FA on (`npm run admin:setup -- --generate`, add `ADMIN_TOTP_SECRET`)
 - [ ] GTM: create a container, put its ID in `GTM_ID` (`consent.js`), set GA4/Meta tags up inside it
 - [ ] After deploy: log in at `/admin/`, check visits appear (summaries build hourly or via Refresh)
 - [ ] Shopify order webhook (Settings › Notifications › Webhooks, "Order payment", JSON) → `https://levelzenergy.co.uk/api/shopify/orders`; signing secret → `SHOPIFY_WEBHOOK_SECRET`
-- [ ] Shopify custom pixel: paste `v2/shopify/custom-pixel.js` (Settings › Customer events), privacy "Not required"
+- [ ] Shopify custom pixel: paste `shopify/custom-pixel.js` (Settings › Customer events), privacy "Not required"
 - [ ] Legal review: mention the site analytics exemption basis (privacy policy updated)
 
 **UpPromote**
@@ -129,7 +127,7 @@ Owner works plan-first: evaluate and plan before big changes, then implement. Br
 - [ ] UpPromote cookie names + durations for the privacy cookie table
 
 **Netlify**
-- [ ] Put the project on GitHub and connect Netlify (or deploy with Netlify CLI); base directory `v2`, build `npm run build`, publish `_site`
+- [ ] Put the project on GitHub and connect Netlify (or deploy with Netlify CLI); base directory blank (site is at the repo root), build `npm run build`, publish `_site`
 - [ ] Forms: enable form detection; set email notifications for "squad" and "contact"
 - [ ] After first deploy: check `/api/scores` (game all-time + board) works
 
@@ -141,7 +139,7 @@ Owner works plan-first: evaluate and plan before big changes, then implement. Br
 - [ ] Shipping page placeholders: carrier, delivery time, cost, who pays returns, damaged-item window
 - [ ] Legal review of privacy policy + terms before launch
 - [ ] Creators (`creators.js`): photos for Nathan Yeadon, tobiasdafirst, lilgoona, aidenshack, jadaxplays, Faizye, Stingzy, Filerplays; bios + channel links (Twitch, Kick, YouTube, Instagram, TikTok, X) for all; Nathan Yeadon's @handle.
-- [ ] Final product/photography images (replace files in `v2/src/assets/…`, same names; pipeline resizes automatically). Re-export the two corrupt WebPs; a wider `gummies-spill` (~1600px) would look sharper.
+- [ ] Final product/photography images (replace files in `src/assets/…`, same names; pipeline resizes automatically). Re-export the two corrupt WebPs; a wider `gummies-spill` (~1600px) would look sharper.
 
 **Old blog subdomain (blog.levelzenergy.co.uk) — retire it**
 The blog now lives at `/blog/` on the main site. In this order (don't delete before the redirects work, or old links/Google results break):
@@ -151,14 +149,14 @@ The blog now lives at `/blog/` on the main site. In this order (don't delete bef
   - `/authors/:author` → `https://levelzenergy.co.uk/blog/author/:author/`
   - `/sitemap.xml` → `https://levelzenergy.co.uk/sitemap.xml`
   - anything else → `https://levelzenergy.co.uk/blog/`
-  Either (a) point the `blog.` DNS at Netlify, add it as a domain alias on the site, and add the matching `[[redirects]]` (host-specific, `force = true`) to `v2/netlify.toml`; or (b) temporarily put an `.htaccess` with those RewriteRules on the current blog host. The ready-made rules are in the old package `D:\levelz-energy-website-main-with-blog (1).zip` (`netlify.toml` blog section and `blog-redirects.htaccess`).
+  Either (a) point the `blog.` DNS at Netlify, add it as a domain alias on the site, and add the matching `[[redirects]]` (host-specific, `force = true`) to `netlify.toml`; or (b) temporarily put an `.htaccess` with those RewriteRules on the current blog host. The ready-made rules are in the old package `D:\levelz-energy-website-main-with-blog (1).zip` (`netlify.toml` blog section and `blog-redirects.htaccess`).
 - [ ] Test a few old URLs return 301 to the right new pages.
 - [ ] Download a backup of the old blog's FTP files and database, then delete the FTP content for the blog subdomain (owner does this; it's no longer needed).
 - [ ] Keep the redirects in place for at least a year (option a keeps them free on Netlify); then the `blog.` DNS record can be removed.
 - [ ] In Google Search Console, add/verify the main domain and submit `https://levelzenergy.co.uk/sitemap.xml`; if the blog subdomain was a separate property, leave it so Google sees the 301s.
 
 **Old brand portal subdomain (brand.levelzenergy.co.uk) — retire it**
-The portal now lives at `/brand/`. Host-specific 301s are already in `v2/netlify.toml` (`/`, each page with or without `.php`, `/media/*`, `/download-all.php` → ZIP, anything else → `/brand/`).
+The portal now lives at `/brand/`. Host-specific 301s are already in `netlify.toml` (`/`, each page with or without `.php`, `/media/*`, `/download-all.php` → ZIP, anything else → `/brand/`).
 - [ ] After v2 is live: point `brand.` DNS at Netlify and add it as a domain alias, then test a few old URLs return 301.
 - [ ] Back up then delete the old PHP portal files from the old host (owner).
 - [ ] Keep the alias + redirects for at least a year.
@@ -167,5 +165,5 @@ The portal now lives at `/brand/`. Host-specific 301s are already in `v2/netlify
 - Footer still uses the stacked logo; header uses the new combined logo — swap footer too?
 - Trading Standards: "NO CRASH", "crash-free", "all natural ingredients", "focus"/"memory and mood" style claims remain in hero, marquee, product copy and some blog posts (see old `SEO-AUDIT.md`). Owner to decide.
 - TikTok's developer logo pack says logos need prior written permission; owner was told, chose to use the official icon.
-- Cutover: when v2 is live, remove the legacy root files and move `v2/` to repo root (update Netlify base dir).
+- (Done 2026-10-16) Legacy React site removed and the Eleventy site moved to the repo root; Netlify base directory is blank. The old site is in git history (first commit on levelzenergy/levelz-website).
 - Optional later: embedded Shopify login via Customer Account API (reported ~60-day order history limit for headless — check with Shopify first).
