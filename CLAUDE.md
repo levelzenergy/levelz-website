@@ -102,7 +102,13 @@ Owner works plan-first: evaluate and plan before big changes, then implement. Br
 - Shopify wired in `src/_data/shopify.js`: store `levelz-energy.myshopify.com`, public Storefront token, variant IDs (berry 57204774142300, tropical 57283131867484), selling plan 692476871004 ("Deliver every month, 10% off", same plan on both). Basket to Shopify checkout tested from localhost.
 - **Launch blocker:** Shopify's primary domain is still `levelzenergy.co.uk`, so every `checkoutUrl` points there. Before pointing levelzenergy.co.uk at Netlify, add `shop.levelzenergy.co.uk` in Shopify (DNS CNAME) and make it the PRIMARY domain, or checkout will land on the new site and fail.
 - Fixed `lib/brand.js` adding ® inside hostnames like `levelz-energy.myshopify.com`.
+- Squad carousel cards (home "Meet our creator squad" and each profile's "More of the squad") use tall photos from `squadImage` (`src/assets/creators/vertical/`; abicoops, depthplayscod, northernsausage, trisp still on their old `image` until tall versions arrive).
 - Homepage "Loved by" carousel has its own photos (`lovedImage` in `creators.js`, files in `src/assets/creators/loved/`); other pages keep `image`. marzgaming02 and thejameslife removed everywhere (12 creators).
+
+## Shopify original DNS (backup, before moving the domain to Netlify)
+- `levelzenergy.co.uk` A `23.227.38.65`
+- `www.levelzenergy.co.uk` CNAME `shops.myshopify.com`
+Restore these if the Netlify cutover has to be rolled back. Don't touch MX/email records.
 
 ## Still to do (next sessions)
 
