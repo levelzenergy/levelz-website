@@ -17,6 +17,7 @@
 .gallery__thumb img.is-fill{object-fit:cover;padding:0}
 .phero__buy{display:flex;flex-direction:column;gap:var(--space-4)}
 .phero__title{margin:0;font-size:var(--font-size-display-l);line-height:var(--line-height-display)}
+.phero__kind{display:block;margin-top:6px;font-size:.42em;line-height:1.2;letter-spacing:.04em}
 .phero__tagline{margin:0;font-size:15px;letter-spacing:.08em;color:var(--levelz-pink)}
 .phero__blurb{margin:0;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--text-muted);text-wrap:pretty}
 .flavour-switch{display:flex;gap:var(--space-3);flex-wrap:wrap}

@@ -55,7 +55,7 @@
 /* ---- Post layout ---- */
 .post-layout{display:grid;grid-template-columns:220px minmax(0,760px);gap:var(--space-8);align-items:start}
 .toc{position:sticky;top:96px;padding:var(--space-4) 0 0;border-top:3px solid var(--ink-5)}
-.toc h2{margin:0 0 var(--space-3);font-size:10px;font-weight:400;color:var(--levelz-yellow)}
+.toc h2,.toc .toc__title{margin:0 0 var(--space-3);font-size:10px;font-weight:400;color:var(--levelz-yellow)}
 .toc ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
 .toc a{display:block;padding:4px 0 4px 12px;border-left:2px solid var(--ink-5);font-size:var(--font-size-body-s);color:var(--text-muted);text-decoration:none;line-height:1.35}
 .toc a:hover{color:var(--text-body);border-left-color:var(--levelz-pink);text-decoration:none}
@@ -65,6 +65,7 @@
 .post-head h1{margin:var(--space-3) 0 var(--space-4);font-size:var(--font-size-display-m);line-height:var(--line-height-heading);letter-spacing:var(--letter-spacing-display)}
 .byline{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:var(--font-size-body-s);color:var(--text-muted)}
 .byline a{color:var(--text-body);font-weight:600}
+.byline--review{margin-top:var(--space-2)}
 .post-hero{display:block;width:100%;height:auto;border:3px solid var(--ink-5);border-radius:var(--radius-md);box-shadow:6px 6px 0 var(--ink-0);image-rendering:auto;margin-bottom:var(--space-6)}
 
 .tldr{padding:var(--space-5);margin-bottom:var(--space-7)}

@@ -87,24 +87,32 @@
       "name": "Rich",
       "role": "Co-founder, Web & Brand",
       "bio": "Rich co-founded Levelz Energy and looks after the website and brand. He writes about format, packaging and the decisions behind the product.",
-      "meta": "Posts by Rich, co-founder of Levelz Energy, on format, brand and product decisions."
+      "meta": "Posts by Rich, co-founder of Levelz Energy, on format, brand and product decisions.",
+      "fullName": "",
+      "sameAs": []
     },
     "ian": {
       "name": "Ian",
       "role": "Co-founder, Social Media & Strategy",
       "bio": "Ian co-founded Levelz Energy and runs social and strategy. Most of these posts start as questions he picks up in the Discord or the comments.",
-      "meta": "Posts by Ian, co-founder of Levelz Energy, on crashes, timing and questions from the community."
+      "meta": "Posts by Ian, co-founder of Levelz Energy, on crashes, timing and questions from the community.",
+      "fullName": "",
+      "sameAs": []
     },
     "justin": {
       "name": "Justin",
       "role": "Co-founder, Finance & Planning",
       "bio": "Justin co-founded Levelz Energy and handles finance and planning. He writes about cost per serving, dosing and how to read a label.",
-      "meta": "Posts by Justin, co-founder of Levelz Energy, on dosing, cost per serving and label information."
+      "meta": "Posts by Justin, co-founder of Levelz Energy, on dosing, cost per serving and label information.",
+      "fullName": "",
+      "sameAs": []
     }
   },
   "org": {
     "name": "Levelz Energy Ltd",
     "company": "16192753",
     "logo": "/icon-512.png"
-  }
+  },
+  "reviewers": {},
+  "_reviewers_note": "reviewers: key -> {name, credentials (e.g. 'Registered Nutritionist (AfN)'), url, sameAs:[]}; set reviewed_by: key in a post's front matter. authors.fullName / sameAs (LinkedIn) show on posts and in schema once filled."
 }

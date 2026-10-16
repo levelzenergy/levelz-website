@@ -125,7 +125,7 @@ for (const u of [...need]) if (u.startsWith("/js/")) js.add(u);
 /* follow JS imports so every module the portal loads comes along */
 for (const u of [...js]) {
   const text = await fs.readFile(path.join(SITE, u), "utf8").catch(() => "");
-  for (const m of text.matchAll(/from\s+['"]\.\/([\w.-]+\.js)['"]|import\s+['"]\.\/([\w.-]+\.js)['"]/g)) {
+  for (const m of text.matchAll(/from\s+['"]\.\/([\w.-]+\.js)(?:\?v=[\w-]+)?['"]|import\s+['"]\.\/([\w.-]+\.js)(?:\?v=[\w-]+)?['"]/g)) {
     const dep = "/js/" + (m[1] || m[2]);
     if (!js.has(dep)) { js.add(dep); need.add(dep); }
   }
@@ -142,7 +142,7 @@ for (const u of [...need]) {
   if (u.endsWith(".js")) {
     const text = (await fs.readFile(from, "utf8"))
       .replace(/(['"`])\/brand\//g, "$1/")
-      .replace(/((?:from|import)\s*['"]\.\/[\w.-]+\.js)(['"])/g, `$1?v=${STAMP}$2`);
+      .replace(/((?:from|import)\s*['"]\.\/[\w.-]+\.js)(?:\?v=[\w-]+)?(['"])/g, `$1?v=${STAMP}$2`);
     await fs.mkdir(path.dirname(to), { recursive: true });
     await fs.writeFile(to, text);
     continue;

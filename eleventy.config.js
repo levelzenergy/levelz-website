@@ -1,4 +1,4 @@
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { eleventyImageTransformPlugin } from "@11ty/eleventy-img";
 import { markHtml } from "./lib/brand.js";
@@ -48,6 +48,19 @@ export default function (eleventyConfig) {
     }
     mkdirSync(`${out}/brand`, { recursive: true });
     copyFileSync(cached, `${out}${brandPortal.zip}`);
+
+    /* Stamp this build's ?v= on the JS modules' imports of each other (static
+       and dynamic), matching the ?v= on the <script> tags, so /js/* can be
+       cached for a year: every deploy gets new URLs. */
+    const jsDir = `${out}/js`;
+    if (existsSync(jsDir)) {
+      for (const f of readdirSync(jsDir).filter((n) => n.endsWith(".js"))) {
+        const file = `${jsDir}/${f}`;
+        const src = readFileSync(file, "utf8");
+        const next = src.replace(/((?:from\s*|import\s*\(\s*|import\s+)(['"])\.\/[\w.-]+\.js)(?:\?v=[\w-]+)?(['"])/g, `$1?v=${buildId}$3`);
+        if (next !== src) writeFileSync(file, next);
+      }
+    }
   });
   eleventyConfig.addFilter("packCount", () => manifest().length + 1);
   eleventyConfig.addFilter("cssFill", cssFill);
@@ -162,6 +175,25 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("buildDate", () => new Date().toISOString().slice(0, 10));
   eleventyConfig.addFilter("byUrl", (list, url) => (list || []).find((p) => p.url === url));
 
+  /* Author as a Person entity, the same @id on posts and the author page.
+     fullName, image and sameAs (LinkedIn etc.) in blogConfig.json are used once filled in. */
+  const authorPerson = (slug, site) => {
+    const a = BLOG.authors[slug];
+    const url = `${site}/blog/author/${slug}/`;
+    const p = { "@type": "Person", "@id": `${url}#person`, name: a.fullName || a.name, jobTitle: a.role, url, worksFor: { "@id": `${site}/#org` } };
+    if (a.image) p.image = site + a.image;
+    if (a.sameAs?.length) p.sameAs = a.sameAs;
+    return p;
+  };
+  const reviewerPerson = (r) => ({ "@type": "Person", name: r.name, jobTitle: r.credentials, ...(r.url ? { url: r.url } : {}), ...(r.sameAs?.length ? { sameAs: r.sameAs } : {}) });
+  eleventyConfig.addFilter("authorSchema", (slug, site, pageUrl) => ({
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    url: site + pageUrl,
+    mainEntity: authorPerson(slug, site),
+  }));
+  eleventyConfig.addFilter("isLater", (a, b) => !!a && toDate(a).getTime() > toDate(b).getTime());
+
   /* BlogPosting + breadcrumb (+ FAQPage when the post has FAQs) as one graph. */
   eleventyConfig.addFilter("postSchema", function (html) {
     const d = this.ctx;
@@ -171,12 +203,13 @@ export default function (eleventyConfig) {
     const c = BLOG.categories[d.category];
     const iso = (x) => toDate(x).toISOString().slice(0, 10) + "T09:00:00+01:00";
     const graph = [
-      { "@type": "Organization", "@id": `${site}/#org`, name: d.site.legalName, url: site, logo: `${site}/icon-512.png` },
+      (({ "@context": _, ...org }) => org)(d.jsonld.org),
       {
         "@type": "BlogPosting", "@id": `${url}#article`, mainEntityOfPage: url, headline: d.title, description: d.description,
         image: `${site}/assets/blog/${d.image}`, datePublished: iso(this.page.date), dateModified: iso(d.modified || this.page.date),
         wordCount: stripTags(html).split(" ").length, keywords: (d.keywords || []).join(", "), articleSection: c.name, inLanguage: "en-GB",
-        author: { "@type": "Person", name: a.name, jobTitle: a.role, url: `${site}/blog/author/${d.author}/` }, publisher: { "@id": `${site}/#org` },
+        author: authorPerson(d.author, site), publisher: { "@id": `${site}/#org` }, isPartOf: { "@id": `${site}/#website` },
+        ...(d.reviewed_by && BLOG.reviewers?.[d.reviewed_by] ? { reviewedBy: reviewerPerson(BLOG.reviewers[d.reviewed_by]) } : {}),
       },
       {
         "@type": "BreadcrumbList",

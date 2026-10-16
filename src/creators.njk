@@ -10,7 +10,7 @@ eleventyComputed:
   pageTitle: "{{ ('@' + c.handle) if c.handle else c.name }} | Levelz Energy creator squad"
   description: "{{ c.bio if c.bio else (c.name + ' is part of the Levelz Energy creator squad of UK gaming streamers and content creators.') }}"
   canonicalPath: "/creators/{{ c.slug }}/"
-  robots: "index,follow"
+  robots: "index,follow,max-image-preview:large"
 eleventyExcludeFromCollections: true
 ---
 {%- import "partials/creator-macros.njk" as cm -%}

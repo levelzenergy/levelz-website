@@ -19,7 +19,7 @@ layout: layouts/arcade.njk
   <div class="post-layout">
     {%- if toc.length %}
     <aside class="toc" aria-labelledby="toc-heading">
-      <h2 id="toc-heading" class="px">On this page</h2>
+      <p id="toc-heading" class="toc__title px">On this page</p>
       <ol>
         {%- for h in toc %}<li><a href="#{{ h.id }}">{{ h.text }}</a></li>{% endfor %}
       </ol>
@@ -29,7 +29,11 @@ layout: layouts/arcade.njk
       <header class="post-head">
         <a class="bcard__cat px" href="/blog/category/{{ category }}/">{{ c.name }}</a>
         <h1 class="caps">{{ title }}</h1>
-        <div class="byline">{{ b.avatar(author, 44) }}<span>By <a href="/blog/author/{{ author }}/">{{ a.name }}</a></span><span class="sep" aria-hidden="true">·</span><time datetime="{{ page.date | isoDay }}">{{ page.date | niceDate }}</time><span class="sep" aria-hidden="true">·</span><span>{{ read_time or (html | readTime) }} min read</span></div>
+        <div class="byline">{{ b.avatar(author, 44) }}<span>By <a href="/blog/author/{{ author }}/">{{ a.fullName or a.name }}</a></span><span class="sep" aria-hidden="true">·</span><time datetime="{{ page.date | isoDay }}">{{ page.date | niceDate }}</time>{% if modified | isLater(page.date) %}<span class="sep" aria-hidden="true">·</span><span>Updated <time datetime="{{ modified | isoDay }}">{{ modified | niceDate }}</time></span>{% endif %}<span class="sep" aria-hidden="true">·</span><span>{{ read_time or (html | readTime) }} min read</span></div>
+        {%- set rv = blogConfig.reviewers[reviewed_by] if reviewed_by and blogConfig.reviewers else null %}
+        {%- if rv %}
+        <div class="byline byline--review">Reviewed by {% if rv.url %}<a href="{{ rv.url }}" rel="noopener">{{ rv.name }}</a>{% else %}{{ rv.name }}{% endif %}, {{ rv.credentials }}</div>
+        {%- endif %}
       </header>
       <img class="post-hero" src="/assets/blog/{{ image }}" alt="{{ image_alt }}" eleventy:widths="600,900,1200" sizes="(max-width: 1024px) 92vw, 760px" loading="eager" fetchpriority="high">
       {%- if tldr %}
@@ -41,10 +45,10 @@ layout: layouts/arcade.njk
       <section class="author-box slab" aria-labelledby="about-author">
         {{ b.avatar(author, 64) }}
         <div>
-          <h2 id="about-author" class="caps">{{ a.name }}</h2>
+          <h2 id="about-author" class="caps">{{ a.fullName or a.name }}</h2>
           <p class="author-box__role px">{{ a.role }}</p>
           <p>{{ a.bio }} Meet the rest of the crew on our <a href="/about">about page</a>.</p>
-          <p><a href="/blog/author/{{ author }}/">More posts by {{ a.name }}</a></p>
+          <p><a href="/blog/author/{{ author }}/">More posts by {{ a.name }}</a>{% for l in a.sameAs %}{% if "linkedin" in l %} · <a href="{{ l }}" rel="noopener me">{{ a.name }} on LinkedIn</a>{% endif %}{% endfor %}</p>
         </div>
       </section>
       {{ b.cta(arcade.flavours) }}

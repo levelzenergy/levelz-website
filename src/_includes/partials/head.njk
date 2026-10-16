@@ -44,11 +44,13 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/press-start-2p-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{{ '/css/site.css' | v }}">
+<link rel="stylesheet" href="{{ ('/css/' + (cssBundle or 'site') + '.css') | v }}">
 {%- for s in headScripts %}
 <script src="{{ s | v }}"></script>
+{%- endfor %}
+{%- for k in ld %}
+<script type="application/ld+json">{{ jsonld[k] | json | safe }}</script>
 {%- endfor %}
 {%- for s in schema %}
 <script type="application/ld+json">{{ s | json | safe }}</script>

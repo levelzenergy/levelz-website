@@ -8,6 +8,7 @@ export default {
   eleventyExcludeFromCollections: true,
   here: "brand",
   bodyClass: "bp-page",
+  cssBundle: "site-brand",
   pageScripts: ["/js/brand.js"],
   permalink: (data) => (data.page.fileSlug === "brand" ? "/brand/" : `/brand/${data.page.fileSlug}/`),
 };

@@ -37,4 +37,11 @@ eleventyExcludeFromCollections: true
   {{ b.cta(arcade.flavours) }}
 </div>
 </div>
-<script type="application/ld+json">{{ { "@context": "https://schema.org", "@type": "CollectionPage", "name": L.schemaName, "url": site.url + L.url, "description": L.description } | json | safe }}</script>
+{%- if L.author %}
+<script type="application/ld+json">{{ L.author | authorSchema(site.url, L.url) | json | safe }}</script>
+{%- else %}
+<script type="application/ld+json">{{ { "@context": "https://schema.org", "@type": "CollectionPage", "name": L.schemaName, "url": site.url + L.url, "description": L.description, "isPartOf": { "@id": site.url + "/#website" } } | json | safe }}</script>
+{%- endif %}
+{%- set blogCrumb = { "@type": "ListItem", "position": 1, "name": "Blog", "item": site.url + "/blog/" } %}
+{%- set crumbs = [blogCrumb] if L.base == "/blog/" else [blogCrumb, { "@type": "ListItem", "position": 2, "name": L.h1, "item": site.url + L.base }] %}
+<script type="application/ld+json">{{ { "@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": crumbs } | json | safe }}</script>

@@ -24,6 +24,10 @@ export default {
     { id: "discord", label: "Discord", handle: "Levelz Discord", url: "https://discord.gg/zcPdTJg37Z", icon: "/assets/icons/social/discord.svg" },
   ],
 
+  /* Other official profiles for the Organization schema (sameAs) only, e.g.
+     YouTube, LinkedIn, Twitch, Wikidata. Not shown on the page. */
+  sameAs: [],
+
   /* Statutory warning, shown on every page. */
   warning:
     "Not recommended for children or pregnant or breastfeeding women. Not suitable for under 18s. Do not exceed 2 gummies in 24 hours. Food supplements should not be used as a substitute for a varied, balanced diet and healthy lifestyle.",

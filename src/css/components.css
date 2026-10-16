@@ -86,7 +86,7 @@ body.calm .rail__panda,body.gaming .rail__panda{animation-play-state:paused}
 
 /* ---- Bamboo Hop ---- */
 .arcade .sec-head{margin-bottom:var(--space-5)}
-.arcade .sec-head p{max-width:760px}
+.arcade .sec-head p,.powerups .sec-head p{max-width:760px}
 .scores{display:flex;justify-content:center;align-items:center;gap:var(--space-6);flex-wrap:wrap;margin-bottom:var(--space-4)}
 .scores>div{text-align:center}
 .scores p{margin:6px 0 0;font-family:var(--font-display);font-weight:700;text-transform:uppercase;font-size:28px;line-height:1}

@@ -2,13 +2,15 @@
 layout: layouts/arcade.njk
 permalink: /gummies.html
 here: product
-title: "Lion's Mane & L-Theanine Caffeine Gummies | Levelz"
-description: "Sugar-free vegan caffeine gummies: 150mg caffeine per serving from guarana, plus Lion's Mane and L-theanine. Sour Mixed Berry or Sour Tropical Fruit. £24.99."
+title: "Caffeine Gummies UK: Sugar-Free Energy Gummies | Levelz"
+description: "Sugar-free, vegan energy gummies for UK gamers. 150mg caffeine with L-theanine and Lion's Mane per serving. 60 gummies, £24.99, free UK delivery. 18+"
 canonicalPath: /gummies
 ogType: product
 pageScripts: ["/js/product.js"]
+ld: [product]
+ogImage: /og-gummies.jpg
+ogImageAlt: "Levelz Energy caffeine gummies: Sour Mixed Berry and Sour Tropical Fruit pouches"
 schema:
-  - { "@context": "https://schema.org", "@type": "Product", "name": "Levelz Energy Caffeine Gummies", "brand": { "@type": "Brand", "name": "Levelz Energy" }, "description": "Sugar-free, vegan caffeine gummies. 150mg caffeine per two-gummy serving from guarana, with Lion's Mane, L-theanine and L-tyrosine. 60 gummies per pouch.", "image": ["https://levelzenergy.co.uk/assets/product/pouch-berry-front.png", "https://levelzenergy.co.uk/assets/product/pouch-tropical-front.png"], "audience": { "@type": "PeopleAudience", "suggestedMinAge": 18 }, "offers": [ { "@type": "Offer", "name": "Sour Mixed Berry", "price": "24.99", "priceCurrency": "GBP", "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/NewCondition", "url": "https://levelzenergy.co.uk/gummies?flavour=berry", "seller": { "@type": "Organization", "name": "Levelz Energy" }, "shippingDetails": {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": "0", "currency": "GBP"}, "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "GB"}, "deliveryTime": {"@type": "ShippingDeliveryTime", "transitTime": {"@type": "QuantitativeValue", "minValue": 2, "maxValue": 3, "unitCode": "DAY"}}}, "hasMerchantReturnPolicy": {"@type": "MerchantReturnPolicy", "applicableCountry": "GB", "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow", "merchantReturnDays": 14, "returnMethod": "https://schema.org/ReturnByMail", "returnFees": "https://schema.org/ReturnShippingFees", "merchantReturnLink": "https://levelzenergy.co.uk/shipping"} }, { "@type": "Offer", "name": "Sour Tropical Fruit", "price": "24.99", "priceCurrency": "GBP", "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/NewCondition", "url": "https://levelzenergy.co.uk/gummies?flavour=tropical", "seller": { "@type": "Organization", "name": "Levelz Energy" }, "shippingDetails": {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": "0", "currency": "GBP"}, "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "GB"}, "deliveryTime": {"@type": "ShippingDeliveryTime", "transitTime": {"@type": "QuantitativeValue", "minValue": 2, "maxValue": 3, "unitCode": "DAY"}}}, "hasMerchantReturnPolicy": {"@type": "MerchantReturnPolicy", "applicableCountry": "GB", "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow", "merchantReturnDays": 14, "returnMethod": "https://schema.org/ReturnByMail", "returnFees": "https://schema.org/ReturnShippingFees", "merchantReturnLink": "https://levelzenergy.co.uk/shipping"} } ] }
   - { "@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [ { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://levelzenergy.co.uk/" }, { "@type": "ListItem", "position": 2, "name": "The gummies", "item": "https://levelzenergy.co.uk/gummies" } ] }
 ---
 {%- set fl = arcade.flavours | byId("berry") %}
@@ -37,7 +39,7 @@ schema:
     </div>
 
     <div class="phero__buy">
-      <h1 id="p-title" class="caps phero__title" data-p-name>{{ fl.name }}</h1>
+      <h1 id="p-title" class="caps phero__title"><span data-p-name>{{ fl.name }}</span> <span class="phero__kind">caffeine gummies</span></h1>
       <p class="phero__blurb" data-p-blurb>{{ fl.blurb }}</p>
       <div class="flavour-switch" role="group" aria-label="Flavour">
         {%- for f in arcade.flavours %}

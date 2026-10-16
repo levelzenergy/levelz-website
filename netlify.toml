@@ -77,17 +77,18 @@
     X-Robots-Tag = "noindex"
     Cache-Control = "no-store"
 
-# CSS/JS: always revalidate (Netlify answers with a fast 304 when unchanged),
-# so a deploy is live for everyone straight away.
+# CSS/JS: cached for a year. Every build stamps a new ?v= on the <link>/<script>
+# tags and on the JS modules' imports of each other (eleventy.config.js), and
+# HTML always revalidates, so a deploy is still live for everyone straight away.
 [[headers]]
   for = "/js/*"
   [headers.values]
-    Cache-Control = "public, max-age=0, must-revalidate"
+    Cache-Control = "public, max-age=31536000, immutable"
 
 [[headers]]
   for = "/css/*"
   [headers.values]
-    Cache-Control = "public, max-age=0, must-revalidate"
+    Cache-Control = "public, max-age=31536000, immutable"
 
 # ---------------------------------------------------------------------------
 # Redirects: old URLs to the clean ones (one hop, permanent).
@@ -336,6 +337,19 @@
   status = 301
   force = true
 
+# Blog posts merged into another post (one hop to the post that replaced them).
+[[redirects]]
+  from = "/blog/energy-gummies-vs-powder-tub-brands/*"
+  to = "/blog/energy-gummies-vs-energy-powder-tubs/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/blog/energy-gummies-vs-powder-tub-brands"
+  to = "/blog/energy-gummies-vs-energy-powder-tubs/"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "https://brand.levelzenergy.co.uk/*"
   to = "https://levelzenergy.co.uk/brand/"
@@ -348,6 +362,12 @@
 # blog.levelzenergy.co.uk must point at Netlify and be a domain alias here.
 # First match wins, so the most specific rules come first.
 # ---------------------------------------------------------------------------
+[[redirects]]
+  from = "https://blog.levelzenergy.co.uk/guides/:category/energy-gummies-vs-powder-tub-brands"
+  to = "https://levelzenergy.co.uk/blog/energy-gummies-vs-energy-powder-tubs/"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "https://blog.levelzenergy.co.uk/guides/:category/:slug"
   to = "https://levelzenergy.co.uk/blog/:slug/"

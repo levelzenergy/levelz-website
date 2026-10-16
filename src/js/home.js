@@ -103,3 +103,28 @@ crewButtons.forEach((b) => {
   b.addEventListener('click', () => { selectCrew(i); if (phone.matches && detail && crewScrim) openCrew(b); });
   b.addEventListener('mouseenter', () => selectCrew(i));
 });
+
+/* The Kumo game (game.js, ~50KB) loads when the arcade is about to scroll
+   into view (or is touched or focused), not with the page. A Start click that
+   lands before it has loaded is replayed once it has. */
+const arcade = document.querySelector('[data-g-canvas]');
+if (arcade) {
+  const section = arcade.closest('section') || arcade;
+  let game = null;
+  let ready = false;
+  const load = () => {
+    if (!game) {
+      io.disconnect();
+      game = import('./game.js').then(() => { ready = true; });
+    }
+    return game;
+  };
+  const io = new IntersectionObserver((en) => { if (en.some((e) => e.isIntersecting)) load(); }, { rootMargin: '800px 0px' });
+  io.observe(section);
+  section.addEventListener('pointerdown', load, { once: true });
+  section.addEventListener('focusin', load, { once: true });
+  section.addEventListener('click', (e) => {
+    const start = !ready && e.target.closest('[data-g-start]');
+    if (start) load().then(() => start.click());
+  });
+}
