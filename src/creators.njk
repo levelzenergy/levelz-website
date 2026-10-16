@@ -14,6 +14,9 @@ eleventyComputed:
 eleventyExcludeFromCollections: true
 ---
 {%- import "partials/creator-macros.njk" as cm -%}
+{%- for s in (c | creatorSchema(site.url)) %}
+<script type="application/ld+json">{{ s | json | safe }}</script>
+{%- endfor %}
 <section class="sec creator-page" aria-labelledby="creator-title">
   <div class="tile"></div>
   <div class="wrap sec__in creator-page__in">

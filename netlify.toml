@@ -150,6 +150,100 @@
   to = "/gummies"
   status = 301
 
+# ---------------------------------------------------------------------------
+# Old Shopify theme storefront URLs (levelzenergy.co.uk was the Shopify store
+# until 2026-10-16). Specific products first; /products/* catch-all is below.
+# ---------------------------------------------------------------------------
+[[redirects]]
+  from = "/products/sour-tropical-fruit-gummies"
+  to = "/gummies?flavour=tropical"
+  status = 301
+
+[[redirects]]
+  from = "/products/focus-energy-gummies-sour-mixed-berry-60-gummies"
+  to = "/gummies?flavour=berry"
+  status = 301
+
+[[redirects]]
+  from = "/pages/about-us"
+  to = "/about"
+  status = 301
+
+[[redirects]]
+  from = "/pages/contact"
+  to = "/contact"
+  status = 301
+
+[[redirects]]
+  from = "/pages/faq"
+  to = "/faq"
+  status = 301
+
+[[redirects]]
+  from = "/pages/nutritional-information"
+  to = "/gummies#facts"
+  status = 301
+
+[[redirects]]
+  from = "/pages/*"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/policies/privacy-policy"
+  to = "/privacy"
+  status = 301
+
+[[redirects]]
+  from = "/policies/terms-of-service"
+  to = "/terms"
+  status = 301
+
+[[redirects]]
+  from = "/policies/shipping-policy"
+  to = "/shipping"
+  status = 301
+
+[[redirects]]
+  from = "/policies/refund-policy"
+  to = "/shipping"
+  status = 301
+
+[[redirects]]
+  from = "/policies/*"
+  to = "/privacy"
+  status = 301
+
+[[redirects]]
+  from = "/blogs/*"
+  to = "/blog/"
+  status = 301
+
+[[redirects]]
+  from = "/cart"
+  to = "/gummies"
+  status = 301
+
+[[redirects]]
+  from = "/cart/*"
+  to = "/gummies"
+  status = 301
+
+[[redirects]]
+  from = "/account"
+  to = "https://shop.levelzenergy.co.uk/account"
+  status = 301
+
+[[redirects]]
+  from = "/account/*"
+  to = "https://shop.levelzenergy.co.uk/account/:splat"
+  status = 301
+
+[[redirects]]
+  from = "/search"
+  to = "/blog/"
+  status = 301
+
 [[redirects]]
   from = "/products/*"
   to = "/gummies"

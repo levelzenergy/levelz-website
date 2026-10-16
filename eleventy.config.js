@@ -85,6 +85,23 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("withIcons", (list) => (list || []).filter((s) => s.icon && existsSync("src" + s.icon)));
   eleventyConfig.addFilter("anyValue", (obj) => Object.values(obj || {}).some(Boolean));
   eleventyConfig.addFilter("byId", (list, id) => (list || []).find((x) => x.id === id));
+  /* Creator profile page: ProfilePage + Person with their channels as sameAs. */
+  eleventyConfig.addFilter("creatorSchema", (c, siteUrl) => {
+    const url = `${siteUrl}/creators/${c.slug}/`;
+    const sameAs = Object.values(c.links || {}).flatMap((v) => (Array.isArray(v) ? v : [v])).map((v) => (v && v.url) || v).filter(Boolean);
+    const person = { "@type": "Person", name: c.name, url };
+    if (c.handle) person.alternateName = `@${c.handle}`;
+    const img = c.lovedImage || c.image;
+    if (img) person.image = siteUrl + img;
+    if (sameAs.length) person.sameAs = sameAs;
+    return [
+      { "@context": "https://schema.org", "@type": "ProfilePage", url, mainEntity: person },
+      { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+        { "@type": "ListItem", position: 2, name: "Creator squad", item: `${siteUrl}/#creators` },
+        { "@type": "ListItem", position: 3, name: c.name, item: url } ] },
+    ];
+  });
   eleventyConfig.addFilter("json", (value) => JSON.stringify(value).replace(/</g, "\\u003c"));
   eleventyConfig.addFilter("upper", (s) => String(s).toUpperCase());
   eleventyConfig.addFilter("money", (n) => Number(n).toFixed(2));
@@ -209,6 +226,7 @@ export default function (eleventyConfig) {
           next: n < pages ? url(n + 1) : null,
           posts: l.list.slice((n - 1) * BLOG.per_page, n * BLOG.per_page),
           title: n > 1 ? l.title.replace(" | ", ` (Page ${n}) | `) : l.title,
+          description: n > 1 ? `${l.description} Page ${n} of ${pages}.` : l.description,
           counts: Object.fromEntries(Object.keys(BLOG.categories).map((c) => [c, posts.filter((p) => p.data.category === c).length])),
           total: posts.length,
         });
