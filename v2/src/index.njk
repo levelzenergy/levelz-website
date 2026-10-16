@@ -1,0 +1,186 @@
+---
+layout: layouts/arcade.njk
+permalink: /
+here: home
+title: "Caffeine Gummies UK for Gamers | Levelz Energy"
+description: "Sugar-free, vegan caffeine gummies made by UK gamers. 150mg caffeine per serving with Lion's Mane and L-theanine. 60 gummies a pouch, £24.99."
+pageScripts: ["/js/home.js", "/js/game.js"]
+schema:
+  - { "@context": "https://schema.org", "@type": "Organization", "name": "Levelz Energy", "legalName": "Levelz Energy Ltd", "url": "https://levelzenergy.co.uk/", "logo": "https://levelzenergy.co.uk/icon-512.png", "email": "hello@levelzenergy.co.uk", "telephone": "+44 7500 069041", "address": { "@type": "PostalAddress", "addressLocality": "Norwich", "addressRegion": "Norfolk", "postalCode": "NR1", "addressCountry": "GB" }, "sameAs": ["https://www.tiktok.com/@levelz_energy", "https://www.instagram.com/levelz_energy/", "https://discord.gg/zcPdTJg37Z"] }
+  - { "@context": "https://schema.org", "@type": "WebSite", "name": "Levelz Energy", "url": "https://levelzenergy.co.uk/" }
+---
+{#- ======================= Hero ======================= -#}
+{% include "partials/hero.njk" %}
+
+
+{#- ======================= Flavours ======================= -#}
+<section id="flavours" class="wrap flavours sec__in--tall" aria-labelledby="flavours-title">
+  <div class="sec-head sec-head--center">
+    <h2 id="flavours-title" class="caps">Choose your flavour</h2>
+  </div>
+  <div class="flavours__grid">
+    {%- for f in arcade.flavours %}
+    <article class="fcard">
+      <div class="fcard__art fcard__art--{{ f.id }}">
+        <div class="tile"></div>
+        <img class="fcard__pouch" src="/assets/product/flourish-{{ f.id }}.png" alt="{{ f.name }} gummies pouch" eleventy:widths="400,800" sizes="(max-width: 420px) 80vw, 320px">
+      </div>
+      <div class="fcard__body">
+        <div>
+          <h3 class="caps">{{ f.name }}</h3>
+        </div>
+        <p class="fcard__blurb">{{ f.blurb }}</p>
+        <div class="fcard__stats">
+          {%- for st in f.stats %}
+          <span class="px lbl" id="st-{{ f.id }}-{{ loop.index }}">{{ st[0] | upper }}</span>
+          <span class="meter" role="img" aria-label="{{ st[0] }}: {{ st[1] }} out of 5">{% for i in range(1, 6) %}<i data-on="{{ '1' if i <= st[1] else '0' }}"></i>{% endfor %}</span>
+          {%- endfor %}
+        </div>
+        <div class="fcard__buy">
+          <div class="fcard__price"><b>£{{ f.price }}</b><span class="px">60 GUMMIES · 1 MONTH SUPPLY</span></div>
+          <button type="button" class="pbtn" data-add="{{ f.id }}" data-track="flavour-card" aria-label="Add {{ f.name }} to basket">Add to basket</button>
+        </div>
+      </div>
+    </article>
+    {%- endfor %}
+  </div>
+</section>
+
+{#- ======================= Panda rail ======================= -#}
+<div class="rail" aria-hidden="true"><div class="tile"></div><img class="rail__panda" src="/assets/characters/panda-run.gif" alt="" width="64" height="64" eleventy:ignore></div>
+
+{#- ======================= Bamboo Hop ======================= -#}
+{% include "partials/game.njk" %}
+
+{#- ======================= Power-ups ======================= -#}
+<section id="powerups" class="wrap sec__in--tall powerups" aria-labelledby="pu-title">
+  <div class="sec-head">
+    <h2 id="pu-title" class="caps">What's inside and why it matters</h2>
+    <p>Every amount below is per serving of two gummies.</p>
+  </div>
+  <div class="g2">
+    <div class="pu__list" role="group" aria-label="Ingredients">
+      {%- for p in arcade.powerups %}
+      <button type="button" class="pu__item" data-pu="{{ loop.index0 }}" aria-pressed="{{ 'true' if loop.first else 'false' }}" aria-controls="pu-detail">
+        <img src="{{ '/assets/product/gummy-yellow.png' if loop.index0 % 2 else '/assets/product/gummy-purple.png' }}" alt="" width="26" height="25" eleventy:ignore>
+        <b>{{ p[0] }}</b>
+        <span class="px">{{ p[1] | upper }}</span>
+      </button>
+      {%- endfor %}
+    </div>
+    {%- set a = arcade.powerups[0] %}
+    <div class="dlg" id="pu-detail" aria-live="polite">
+      <div class="dlg__row">
+        <img src="/assets/characters/panda-sprite-1.png" alt="" width="76" height="76" eleventy:ignore>
+        <div>
+          <p class="px dlg__label" data-pu-label>{{ a[0] | upper }} · {{ a[1] | upper }}</p>
+          <p class="dlg__text" data-pu-text>{{ a[2] }}</p>
+          <div class="dlg__meter">
+            <span class="px lbl">POTENCY</span>
+            <span class="meter" data-pu-meter role="img" aria-label="Potency {{ a[3] }} out of 5">{% for i in range(1, 6) %}<i data-on="{{ '1' if i <= a[3] else '0' }}"></i>{% endfor %}</span>
+          </div>
+          {%- set gd = guides[a[0]] %}
+          <p class="dlg__guide" data-pu-guide{% if not gd %} hidden{% endif %}>Read the guide: <a href="{{ gd.url if gd else '#' }}">{{ gd.label if gd else '' }}</a></p>
+          <p class="px blink dlg__more" aria-hidden="true">▼ PICK ANOTHER</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{#- ======================= Crew ======================= -#}
+{%- set accents = ["var(--levelz-pink)", "var(--levelz-purple)", "var(--levelz-orange)", "var(--levelz-yellow)", "var(--status-success)"] %}
+{%- set c = arcade.crew[0] %}
+<section id="crew" class="sec sec--ink2" aria-labelledby="crew-title">
+  <div class="tile"></div>
+  <div class="wrap sec__in">
+    <div class="sec-head sec-head--center">
+      <h2 id="crew-title" class="caps">Meet the Levelz team and our faves</h2>
+    </div>
+    <div class="gcrew" role="group" aria-label="Choose a crew member">
+      {%- for m in arcade.crew %}
+      <button type="button" class="crew" data-crew="{{ loop.index0 }}" data-on="{{ '1' if loop.first else '0' }}" aria-pressed="{{ 'true' if loop.first else 'false' }}" aria-controls="crew-detail" style="--ac:{{ accents[loop.index0 % 5] }}">
+        <span class="p"{% if loop.index0 % 5 == 1 %} data-light="1"{% endif %}>P{{ loop.index }}</span>
+        <div class="art"><img src="{{ m.sprite }}" alt="" width="400" height="400" loading="lazy" eleventy:ignore data-runner></div>
+        <div class="info"><span class="nm">{{ m.name }}</span><span class="bar"></span><span class="rl">{{ m.role }}</span></div>
+      </button>
+      {%- endfor %}
+    </div>
+    {#- Phones: this box is hidden and opens as a pop-up when a crew card is tapped (home.js). -#}
+    <div class="scrim crew__scrim" data-open="0" data-crew-scrim></div>
+    <div class="crew__detail g2" id="crew-detail" aria-live="polite">
+      <button type="button" class="crew__close" data-crew-close aria-label="Close"><svg viewBox="0 0 12 12" width="14" height="14" aria-hidden="true" focusable="false"><path d="M1 1l10 10M11 1 1 11" stroke="currentColor" stroke-width="2.5"/></svg></button>
+      <div class="dlg crew__bio">
+        <div>
+          <p class="px dlg__label" data-crew-label>{{ c.name | upper }} — {{ c.role | upper }}</p>
+          <p class="dlg__text" data-crew-bio>{{ c.bio }}</p>
+        </div>
+        <div class="crew__rule"></div>
+        <div class="crew__facts">
+          <div>
+            <span class="px lbl">THE SETUP</span>
+            <ul class="bullets" data-crew-setup>
+              {%- for s in c.setup %}<li><img src="/assets/product/gummy-yellow.png" alt="" width="14" height="13" eleventy:ignore>{{ s }}</li>{% endfor %}
+            </ul>
+          </div>
+          <div>
+            <span class="px lbl">TYPICAL SESSION</span>
+            <p class="bullet"><img src="/assets/product/gummy-purple.png" alt="" width="14" height="13" eleventy:ignore><span data-crew-session>{{ c.session }}</span></p>
+          </div>
+        </div>
+      </div>
+      {%- set fl = arcade.flavours | byId(c.picks) %}
+      <div class="slab crew__pick" data-flavour="{{ fl.id }}" data-crew-pick>
+        <span class="px crew__pick-label" data-crew-pickname>{{ c.name | upper }}'S PICK</span>
+        <div class="crew__pick-row">
+          <img src="{{ thumbs[fl.id] }}" alt="" width="84" height="96" data-crew-art eleventy:ignore>
+          <div><p data-crew-flavour>{{ fl.name }}</p><p>£{{ fl.price }}</p></div>
+        </div>
+        <p class="crew__quote" data-crew-why>“{{ c.why }}”</p>
+        <button type="button" class="pbtn" data-add="{{ c.picks }}" data-track="crew-pick" data-crew-add>Add {{ c.name }}'s pick</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+{#- ======================= Creators ======================= -#}
+{%- import "partials/creator-macros.njk" as cm %}
+<section id="creators" class="wrap sec__in creators" aria-labelledby="creators-title">
+  <div class="sec-head">
+    <h2 id="creators-title" class="caps">Meet our creator squad</h2>
+    <p class="creators__intro">We've partnered with the best streamers and content creators in gaming to support their journey and help them stay alert when <a href="/blog/energy-gummies-for-streamers/">streaming</a>, recording videos, editing and attending live events. Are you interested in becoming a partner? <a href="/contact">Contact us</a>.</p>
+  </div>
+  {% set skipSlug = "" %}{% include "partials/creator-carousel.njk" %}
+</section>
+
+{#- ======================= From the blog ======================= -#}
+{#- Three posts picked for their topics: no crash, safety, L-theanine + caffeine. -#}
+{%- import "partials/blog-macros.njk" as bm %}
+{%- set homePosts = ["best-no-crash-energy-gummies-gaming", "are-energy-gummies-safe-for-adults", "l-theanine-and-caffeine-for-gamers"] %}
+<section id="blog" class="wrap sec__in home-blog" aria-labelledby="home-blog-title">
+  <div class="sec-head">
+    <h2 id="home-blog-title" class="caps">Read up before you level up</h2>
+    <p>Straight answers on caffeine, crashes and what's in your gummies, from the <a href="/blog/">Levelz Energy blog</a>.</p>
+  </div>
+  <div class="bgrid">
+    {%- for slug in homePosts %}{% for p in collections.posts %}{% if p.page.fileSlug == slug %}{{ bm.card(p, blogConfig, "h3") }}{% endif %}{% endfor %}{% endfor %}
+  </div>
+  <div class="home-blog__more"><a class="pbtn pbtn--ghost" href="/blog/">All blog posts</a></div>
+</section>
+
+{#- ======================= Email capture ======================= -#}
+<section class="squad" aria-labelledby="squad-title">
+  <div class="tile"></div>
+  <div class="wrap squad__in">
+    <div class="g2">
+      <div class="squad__intro">
+        <img src="/assets/characters/panda-sprite-2.png" alt="" width="92" height="92" eleventy:ignore>
+        <div>
+          <h2 id="squad-title" class="caps">Join the Levelz squad</h2>
+          <p>Drop your email. New flavours and restocks too — nothing else.</p>
+        </div>
+      </div>
+      {% include "partials/signup.njk" %}
+    </div>
+  </div>
+</section>

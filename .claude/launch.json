@@ -1,0 +1,64 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "legacy",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8001",
+        "--bind",
+        "127.0.0.1"
+      ],
+      "port": 8001
+    },
+    {
+      "name": "v2",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "v2",
+        "run",
+        "dev"
+      ],
+      "port": 8080
+    },
+    {
+      "name": "v2-built",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8092",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "v2/_site"
+      ],
+      "port": 8092
+    },
+    {
+      "name": "analytics-local",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "v2/scripts/local-server.mjs"
+      ],
+      "port": 8095
+    },
+    {
+      "name": "brand-export",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8096",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "v2/brand-export"
+      ],
+      "port": 8096
+    }
+  ]
+}

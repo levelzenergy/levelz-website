@@ -1,0 +1,110 @@
+{
+  "site_url": "https://levelzenergy.co.uk",
+  "site_name": "Levelz Energy",
+  "blog_name": "Levelz Energy Blog",
+  "blog_title": "Gaming Energy Guides",
+  "blog_intro": "Guides to energy gummies, ingredients, caffeine dosing and formats, written by the Levelz co-founders.",
+  "blog_description": "Guides to gaming energy, ingredients and dosing from the Levelz Energy crew.",
+  "per_page": 9,
+  "default_image": "og-image.jpg",
+  "links": {
+    "home": "/",
+    "product": "/gummies",
+    "tropical": "/gummies?flavour=tropical",
+    "berry": "/gummies?flavour=berry",
+    "faq": "/faq",
+    "facts": "/gummies#facts",
+    "how": "/gummies#how",
+    "inside": "/gummies#inside",
+    "shipping": "/shipping",
+    "about": "/about",
+    "game": "/#arcade",
+    "contact": "mailto:hello@levelzenergy.co.uk",
+    "instagram": "https://www.instagram.com/levelz_energy/",
+    "tiktok": "https://www.tiktok.com/@levelz_energy"
+  },
+  "cta": {
+    "heading": "Levelz Energy Gummies",
+    "copy": "Two gummies per serving. 150mg caffeine, 150mg L-theanine, 500mg Lion's Mane and zero sugar. Both flavours are vegan and gluten-free.",
+    "buttons": [
+      {
+        "label": "Sour Tropical Fruit",
+        "link": "tropical",
+        "style": "pbtn"
+      },
+      {
+        "label": "Sour Mixed Berry",
+        "link": "berry",
+        "style": "pbtn pbtn--purple"
+      },
+      {
+        "label": "What's inside",
+        "link": "inside",
+        "style": "pbtn pbtn--ghost"
+      }
+    ]
+  },
+  "categories": {
+    "comparisons": {
+      "name": "Comparisons",
+      "title": "Energy Format Comparisons",
+      "desc": "Gummies, powders, drinks and shots compared on dosing, cost, mess and crash, at category level rather than by brand.",
+      "meta": "Energy gummies compared against powders, drinks and shots on dosing, cost and convenience."
+    },
+    "buying-guides": {
+      "name": "Buying Guides",
+      "title": "Gaming Energy Buying Guides",
+      "desc": "Rankings and checklists covering dosing, ingredients, sugar content and cost per serving.",
+      "meta": "Buying guides for gaming energy products covering dosing, ingredients, sugar and cost per serving."
+    },
+    "ingredients": {
+      "name": "Ingredients",
+      "title": "Ingredients",
+      "desc": "Lion's Mane, L-theanine, caffeine, choline and the rest of the actives, with doses and what each one is for.",
+      "meta": "Lion's Mane, L-theanine and caffeine for gaming focus, with doses per serving."
+    },
+    "safety-dosage": {
+      "name": "Safety & Dosage",
+      "title": "Safety and Dosage",
+      "desc": "Daily caffeine limits, onset times, side effects and who should avoid these products.",
+      "meta": "Daily caffeine limits, onset times and side effects for gamers using energy supplements."
+    },
+    "dietary": {
+      "name": "Dietary",
+      "title": "Dietary",
+      "desc": "Vegan, gluten-free and allergen information for gaming energy products.",
+      "meta": "Vegan and gluten-free gaming energy options. Dietary suitability explained for gamers."
+    },
+    "streaming": {
+      "name": "Streaming",
+      "title": "Streaming",
+      "desc": "Timing and dosing for long broadcasts, and what works on camera.",
+      "meta": "Timing and dosing for streamers before and during a long broadcast."
+    }
+  },
+  "authors": {
+    "rich": {
+      "name": "Rich",
+      "role": "Co-founder, Web & Brand",
+      "bio": "Rich co-founded Levelz Energy and looks after the website and brand. He writes about format, packaging and the decisions behind the product.",
+      "meta": "Posts by Rich, co-founder of Levelz Energy, on format, brand and product decisions."
+    },
+    "ian": {
+      "name": "Ian",
+      "role": "Co-founder, Social Media & Strategy",
+      "bio": "Ian co-founded Levelz Energy and runs social and strategy. Most of these posts start as questions he picks up in the Discord or the comments.",
+      "meta": "Posts by Ian, co-founder of Levelz Energy, on crashes, timing and questions from the community."
+    },
+    "justin": {
+      "name": "Justin",
+      "role": "Co-founder, Finance & Planning",
+      "bio": "Justin co-founded Levelz Energy and handles finance and planning. He writes about cost per serving, dosing and how to read a label.",
+      "meta": "Posts by Justin, co-founder of Levelz Energy, on dosing, cost per serving and label information."
+    }
+  },
+  "org": {
+    "name": "Levelz Energy Ltd",
+    "company": "16192753",
+    "logo": "/icon-512.png"
+  }
+}

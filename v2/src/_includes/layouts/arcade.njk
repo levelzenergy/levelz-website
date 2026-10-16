@@ -1,0 +1,16 @@
+---
+layout: layouts/base.njk
+---
+{% include "partials/hud.njk" %}
+<main id="main" tabindex="-1">
+{{ content | safe }}
+</main>
+{% include "partials/foot.njk" %}
+{% include "partials/drawer.njk" %}
+{% include "partials/narrator.njk" %}
+{#- Shop data for the cart and widgets. JSON, not script, so it never executes. -#}
+<script type="application/json" id="lz-data">{{ client | json | safe }}</script>
+<script type="module" src="{{ '/js/main.js' | v }}"></script>
+{%- for s in pageScripts %}
+<script type="module" src="{{ s | v }}"></script>
+{%- endfor %}

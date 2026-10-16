@@ -1,0 +1,58 @@
+{%- set canonical = site.url + (canonicalPath or page.url) -%}
+{%- set desc = description or site.name -%}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ pageTitle or title }}</title>
+<meta name="description" content="{{ desc }}">
+{%- if not noCanonical %}
+<link rel="canonical" href="{{ canonical }}">
+{%- endif %}
+<meta name="robots" content="{{ robots or 'index,follow,max-image-preview:large' }}">
+<meta property="og:type" content="{{ ogType or 'website' }}">
+<meta property="og:site_name" content="{{ site.name }}">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="{{ ogTitle or pageTitle or title }}">
+<meta property="og:description" content="{{ desc }}">
+<meta property="og:url" content="{{ canonical }}">
+<meta property="og:image" content="{{ site.url }}{{ ogImage or site.ogImage }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ ogImageAlt or 'Levelz Energy caffeine gummies pouches' }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ ogTitle or pageTitle or title }}">
+<meta name="twitter:description" content="{{ desc }}">
+<meta name="twitter:image" content="{{ site.url }}{{ ogImage or site.ogImage }}">
+<meta name="theme-color" content="{{ site.themeColor }}">
+{%- if ogType == "article" %}
+<meta property="article:published_time" content="{{ page.date | isoTime }}">
+<meta property="article:modified_time" content="{{ (modified or page.date) | isoTime }}">
+<meta property="article:section" content="{{ blogConfig.categories[category].name }}">
+{%- for k in keywords %}
+<meta property="article:tag" content="{{ k }}">
+{%- endfor %}
+{%- endif %}
+{%- if here == "blog" %}
+<link rel="alternate" type="application/rss+xml" title="Levelz Energy Blog" href="{{ site.url }}/blog/feed.xml">
+{%- endif %}
+{%- if relPrev %}
+<link rel="prev" href="{{ site.url }}{{ relPrev }}">
+{%- endif %}
+{%- if relNext %}
+<link rel="next" href="{{ site.url }}{{ relNext }}">
+{%- endif %}
+<link rel="icon" href="/assets/logos/panda-pink.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/press-start-2p-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ '/css/site.css' | v }}">
+{%- for s in headScripts %}
+<script src="{{ s | v }}"></script>
+{%- endfor %}
+{%- for s in schema %}
+<script type="application/ld+json">{{ s | json | safe }}</script>
+{%- endfor %}
+{%- for href in preloadImages %}
+<link rel="preload" as="image" href="{{ href }}" fetchpriority="high">
+{%- endfor %}

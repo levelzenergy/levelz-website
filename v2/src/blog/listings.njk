@@ -1,0 +1,40 @@
+---
+layout: layouts/arcade.njk
+here: blog
+pagination:
+  data: collections.blogListings
+  size: 1
+  alias: L
+  addAllPagesToCollections: false
+permalink: "{{ L.url }}"
+eleventyComputed:
+  pageTitle: "{{ L.title }}"
+  description: "{{ L.description }}"
+  canonicalPath: "{{ L.url }}"
+  relPrev: "{{ L.prev }}"
+  relNext: "{{ L.next }}"
+eleventyExcludeFromCollections: true
+---
+{%- import "partials/blog-macros.njk" as b -%}
+<div class="blog-main">
+<div class="wrap">
+  <header class="bhead">
+    <h1 class="caps">{{ L.h1 }}{% if L.page > 1 %} <span class="bhead__page">Page {{ L.page }}</span>{% endif %}</h1>
+    <p class="bhead__intro">{{ L.intro }}</p>
+    {%- if L.author %}<div class="bhead__author">{{ b.avatar(L.author, 72) }}</div>{% endif %}
+  </header>
+  {{ b.catStrip(L, blogConfig) }}
+  <div class="bgrid">
+    {%- for p in L.posts %}{{ b.card(p, blogConfig, "h2", loop.index0 < 3 and L.page == 1) }}{% endfor %}
+  </div>
+  {%- if L.pages > 1 %}
+  <nav class="pager" aria-label="Pagination">
+    {% if L.prev %}<a class="pbtn pbtn--ghost pbtn--sm" href="{{ L.prev }}" rel="prev">Newer</a>{% else %}<span></span>{% endif %}
+    <span class="px pager__count">Page {{ L.page }} of {{ L.pages }}</span>
+    {% if L.next %}<a class="pbtn pbtn--ghost pbtn--sm" href="{{ L.next }}" rel="next">Older</a>{% else %}<span></span>{% endif %}
+  </nav>
+  {%- endif %}
+  {{ b.cta(arcade.flavours) }}
+</div>
+</div>
+<script type="application/ld+json">{{ { "@context": "https://schema.org", "@type": "CollectionPage", "name": L.schemaName, "url": site.url + L.url, "description": L.description } | json | safe }}</script>

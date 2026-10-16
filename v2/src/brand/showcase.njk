@@ -1,0 +1,26 @@
+---
+title: "Partner Showcase | Levelz Energy Brand Portal"
+description: "See how Levelz Energy partners and streamers are representing the brand in the wild."
+heroTitle: "Partners in the wild"
+heroText: "How our partners and streamers are representing Levelz Energy across platforms. Great brand usage gets featured here, and we're always watching."
+---
+{%- import "partials/brand-macros.njk" as bp -%}
+<section class="bp-grp" aria-labelledby="partners">
+  {{ bp.head("01", "partners", "Active partners", "These creators and organisations are currently using Levelz brand assets in line with our guidelines. Want to be featured? Use the assets correctly and tag @levelz_energy.") }}
+
+    <ul class="bp-grid bp-showcase" role="list">
+      {%- for p in brandPortal.partners %}
+      <li class="bp-card">
+        <div class="bp-pv bp-pv--fill bp-showcase__img"><img src="/brand/partners/{{ p.image }}" alt="{{ p.name }}" loading="lazy" eleventy:widths="300,600" sizes="(max-width: 480px) 46vw, 220px"></div>
+        <div class="bp-meta bp-meta--stack">
+          <h3 class="bp-meta__name caps">{{ p.name }}</h3>
+          <span class="px">{{ p.type | upper }}</span>
+        </div>
+      </li>
+      {%- endfor %}
+    </ul>
+
+    <div class="bp-card bp-card--pad bp-note">
+      <p><strong>Want to be listed here?</strong> Use Levelz assets in line with our brand guidelines, tag us on social media (@levelz_energy), and we'll consider featuring your content. Outstanding partners receive priority access to new assets, early product drops and co-marketing opportunities.</p>
+    </div>
+</section>

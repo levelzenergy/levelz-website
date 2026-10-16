@@ -1,0 +1,35 @@
+:root{
+/* Families. Chakra Petch stands in for the squared techno display face on pack;
+   Barlow stands in for the humanist body sans; Press Start 2P is the 8-bit accent. */
+--font-display:"Chakra Petch","Good Times",system-ui,sans-serif;
+--font-body:"Barlow","Helvetica Neue",Arial,sans-serif;
+--font-pixel:"Press Start 2P",monospace;
+
+--font-size-display-xl:clamp(48px,7vw,96px);
+--font-size-display-l:clamp(36px,5vw,64px);
+--font-size-display-m:clamp(28px,3.4vw,44px);
+--font-size-heading:28px;
+--font-size-subheading:20px;
+--font-size-body-l:18px;
+--font-size-body:16px;
+--font-size-body-s:14px;
+--font-size-caption:12px;
+--font-size-pixel:10px;
+
+--font-weight-regular:400;
+--font-weight-medium:500;
+--font-weight-semibold:600;
+--font-weight-bold:700;
+
+--line-height-display:0.96; /* @kind font */
+--line-height-heading:1.12; /* @kind font */
+--line-height-body:1.55; /* @kind font */
+--line-height-tight:1.25; /* @kind font */
+
+--letter-spacing-display:0.01em; /* @kind font */
+--letter-spacing-eyebrow:0.22em; /* @kind font */
+--letter-spacing-button:0.08em; /* @kind font */
+--letter-spacing-body:0; /* @kind font */
+
+--text-transform-display:uppercase; /* @kind other */
+}

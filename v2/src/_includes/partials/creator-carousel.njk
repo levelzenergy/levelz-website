@@ -1,0 +1,11 @@
+{#- Creator squad carousel. Set `skipSlug` to leave one creator out (their own page). -#}
+{%- import "partials/creator-macros.njk" as cm -%}
+<div class="squadcar" data-carousel>
+  <button type="button" class="squadcar__btn squadcar__btn--prev" data-carousel-prev aria-label="Previous creators"><svg class="squadcar__icon" viewBox="0 0 10 12" width="12" height="14" aria-hidden="true" focusable="false"><path d="M10 0 0 6l10 6z" fill="currentColor"/></svg></button>
+  <ul class="squadcar__track" data-carousel-track tabindex="0" aria-label="Creator squad, scroll sideways for more">
+    {%- for o in creators %}{% if o.slug != skipSlug %}
+    <li><a class="creator" href="/creators/{{ o.slug }}/">{{ cm.avatar(o, "creator__img", "200,400", "190px") }}<span class="px">{{ cm.label(o) | upper }}</span></a></li>
+    {%- endif %}{% endfor %}
+  </ul>
+  <button type="button" class="squadcar__btn squadcar__btn--next" data-carousel-next aria-label="More creators"><svg class="squadcar__icon" viewBox="0 0 10 12" width="12" height="14" aria-hidden="true" focusable="false"><path d="M0 0l10 6-10 6z" fill="currentColor"/></svg></button>
+</div>

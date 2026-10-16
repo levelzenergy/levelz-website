@@ -1,0 +1,24 @@
+---
+permalink: /sitemap.xml
+eleventyExcludeFromCollections: true
+---
+{%- set pages = [
+  ["/", "weekly", "1.0"], ["/gummies", "weekly", "0.9"], ["/blog/", "weekly", "0.8"], ["/about", "monthly", "0.6"],
+  ["/faq", "monthly", "0.7"], ["/contact", "yearly", "0.5"], ["/shipping", "yearly", "0.5"], ["/privacy", "yearly", "0.2"], ["/terms", "yearly", "0.2"]
+] -%}
+{%- set today = "" | buildDate -%}
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+{%- for p in pages %}
+<url><loc>{{ site.url }}{{ p[0] }}</loc><lastmod>{{ today }}</lastmod><changefreq>{{ p[1] }}</changefreq><priority>{{ p[2] }}</priority>{% if p[0] == "/gummies" %}<image:image><image:loc>{{ site.url }}/assets/product/pouch-berry-front.png</image:loc></image:image><image:image><image:loc>{{ site.url }}/assets/product/pouch-tropical-front.png</image:loc></image:image>{% endif %}</url>
+{%- endfor %}
+{%- for L in collections.blogListings %}{% if L.url != "/blog/" %}
+<url><loc>{{ site.url }}{{ L.url }}</loc><lastmod>{{ today }}</lastmod><changefreq>weekly</changefreq><priority>{{ "0.3" if L.author else "0.5" }}</priority></url>
+{%- endif %}{% endfor %}
+{%- for c in creators %}
+<url><loc>{{ site.url }}/creators/{{ c.slug }}/</loc><lastmod>{{ today }}</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
+{%- endfor %}
+{%- for p in collections.posts %}
+<url><loc>{{ site.url }}{{ p.url }}</loc><lastmod>{{ (p.data.modified or p.date) | isoDay }}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority><image:image><image:loc>{{ site.url }}/assets/blog/{{ p.data.image }}</image:loc></image:image></url>
+{%- endfor %}
+</urlset>

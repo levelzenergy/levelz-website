@@ -1,0 +1,141 @@
+/* End-to-end check of the analytics back end, without Netlify:
+   collector -> checkout pixel -> order webhook -> summary -> admin login -> data.
+   Uses a temporary folder instead of Netlify Blobs. Run in v2/: npm run test:analytics */
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { createHmac, randomBytes } from "node:crypto";
+
+const dir = mkdtempSync(path.join(tmpdir(), "lz-analytics-"));
+process.env.LZ_LOCAL_BLOBS = dir;
+process.env.ADMIN_SESSION_SECRET = randomBytes(40).toString("base64url");
+process.env.SHOPIFY_WEBHOOK_SECRET = "test-webhook-secret";
+const auth = await import("../netlify/lib/auth.mjs");
+const PASSWORD = "correct horse battery";
+process.env.ADMIN_PASSWORD_HASH = await auth.hashPassword(PASSWORD);
+process.env.ADMIN_TOTP_SECRET = auth.base32(randomBytes(20));
+
+const t = (await import("../netlify/functions/t.mjs")).default;
+const orders = (await import("../netlify/functions/shopify-orders.mjs")).default;
+const admin = (await import("../netlify/functions/admin.mjs")).default;
+const { computeDay } = await import("../netlify/lib/rollup.mjs");
+const { ukDay } = await import("../netlify/lib/days.mjs");
+
+const SITE = "https://levelzenergy.co.uk";
+let pass = 0, fail = 0;
+const ok = (cond, label) => { cond ? pass++ : fail++; console.log((cond ? "  ok   " : "  FAIL ") + label); };
+const ctx = { ip: "203.0.113.7", geo: { country: { code: "GB" } } };
+const req = (url, { method = "POST", body, headers = {} } = {}) =>
+  new Request(SITE + url, { method, body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body), headers });
+
+const id = () => randomBytes(10).toString("hex").slice(0, 20);
+const now = Date.now();
+let clock = now - 3600e3;
+function pv(s, path, extra = {}) {
+  clock += 60e3;
+  return { v: 1, pv: id(), sid: s.sid, vid: s.vid, nv: s.n === 0 ? 1 : 0, entry: s.n === 0 ? 1 : 0, n: ++s.n, path, ref: "", utm: {}, click: [], dev: s.dev || "desktop", os: s.dev === "mobile" ? "ios" : "windows", br: s.dev === "mobile" ? "instagram-app" : "chrome", w: 1300, ts: clock, eng: 20000, scroll: 60, sec: [], ev: [], b0: 0, b: { n: 0, v: 0 }, ...extra };
+}
+const send = (rec) => t(req("/api/t", { body: rec, headers: { "sec-fetch-site": "same-origin", "content-type": "text/plain" } }), ctx);
+const visit = (dev) => ({ sid: id(), vid: id(), n: 0, dev });
+
+console.log("Collector");
+/* 1: Google search -> blog post -> product -> add -> checkout -> paid */
+const s1 = visit("desktop");
+await send(pv(s1, "/blog/are-energy-gummies-safe-for-adults/", { ref: "www.google.com/", sec: ["post"], ev: [[9000, "click", { at: "blog-shop-card:x", h: "/gummies" }]] }));
+await send(pv(s1, "/gummies", { sec: ["phero", "inside"], ev: [[5000, "add", { at: "product-add", f: "berry", q: 2, b: "double" }], [8000, "checkout", { at: "basket-checkout", n: 2 }]], b: { n: 2, v: 4798 } }));
+/* 2: ChatGPT -> product -> add -> leaves with a full basket */
+const s2 = visit("mobile");
+await send(pv(s2, "/gummies", { utm: { source: "chatgpt.com" }, ev: [[3000, "add", { at: "product-add", f: "tropical", q: 1 }]], b: { n: 1, v: 2499 } }));
+/* 3: direct bounce */
+const s3 = visit("desktop");
+await send(pv(s3, "/", { eng: 3000, ev: [[1000, "rage", { at: "flavours:pouch" }], [1500, "dead", { at: "flavours:sour-mixed-berry-gummies-pouch" }]] }));
+/* 4: Instagram -> home -> game -> crew pick -> checkout, abandoned at delivery */
+const s4 = visit("mobile");
+await send(pv(s4, "/", { ref: "l.instagram.com/", sec: ["shop", "flavours", "arcade", "crew"], ev: [[2000, "game", 0], [30000, "gameover", { s: 12 }], [40000, "add", { at: "crew-pick", f: "berry", q: 1 }], [50000, "checkout", { at: "basket-checkout" }]], b: { n: 1, v: 2499 } }));
+/* 5: TikTok ad on a phone, bounce */
+const s5 = visit("mobile");
+await send(pv(s5, "/", { click: ["ttclid"], eng: 4000 }));
+
+const bad1 = await t(req("/api/t", { body: pv(visit(), "/"), headers: { "sec-fetch-site": "cross-site" } }), ctx);
+ok(bad1.status === 403, "page view from another site is refused (403)");
+const bad2 = await t(req("/api/t", { body: { v: 1, pv: "x" }, headers: { "sec-fetch-site": "same-origin" } }), ctx);
+ok(bad2.status === 400, "malformed page view is refused (400)");
+const bad3 = await t(req("/api/t", { body: pv(visit(), "/"), headers: { "sec-fetch-site": "same-origin", "user-agent": "Googlebot/2.1" } }), ctx);
+ok(bad3.status === 204, "bot page view is ignored");
+
+console.log("Checkout pixel + order webhook");
+const steps = ["checkout_started", "checkout_contact_info_submitted", "checkout_address_info_submitted", "checkout_shipping_info_submitted", "payment_info_submitted", "checkout_completed"];
+for (const e of steps) await t(req("/api/t/checkout", { body: { e, token: "tok1", sid: s1.sid, vid: s1.vid, v: 4798 } }), ctx);
+for (const e of steps.slice(0, 3)) await t(req("/api/t/checkout", { body: { e, token: "tok4", sid: s4.sid, vid: s4.vid, v: 2499 } }), ctx);
+const order = JSON.stringify({ id: 1001, created_at: new Date().toISOString(), total_price: "47.98", subtotal_price: "47.98", currency: "GBP", discount_codes: [{ code: "abicoops10" }], line_items: [{ variant_id: 1, title: "Sour Mixed Berry", quantity: 2 }], note_attributes: [{ name: "_lz_sid", value: s1.sid }, { name: "_lz_vid", value: s1.vid }], customer: { orders_count: 1, email: "secret@example.com" } });
+const sig = createHmac("sha256", "test-webhook-secret").update(order).digest("base64");
+const w1 = await orders(req("/api/shopify/orders", { body: order, headers: { "x-shopify-hmac-sha256": sig } }));
+ok(w1.status === 200, "signed order webhook accepted");
+const w2 = await orders(req("/api/shopify/orders", { body: order, headers: { "x-shopify-hmac-sha256": "AAAA" } }));
+ok(w2.status === 401, "unsigned order webhook refused (401)");
+
+console.log("Summary");
+const d = await computeDay(ukDay());
+ok(d.sessions === 5, `5 visits (got ${d.sessions})`);
+ok(d.funnel.product === 2 && d.funnel.add === 3 && d.funnel.checkout === 2, `funnel product/add/checkout = 2/3/2 (got ${d.funnel.product}/${d.funnel.add}/${d.funnel.checkout})`);
+ok(d.funnel.started === 2 && d.funnel.shipping === 1 && d.funnel.paid === 1, `checkout started/shipping/paid = 2/1/1 (got ${d.funnel.started}/${d.funnel.shipping}/${d.funnel.paid})`);
+ok(d.orders.n === 1 && d.orders.r === 4798 && d.orders.attributed === 1, "order matched to its visit, £47.98");
+ok(d.source["search:google"] && d.source["search:google"].p === 1, "Google visit credited with the sale");
+ok(d.source["ai:chatgpt"] && d.source["social:instagram"] && d.source["paid:tiktok"] && d.source["direct:direct"], "ChatGPT, Instagram, TikTok ad and direct all recognised");
+ok(d.landingSource["search:google|/blog/are-energy-gummies-safe-for-adults/"].s === 1, "entry page from Google recorded");
+ok(d.next["/blog/are-energy-gummies-safe-for-adults/"]["/gummies"] === 1, "next page after the entry page recorded");
+ok(d.buttons["product-add"].adds === 2 && d.buttons["product-add"].p === 1, "button leaderboard: product page Add, 2 adds, 1 visit bought");
+ok(d.basket.left === 1, "one basket left without checkout");
+ok(d.game.played.s === 1 && d.game.plays === 1, "game play recorded");
+ok(d.bounces === 1, `1 quick exit (got ${d.bounces}; the visit with rage clicks isn't a quick exit)`);
+ok(d.frustration.rage["/|flavours:pouch"] === 1 && d.frustration.dead["/|flavours:sour-mixed-berry-gummies-pouch"] === 1 && d.frustration.rageVisits.s === 1, "rage and dead clicks counted per page and element");
+ok(d.device.mobile.s === 3 && d.device.desktop.s === 2 && d.deviceVisitors.mobile === 3, "device split: 3 phone, 2 desktop visits; 3 phone visitors");
+ok(d.os.ios.s === 3 && d.browser["instagram-app"].s === 3 && d.browser.chrome.s === 2, "operating system and browser recorded");
+ok(d.paths["/blog/are-energy-gummies-safe-for-adults/ › /gummies"].p === 1, "path to checkout recorded");
+ok(!JSON.stringify(d).includes("secret@example.com"), "no customer email stored");
+
+console.log("Admin login");
+const jar = {};
+const keep = (res) => { for (const c of res.headers.getSetCookie()) { const [kv] = c.split(";"); const [k, v] = kv.split("="); jar[k] = v; } return res; };
+const cookie = () => Object.entries(jar).filter(([, v]) => v).map(([k, v]) => `${k}=${v}`).join("; ");
+const call = async (route, { method = "GET", body, csrf, origin = SITE } = {}) =>
+  keep(await admin(req("/api/admin/" + route, { method, body, headers: { cookie: cookie(), ...(method === "POST" ? { origin } : {}), ...(csrf ? { "x-csrf-token": csrf } : {}) } }), ctx));
+
+const noLogin = await call("data?days=7");
+ok((await call("data?days=7&demo=1")).status === 401, "demo data also needs a login (401)");
+ok(noLogin.status === 401, "data without logging in is refused (401)");
+let s = await (await call("session")).json();
+ok(s.loggedIn === false && s.csrf && jar["__Host-lz_pre"], "session gives a CSRF token and pre-login cookie");
+const noCsrf = await call("login", { method: "POST", body: { password: PASSWORD } });
+ok(noCsrf.status === 403, "login without CSRF token refused (403)");
+const wrong = await call("login", { method: "POST", body: { password: "nope", code: "000000" }, csrf: s.csrf });
+ok(wrong.status === 401, "wrong password refused (401)");
+const step = Math.floor(Date.now() / 30000);
+const noCode = await call("login", { method: "POST", body: { password: PASSWORD, code: "123456" === auth.totp(process.env.ADMIN_TOTP_SECRET, step) ? "654321" : "123456" }, csrf: s.csrf });
+ok(noCode.status === 401, "right password, wrong 2FA code refused (401)");
+const evil = await call("login", { method: "POST", body: { password: PASSWORD, code: auth.totp(process.env.ADMIN_TOTP_SECRET, step) }, csrf: s.csrf, origin: "https://evil.example" });
+ok(evil.status === 403, "login from another site refused (403)");
+const good = await call("login", { method: "POST", body: { password: PASSWORD, code: auth.totp(process.env.ADMIN_TOTP_SECRET, step) }, csrf: s.csrf });
+const g = await good.json();
+ok(good.status === 200 && jar["__Host-lz_adm"], "right password + code logs in and sets the session cookie");
+const replay = await call("login", { method: "POST", body: { password: PASSWORD, code: auth.totp(process.env.ADMIN_TOTP_SECRET, step) }, csrf: g.csrf });
+ok(replay.status === 401, "the same 2FA code can't be used twice");
+const data = await (await call("data?days=7")).json();
+ok(data.totals.sessions === 5 && data.totals.funnel.paid === 1 && data.series.length === 7, "dashboard data: 5 visits, 1 sale, 7 days of series");
+const demo = await (await call("data?days=30&demo=1")).json();
+ok(demo.demo === true && demo.totals.sessions > 500 && demo.totals.orders.n > 0 && demo.series.length === 30, `demo data: ${demo.totals.sessions} made-up visits, ${demo.totals.orders.n} orders over 30 days`);
+const again = await (await call("data?days=7")).json();
+ok(again.totals.sessions === 5 && again.demo === false, "demo data doesn't touch the real numbers");
+const noTok = await call("refresh", { method: "POST" });
+ok(noTok.status === 403, "refresh without CSRF token refused (403)");
+const ref = await call("refresh", { method: "POST", csrf: g.csrf });
+ok(ref.status === 200, "refresh with CSRF token works");
+const out = await call("logout", { method: "POST", csrf: g.csrf });
+ok(out.status === 200 && !jar["__Host-lz_adm"], "logout clears the session cookie");
+for (let i = 0; i < 5; i++) await call("login", { method: "POST", body: { password: "bad" + i }, csrf: (await (await call("session")).json()).csrf });
+const locked = await call("login", { method: "POST", body: { password: PASSWORD, code: auth.totp(process.env.ADMIN_TOTP_SECRET, step + 1) }, csrf: (await (await call("session")).json()).csrf });
+ok(locked.status === 429, "locked for 15 minutes after 5 wrong attempts (429)");
+
+rmSync(dir, { recursive: true, force: true });
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

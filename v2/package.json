@@ -1,0 +1,24 @@
+{
+  "name": "levelz-energy-site",
+  "private": true,
+  "description": "Levelz Energy static site, built with Eleventy and deployed on Netlify.",
+  "type": "module",
+  "scripts": {
+    "dev": "eleventy --serve --port=8080",
+    "build": "eleventy",
+    "admin:setup": "node scripts/admin-setup.mjs",
+    "test:analytics": "node scripts/test-analytics.mjs",
+    "brand:export": "eleventy --output=.cache/brand-build && node scripts/brand-export.mjs .cache/brand-build"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "3.0.0",
+    "@11ty/eleventy-img": "6.0.1",
+    "netlify-plugin-cache": "1.0.3"
+  },
+  "dependencies": {
+    "@netlify/blobs": "8.1.0"
+  }
+}

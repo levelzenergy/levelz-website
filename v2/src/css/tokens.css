@@ -1,0 +1,189 @@
+/* Levelz design tokens (merged from tokens/*.css). */
+:root{
+/* ---- Core brand ---- */
+--levelz-purple:#6633fb;
+--levelz-pink:#ff158e;
+--levelz-orange:#f27729;
+--levelz-yellow:#fca41b;
+--levelz-white:#fcfcfc;
+--levelz-black:#0a0a12;
+
+/* ---- Flavour ranges (sampled from pouch artwork) ---- */
+--berry-violet:#3b2a8c;
+--berry-plum:#5c2a6e;
+--berry-magenta:#8e1f55;
+--berry-crimson:#a41338;
+--tropical-orange:#f27729;
+--tropical-amber:#fca41b;
+--tropical-lime:#7bbd3f;
+--tropical-pink:#ff158e;
+
+/* ---- Ink / neutrals (dark-first) ---- */
+--ink-0:#000000;
+--ink-1:#0a0a12;
+--ink-2:#12111c;
+--ink-3:#1b1a28;
+--ink-4:#262438;
+--ink-5:#3a3752;
+--grey-1:#8a87a4;   /* lightened for 4.5:1 on --ink-1 */
+--grey-2:#9c99b3;
+--grey-3:#c9c7d6;
+
+/* ---- Semantic surfaces ---- */
+--surface-page:var(--ink-1);
+--surface-raised:var(--ink-2);
+--surface-card:var(--ink-3);
+--surface-inset:var(--ink-0);
+--surface-invert:var(--levelz-white);
+--surface-overlay:rgba(10,10,18,.78);
+
+/* ---- Semantic text ---- */
+--text-body:var(--levelz-white);
+/* Copy, labels and meta are white on dark (brand decision 2026-10). Grey is kept
+   only for states that must read as "not selected / not reached yet". */
+--text-muted:var(--levelz-white);
+--text-faint:var(--levelz-white);
+--text-inactive:var(--grey-2);
+--text-on-invert:var(--ink-1);
+--text-accent:var(--levelz-pink);
+--text-accent-purple:#9b7dff;   /* purple that passes on dark; --levelz-purple is 2.6:1 */
+--text-link:var(--levelz-pink);
+--text-link-hover:var(--levelz-orange);
+
+/* ---- Semantic actions ---- */
+--action-primary:var(--levelz-pink);
+--action-primary-hover:#ff3d9f;
+--action-primary-press:#e00d7b;
+--action-secondary:var(--levelz-purple);
+--action-secondary-hover:#7a4dff;
+--action-secondary-press:#5424e0;
+--action-warm:var(--levelz-orange);
+--action-warm-hover:#ff8c3d;
+
+/* ---- Borders ---- */
+--border-hairline:rgba(252,252,252,.12);
+--border-strong:rgba(252,252,252,.28);
+--border-accent:var(--levelz-purple);
+
+/* ---- Status ---- */
+--status-success:#7bbd3f;
+--status-warning:var(--levelz-yellow);
+--status-danger:#ff2d55;
+--status-info:var(--levelz-purple);
+
+/* ---- Signature gradients ---- */
+--gradient-berry:linear-gradient(135deg,#3b2a8c 0%,#8e1f55 55%,#a41338 100%); /* @kind color */
+--gradient-tropical:linear-gradient(135deg,#f27729 0%,#fca41b 35%,#7bbd3f 65%,#ff158e 100%); /* @kind color */
+--gradient-electric:linear-gradient(90deg,#6633fb 0%,#ff158e 100%); /* @kind color */
+--gradient-scrim:linear-gradient(180deg,rgba(10,10,18,0) 0%,rgba(10,10,18,.92) 100%); /* @kind color */
+}
+
+:root{
+/* Families. Chakra Petch stands in for the squared techno display face on pack;
+   Barlow stands in for the humanist body sans; Press Start 2P is the 8-bit accent. */
+--font-display:"Chakra Petch","Good Times",system-ui,sans-serif;
+--font-body:"Barlow","Helvetica Neue",Arial,sans-serif;
+--font-pixel:"Press Start 2P",monospace;
+
+--font-size-display-xl:clamp(48px,7vw,96px);
+--font-size-display-l:clamp(36px,5vw,64px);
+--font-size-display-m:clamp(28px,3.4vw,44px);
+--font-size-heading:28px;
+--font-size-subheading:20px;
+--font-size-body-l:18px;
+--font-size-body:16px;
+/* Every paragraph on the site: 16px on the smallest phones rising to 18px
+   from ~930px wide. rem-based so it still follows browser zoom. */
+--font-size-copy:clamp(1rem,0.95rem + 0.3vw,1.125rem); /* @kind font */
+--line-height-copy:1.6; /* @kind font */
+--font-size-body-s:14px;
+--font-size-caption:12px;
+--font-size-pixel:10px;
+
+--font-weight-regular:400;
+--font-weight-medium:500;
+--font-weight-semibold:600;
+--font-weight-bold:700;
+
+--line-height-display:0.96; /* @kind font */
+--line-height-heading:1.12; /* @kind font */
+--line-height-body:1.55; /* @kind font */
+--line-height-tight:1.25; /* @kind font */
+
+--letter-spacing-display:0.01em; /* @kind font */
+--letter-spacing-eyebrow:0.22em; /* @kind font */
+--letter-spacing-button:0.08em; /* @kind font */
+--letter-spacing-body:0; /* @kind font */
+
+--text-transform-display:uppercase; /* @kind other */
+}
+
+:root{
+--space-0:0px;
+--space-1:4px;
+--space-2:8px;
+--space-3:12px;
+--space-4:16px;
+--space-5:24px;
+--space-6:32px;
+--space-7:48px;
+--space-8:64px;
+--space-9:96px;
+--space-10:128px;
+
+--layout-gutter:24px;
+--layout-max-width:1280px;
+--layout-section-y:96px;
+--layout-section-y-compact:56px;
+--layout-card-padding:24px;
+}
+
+:root{
+--radius-none:0px;
+--radius-sm:6px;
+--radius-md:12px;
+--radius-lg:20px;
+--radius-xl:32px;
+--radius-pill:999px;
+--radius-pouch:28px; /* matches the pouch corner on pack artwork */
+--border-width-hairline:1px; /* @kind spacing */
+--border-width-standard:2px; /* @kind spacing */
+--border-width-chunky:3px; /* @kind spacing */
+}
+
+:root{
+--shadow-sm:0 1px 2px rgba(0,0,0,.4);
+--shadow-md:0 8px 24px rgba(0,0,0,.45);
+--shadow-lg:0 24px 60px rgba(0,0,0,.55);
+--shadow-inset-hairline:inset 0 0 0 1px rgba(252,252,252,.08);
+
+/* Neon glows — the RGB-lit desk look from brand photography */
+--glow-pink:0 0 32px rgba(255,21,142,.55);
+--glow-purple:0 0 32px rgba(102,51,251,.55);
+--glow-orange:0 0 32px rgba(242,119,41,.5);
+--glow-focus:0 0 0 3px rgba(102,51,251,.55);
+
+--blur-glass:14px; /* @kind other */
+--overlay-scrim:linear-gradient(180deg,rgba(10,10,18,0) 0%,rgba(10,10,18,.92) 100%); /* @kind color */
+
+--pattern-tile-dark:url("/assets/patterns/pattern-tile-dark.jpg"); /* @kind other */
+--pattern-tile-white:url("/assets/patterns/pattern-tile-white.png"); /* @kind other */
+--pattern-size:200px; /* @kind spacing */
+}
+
+:root{
+--duration-instant:90ms; /* @kind other */
+--duration-fast:160ms; /* @kind other */
+--duration-base:240ms; /* @kind other */
+--duration-slow:420ms; /* @kind other */
+--duration-panda-run:900ms; /* @kind other */
+
+--ease-standard:cubic-bezier(.2,0,.2,1); /* @kind other */
+--ease-out:cubic-bezier(0,0,.2,1); /* @kind other */
+--ease-in:cubic-bezier(.4,0,1,1); /* @kind other */
+--ease-arcade:cubic-bezier(.34,1.56,.64,1); /* @kind other */ /* overshoot, used on press/pop */
+
+--press-scale:0.97; /* @kind other */
+--hover-lift:-2px; /* @kind spacing */
+}
+

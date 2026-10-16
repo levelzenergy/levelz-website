@@ -1,0 +1,6 @@
+{#- Official Discord / TikTok / Instagram icons. Set showLabels to print the names too. -#}
+<ul class="social{% if showLabels %} social--labels{% endif %}">
+  {%- for s in site.social | withIcons %}
+  <li><a href="{{ s.url }}" rel="me noopener" target="_blank"{% if not showLabels %} aria-label="Levelz Energy on {{ s.label }} (opens in a new tab)"{% endif %}><img src="{{ s.icon }}" alt="" eleventy:widths="44,88" sizes="22px">{% if showLabels %}<span>{{ s.label }}</span><span class="sr-only"> (opens in a new tab)</span>{% endif %}</a></li>
+  {%- endfor %}
+</ul>

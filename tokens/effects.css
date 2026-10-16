@@ -1,0 +1,19 @@
+:root{
+--shadow-sm:0 1px 2px rgba(0,0,0,.4);
+--shadow-md:0 8px 24px rgba(0,0,0,.45);
+--shadow-lg:0 24px 60px rgba(0,0,0,.55);
+--shadow-inset-hairline:inset 0 0 0 1px rgba(252,252,252,.08);
+
+/* Neon glows — the RGB-lit desk look from brand photography */
+--glow-pink:0 0 32px rgba(255,21,142,.55);
+--glow-purple:0 0 32px rgba(102,51,251,.55);
+--glow-orange:0 0 32px rgba(242,119,41,.5);
+--glow-focus:0 0 0 3px rgba(102,51,251,.55);
+
+--blur-glass:14px; /* @kind other */
+--overlay-scrim:linear-gradient(180deg,rgba(10,10,18,0) 0%,rgba(10,10,18,.92) 100%); /* @kind color */
+
+--pattern-tile-dark:url("../assets/patterns/pattern-tile-dark.jpg"); /* @kind other */
+--pattern-tile-white:url("../assets/patterns/pattern-tile-white.png"); /* @kind other */
+--pattern-size:200px; /* @kind spacing */
+}

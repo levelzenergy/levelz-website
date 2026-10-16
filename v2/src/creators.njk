@@ -1,0 +1,50 @@
+---
+layout: layouts/arcade.njk
+here: creators
+pagination:
+  data: creators
+  size: 1
+  alias: c
+permalink: "/creators/{{ c.slug }}/"
+eleventyComputed:
+  pageTitle: "{{ ('@' + c.handle) if c.handle else c.name }} | Levelz Energy creator squad"
+  description: "{{ c.bio if c.bio else (c.name + ' is part of the Levelz Energy creator squad of UK gaming streamers and content creators.') }}"
+  canonicalPath: "/creators/{{ c.slug }}/"
+  robots: "index,follow"
+eleventyExcludeFromCollections: true
+---
+{%- import "partials/creator-macros.njk" as cm -%}
+<section class="sec creator-page" aria-labelledby="creator-title">
+  <div class="tile"></div>
+  <div class="wrap sec__in creator-page__in">
+    <nav class="crumbs px" aria-label="Breadcrumb">
+      <ol><li><a href="/">Home</a></li><li><a href="/#creators">Creator squad</a></li><li><span aria-current="page">{{ c.name }}</span></li></ol>
+    </nav>
+    <div class="creator-page__grid">
+      <div class="creator-page__photo">{{ cm.avatar(c, "creator-page__img", "320,640", "(max-width: 760px) 70vw, 320px") }}</div>
+      <div class="creator-page__body">
+        <h1 id="creator-title" class="caps">{{ c.name }}</h1>
+        {%- if c.handle %}<p class="px creator-page__handle c-yellow">@{{ c.handle }}</p>{% endif %}
+        {#- Bios are no longer shown (owner decision, 2026-10-15). -#}
+        {%- set chan = [["twitch","Twitch"],["kick","Kick"],["youtube","YouTube"],["instagram","Instagram"],["tiktok","TikTok"],["x","X"]] %}
+        {%- set has = c.links | anyValue %}
+        {#- Follow heading + links only once the creator has channel links. -#}
+        {%- if has %}
+        <h2 class="px creator-page__follow c-yellow">FOLLOW {{ cm.label(c) | upper }}</h2>
+        <ul class="creator-links">
+          {%- for k in chan %}{% if c.links[k[0]] %}
+          <li><a class="creator-links__a" href="{{ c.links[k[0]] }}" rel="noopener" target="_blank">{{ k[1] }}<span class="sr-only"> (opens in a new tab)</span></a></li>
+          {%- endif %}{% endfor %}
+        </ul>
+        {%- endif %}
+        <div class="creator-page__actions">
+          <a class="pbtn" href="/gummies">Shop gummies</a>
+          <a class="pbtn pbtn--ghost" href="/#creators">Meet the squad</a>
+        </div>
+        <p>{{ c.name }} is one of the streamers and creators we've partnered with to help them stay alert when streaming, recording videos, editing and attending live events. Want to join them? <a href="/contact">Get in touch</a>.</p>
+      </div>
+    </div>
+    <h2 class="caps creator-page__more">More of the squad</h2>
+    {% set skipSlug = c.slug %}{% include "partials/creator-carousel.njk" %}
+  </div>
+</section>

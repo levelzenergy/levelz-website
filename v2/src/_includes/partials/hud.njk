@@ -1,0 +1,38 @@
+<header class="hud" data-menu="0">
+  <div class="wrap hud__in">
+    <a class="hud__brand" href="/" aria-label="Levelz Energy home">
+      <img src="/assets/logos/levelz-nav-logo.svg" alt="" width="128" height="44" eleventy:ignore>
+    </a>
+    {#- On desktop/tablet this wrapper is invisible to layout (display:contents);
+        on mobile it becomes the drop-down menu opened by the hamburger. -#}
+    <div class="hud__menu" id="hud-menu">
+      <nav class="hud__nav" aria-label="Main">
+        <a class="hud__link" href="/gummies"{% if here == "product" %} data-on="1" aria-current="page"{% else %} data-on="0"{% endif %}>SHOP GUMMIES</a>
+        {%- for item in [["crew","CREW"],["arcade","PLAY"]] %}
+        <a class="hud__link" href="/#{{ item[0] }}" data-section="{{ item[0] }}" data-on="0">{{ item[1] }}</a>
+        {%- endfor %}
+        <a class="hud__link" href="/blog/"{% if here == "blog" %} data-on="1" aria-current="page"{% else %} data-on="0"{% endif %}>BLOG</a>
+        <a class="hud__link" href="/contact"{% if page.url == "/contact.html" %} data-on="1" aria-current="page"{% else %} data-on="0"{% endif %}>CONTACT</a>
+      </nav>
+      <div class="hud__social">{% include "partials/social.njk" %}</div>
+      {%- if shopify.accountUrl %}
+      <a class="hud__link hud__account" href="{{ shopify.accountUrl }}">ACCOUNT</a>
+      {%- endif %}
+      <div class="modes">
+        <div class="mode" role="group" aria-label="Display mode">
+          <button type="button" data-mode="arcade" data-on="1" aria-pressed="true">ARCADE</button>
+          <button type="button" data-mode="calm" data-on="0" aria-pressed="false" aria-label="Calm, pauses animations">CALM</button>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="hud__cart" aria-haspopup="dialog" aria-controls="cart">
+      <span class="hud__cart-label">BASKET</span>
+      {#- Pixel-style shopping cart, shown instead of the word on mobile -#}
+      <svg class="hud__cart-icon" viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h3v1h1v2h11v1h-1v2h-1v2h-1v1H5v1h8v2H4v-1H3V8H2V3H0zM4 5v1h1v2h1v1h6V8h1V6h1V5zM4 14h2v2H4zM11 14h2v2h-2z"/></svg>
+      <span class="hud__pill" data-cart-count>0</span><span class="sr-only"> items in your basket</span>
+    </button>
+    <button type="button" class="hud__burger" aria-expanded="false" aria-controls="hud-menu" aria-label="Menu" data-menu-toggle>
+      <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+    </button>
+  </div>
+</header>

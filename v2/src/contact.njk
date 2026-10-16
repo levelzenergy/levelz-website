@@ -1,0 +1,59 @@
+---
+layout: layouts/page.njk
+permalink: /contact.html
+title: "Contact Levelz Energy"
+description: "Get in touch with the Levelz Energy team about orders, wholesale, e-Sports or creator partnerships. Email hello@levelzenergy.co.uk or call +44 7500 069041."
+robots: "index,follow,max-image-preview:large"
+canonicalPath: /contact
+schema: [{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://levelzenergy.co.uk/"},{"@type":"ListItem","position":2,"name":"Contact us","item":"https://levelzenergy.co.uk/contact"}]},{"@context":"https://schema.org","@type":"Organization","name":"Levelz Energy","legalName":"Levelz Energy Ltd","url":"https://levelzenergy.co.uk/","email":"hello@levelzenergy.co.uk","telephone":"+44 7500 069041","address":{"@type":"PostalAddress","addressLocality":"Norwich","addressRegion":"Norfolk","postalCode":"NR1","addressCountry":"GB"},"contactPoint":{"@type":"ContactPoint","contactType":"customer service","email":"hello@levelzenergy.co.uk","telephone":"+44 7500 069041","areaServed":"GB"}}]
+---
+<h1>Contact us</h1>
+<p class="lede">Questions about an order, wholesale or working with us? Send us a message and a real person will reply.</p>
+
+<div class="contact-grid">
+  <div class="contact-details">
+    <div class="contact-line"><span class="px">EMAIL</span><a href="mailto:{{ site.email }}">{{ site.email }}</a></div>
+    <div class="contact-line"><span class="px">PHONE</span><a href="tel:{{ site.phoneHref }}">{{ site.phone }}</a></div>
+    <p>For e-Sports and partnership enquiries, mark your enquiry with <strong>{{ site.businessTag }}</strong>.</p>
+    <h2>Find us</h2>
+    {% set showLabels = true %}{% include "partials/social.njk" %}
+    <h2>Company details</h2>
+    <p>{{ site.legalName | upper }}<br>Company Number: {{ site.companyNo }}<br>{{ site.address }}</p>
+  </div>
+
+  <div class="slab contact-form" data-ajax-form>
+    <form name="contact" method="POST" action="/thanks" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+      <h2>Send a message</h2>
+      <input type="hidden" name="form-name" value="contact">
+      <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <label class="fld" for="c-name"><span>YOUR NAME</span>
+        <input id="c-name" name="name" required autocomplete="name" aria-describedby="c-name-err" data-msg="Enter your name.">
+      </label>
+      <p class="fld__error" id="c-name-err" data-err="name"></p>
+      <label class="fld" for="c-email"><span>EMAIL</span>
+        <input id="c-email" name="email" type="email" required autocomplete="email" inputmode="email" aria-describedby="c-email-err" data-msg="Enter an email address in the format name@example.com.">
+      </label>
+      <p class="fld__error" id="c-email-err" data-err="email"></p>
+      <label class="fld" for="c-topic"><span>WHAT'S IT ABOUT?</span>
+        <select id="c-topic" name="topic">
+          <option>General question</option>
+          <option>An order or delivery</option>
+          <option>Wholesale</option>
+          <option value="#business e-Sports or partnership">e-Sports or partnership (#business)</option>
+        </select>
+      </label>
+      <label class="fld" for="c-message"><span>MESSAGE</span>
+        <textarea id="c-message" name="message" required aria-describedby="c-message-err" data-msg="Write a short message so we know how to help."></textarea>
+      </label>
+      <p class="fld__error" id="c-message-err" data-err="message"></p>
+      <p class="contact-form__note">We'll only use your details to reply. See our <a href="/privacy">privacy policy</a>.</p>
+      <button class="pbtn" type="submit">Send message</button>
+    </form>
+    <div class="contact-done" data-form-done hidden tabindex="-1">
+      <h2>Message sent</h2>
+      <p>Thanks — we'll get back to you at the email you gave.</p>
+    </div>
+  </div>
+</div>
+
+<p class="tm-notice"><!--nomark-->{{ site.trademark }}<!--/nomark--></p>

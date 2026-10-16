@@ -1,0 +1,169 @@
+/* Responsive layer, loaded last.
+   Breakpoints checked: 320–430 phones, 667–932 phone landscape (short),
+   768–834 tablet portrait, 1024–1366 tablet landscape, 1280–1920 desktop. */
+
+/* Grids never ask for a column wider than the screen (320px phones). */
+.flavours__grid{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
+.facts__grid{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+.usage{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+.timeline{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.actives{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+.crumbs ol{line-height:1.7}
+
+/* ---------- Header ----------
+   Desktop: one row. Up to 1024px: logo, icons and cart on the first row,
+   nav (scrolls sideways) and the Arcade/Calm switch on the second. */
+@media (max-width:1024px){
+  .hud__brand{order:0}
+  .hud__social{order:1;margin-left:auto}
+  .hud__account{order:2}
+  .modes{order:3;margin-left:0}
+  .hud__cart{order:4}
+  .hud__nav{order:5}
+}
+
+/* Short landscape screens (phones on their side): the sticky header would
+   take a quarter of the screen, so it scrolls away with the page. */
+@media (orientation:landscape) and (max-height:500px){
+  .hud{position:relative}
+  .narr{display:none}
+}
+
+/* ---------- Hero ---------- */
+@media (max-width:900px){
+  .attract__grid{padding:40px var(--layout-gutter) 32px;gap:var(--space-5)}
+  .attract__art{min-height:0;padding-top:var(--space-4)}
+  .attract__pouch{width:44%;max-width:250px}
+  .attract__pouch--2{margin-left:-28px}
+}
+@media (max-width:560px){
+  .attract__grid{padding:28px var(--layout-gutter) 24px}
+  .attract__copy{gap:var(--space-4)}
+  .attract__gummy--a{width:40px;height:auto}
+  .attract__gummy--b{width:36px;height:auto}
+}
+/* Phones: "Insert coin" stays on one line (sized to the screen), and the
+   pouches are half as big again while still sitting side by side. */
+@media (max-width:760px){
+  .attract__copy>.eyebrow{white-space:nowrap;font-size:clamp(6px,calc((100vw - 2 * var(--layout-gutter)) / 40),10px)}
+  body.calm .attract__copy>.eyebrow{font-size:clamp(6px,calc((100vw - 2 * var(--layout-gutter)) / 44),12px)!important}
+  .attract__pouch{flex-shrink:0;width:64%;max-width:375px}
+  .attract__pouch--2{margin-left:-27%}
+}
+/* Phone landscape: copy and pouches side by side, compact. */
+@media (orientation:landscape) and (max-height:500px) and (max-width:1024px){
+  .attract__grid.g2{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)!important;padding:24px var(--layout-gutter)}
+  .attract__title{font-size:clamp(34px,6vw,54px)}
+  .attract__art{min-height:0;padding-top:0}
+  .attract__pouch{width:48%}
+}
+
+/* ---------- Sections ---------- */
+@media (max-width:560px){
+  .flavours{padding-top:var(--space-8);padding-bottom:var(--space-8)}
+  .sec__in--tall{padding-top:var(--space-8);padding-bottom:var(--space-8)}
+  .fcard__art{min-height:200px}
+  .squad__intro{flex-direction:column;align-items:flex-start}
+  .squad__intro>img{width:72px}
+  .phero__grid{padding-top:var(--space-5)}
+  .specs{grid-template-columns:minmax(0,1fr)}
+  .buybox__price b{font-size:28px}
+}
+@media (max-width:760px){
+  .ggame{grid-template-columns:minmax(0,1fr)!important}
+  .scores{gap:var(--space-5)}
+}
+/* Phones: the game goes full screen when it starts. game.js only adds
+   .is-full on phones, so these rules never touch tablet or desktop; they are
+   not inside a width query so turning the phone sideways keeps it full screen. */
+.game__bar{display:none}
+.game__frame.is-full{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;border:0;border-radius:0;background:var(--ink-0)}
+.game__frame.is-full canvas{width:100%;height:100%;object-fit:contain}
+.game__frame.is-full .game__bar{display:flex;position:absolute;z-index:3;top:0;left:0;right:0;justify-content:space-between;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) calc(env(safe-area-inset-right,0px) + 12px) 0 calc(env(safe-area-inset-left,0px) + 12px);line-height:normal;pointer-events:none}
+.game__frame.is-full .game__bar>*{pointer-events:auto}
+.game__barbest{font-size:10px;color:#fff}
+.game__barbest b{color:var(--levelz-yellow);font-weight:400}
+.game__frame.is-full .game__over{padding-top:64px}
+.game__frame.is-full .game__name input{font-size:16px} /* 16px stops iOS zooming in on focus */
+html.game-full,html.game-full body{overflow:hidden}
+html.game-full .narr{display:none}
+
+/* Tablet landscape: game board sits under the canvas only when tight. */
+@media (min-width:901px) and (max-width:1100px){
+  .ggame{grid-template-columns:minmax(0,1fr) 220px}
+}
+
+
+/* ---------- Crew ----------
+   Phones: an odd last card (Rich) sits centred, and the setup/session box
+   becomes a pop-up opened by tapping a card (home.js). */
+.crew__close,.crew__scrim{display:none}
+@media (max-width:560px){
+  .gcrew>.crew:last-child:nth-child(odd){grid-column:1 / -1;justify-self:center;width:calc((100% - var(--space-3)) / 2)}
+}
+@media (max-width:760px){
+  .crew__scrim{display:block}
+  .crew__detail{display:none}
+  .crew__detail[data-open="1"]{display:grid;position:fixed;z-index:60;left:12px;right:12px;top:50%;transform:translateY(-50%);max-height:calc(100svh - 24px);overflow-y:auto;overscroll-behavior:contain;gap:var(--space-3);padding-top:52px}
+  .crew__close{display:flex;position:absolute;top:0;right:0;width:44px;height:44px;align-items:center;justify-content:center;border:3px solid var(--ink-0);border-radius:var(--radius-pill);background:var(--levelz-pink);color:#fff;box-shadow:0 4px 0 #9c0a56;cursor:pointer}
+  .crew__facts{grid-template-columns:minmax(0,1fr)}
+  html.crew-open,html.crew-open body{overflow:hidden}
+  html.crew-open .narr{display:none}
+}
+
+/* ---------- Blog ---------- */
+@media (max-width:560px){
+  .blog-main{padding-top:var(--space-5)}
+  .bhead{margin-bottom:var(--space-5)}
+  .cat-strip{margin-bottom:var(--space-5)}
+}
+
+/* Hero pouches area scales down with the screen. */
+@media (max-width:900px){.attract__pouches{min-height:300px}}
+@media (max-width:560px){.attract__pouches{min-height:230px}}
+@media (orientation:landscape) and (max-height:500px){.attract{min-height:0}.attract__pouches{min-height:200px}}
+@media (min-width:901px) and (max-width:1180px){.gcreators{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* ---------- Header: menu wrapper + hamburger ----------
+   Tablet/desktop: the menu wrapper is invisible to layout, so the header
+   looks exactly as before. The hamburger and cart icon are mobile-only. */
+.hud__menu{display:contents}
+.hud__burger{display:none}
+.hud__cart-icon{display:none}
+.hud__cart{display:inline-flex;align-items:center}
+
+@media (max-width:760px){
+  .hud__in{flex-wrap:nowrap;height:64px;padding-top:0;padding-bottom:0;gap:10px}
+  .hud__brand img{height:34px}
+  .hud__cart{order:0;margin-left:auto;padding:7px 12px;gap:8px}
+  .hud__cart-label{display:none}
+  .hud__cart-icon{display:block;width:20px;height:20px;color:#fff}
+  .hud__burger{order:0;display:flex;flex-direction:column;justify-content:center;gap:4px;width:44px;height:44px;padding:0 10px;border:3px solid var(--ink-5);border-radius:var(--radius-sm);background:var(--ink-2);cursor:pointer}
+  .hud__burger span{display:block;height:3px;background:#fff;transition:transform var(--duration-fast) var(--ease-standard),opacity var(--duration-fast)}
+  .hud[data-menu="1"] .hud__burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .hud[data-menu="1"] .hud__burger span:nth-child(2){opacity:0}
+  .hud[data-menu="1"] .hud__burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  /* The drop-down panel */
+  .hud__menu{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:flex-start;gap:var(--space-5);padding:var(--space-4) var(--layout-gutter) var(--space-6);background:var(--ink-1);border-bottom:3px solid var(--ink-4);box-shadow:0 18px 30px rgba(0,0,0,.5);max-height:calc(100svh - 64px);overflow-y:auto}
+  .hud[data-menu="1"] .hud__menu{display:flex}
+  .hud__menu>*{order:0;margin:0}
+  .hud__nav{flex-direction:column;align-items:stretch;gap:0;width:100%;overflow:visible;-webkit-mask-image:none;mask-image:none;padding:0}
+  .hud__nav .hud__link{display:block;padding:14px 0;font-size:13px;border-bottom:1px solid var(--border-hairline)}
+  .hud__nav .hud__link[data-on="1"]{border-bottom-color:var(--levelz-pink)}
+  .hud__social .social a{width:44px;height:44px}
+  .hud__social .social img{width:26px;height:26px}
+  .modes{margin:0}
+}
+
+/* ---------- "Loved by" on phones: label beside a smaller carousel ---------- */
+@media (max-width:560px){
+  .loved__in{gap:10px}
+  .loved__label{position:static;transform:none;flex:0 0 auto;font-size:8px;line-height:1.4;width:4.5em;white-space:normal}
+  .loved__viewport{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 24px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 24px),transparent 100%)}
+  .loved__track li{padding-right:8px}
+  .loved__track a{min-width:52px;gap:4px;padding:0 2px}
+  .loved__ring{width:44px;height:44px;padding:2px}
+  .loved__track .loved__img{width:40px;height:40px}
+  .loved__ring .creator-ph .px{font-size:14px}
+  .loved__handle{font-size:7px}
+}

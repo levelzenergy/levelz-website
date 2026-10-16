@@ -1,0 +1,18 @@
+---
+permalink: /llms.txt
+eleventyExcludeFromCollections: true
+---
+# {{ site.name }}
+
+> Sugar-free, vegan caffeine gummies made by UK gamers. 150mg caffeine per two-gummy serving, with Lion's Mane and L-theanine.
+
+## Shop
+
+- [Levelz Energy caffeine gummies]({{ site.url }}/gummies): Sour Mixed Berry and Sour Tropical Fruit, 60 gummies per pouch, £24.99.
+- [FAQ]({{ site.url }}/faq): caffeine per serving, ingredients, who they are not suitable for.
+- [About]({{ site.url }}/about): the five UK gamers behind Levelz.
+
+## Blog
+
+{% for p in collections.posts %}- [{{ p.data.title }}]({{ site.url }}{{ p.url }}): {{ p.data.description }}
+{% endfor %}

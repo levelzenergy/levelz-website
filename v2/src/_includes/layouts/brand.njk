@@ -1,0 +1,56 @@
+---
+layout: layouts/arcade.njk
+---
+{#- Brand portal pages, styled on the Claude Design "Brand asset pack":
+    pack header, pixel page nav, optional sticky section nav, then the page,
+    then the pack footer. Sits inside the site header/footer (arcade layout). -#}
+<div class="bp">
+  <header class="bp-top">
+    <div class="tile" aria-hidden="true"></div>
+    <div class="wrap bp-top__in">
+      <div class="bp-top__l">
+        <span class="px blink bp-top__start" aria-hidden="true">▶ PRESS START</span>
+        <h1 class="caps">{{ heroTitle | safe }}</h1>
+        <p>{{ heroText }}</p>
+      </div>
+      {%- if packHero %}
+      <div class="bp-top__r">
+        <a class="pbtn" href="{{ brandPortal.zip }}" download>Download full pack (.zip)</a>
+        <dl class="bp-spec">
+          <dt>VERSION</dt><dd>{{ brandPortal.version }}</dd>
+          <dt>UPDATED</dt><dd>{{ "" | monthYearShort }}</dd>
+          <dt>FILES</dt><dd>{{ "" | packCount }}</dd>
+          <dt>FORMATS</dt><dd>SVG · PNG · GIF · JPG</dd>
+        </dl>
+      </div>
+      {%- endif %}
+    </div>
+  </header>
+
+  <nav class="bp-tabs" aria-label="Brand portal">
+    <ul class="wrap">
+      {%- for t in brandPortal.nav %}
+      <li><a href="{{ t.href }}"{% if page.url == t.href %} aria-current="page"{% endif %}>{{ t.label | upper }}</a></li>
+      {%- endfor %}
+    </ul>
+  </nav>
+
+  {%- if sections %}
+  <nav class="bp-jump" aria-label="On this page">
+    <ul class="wrap">
+      {%- for s in sections %}
+      <li{% if s[2] %} class="bp-jump__end"{% endif %}><a href="#{{ s[0] }}">{{ s[1] | upper }}</a></li>
+      {%- endfor %}
+    </ul>
+  </nav>
+  {%- endif %}
+
+  <div class="wrap bp-body">
+{{ content | safe }}
+    <footer class="bp-foot">
+      <p>© {{ "" | year }} Levelz Energy Ltd · Company 16192753 · 41 Florence Road, Norwich NR1 4BJ</p>
+      <p>Need something not here? <a href="mailto:{{ brandPortal.email }}">{{ brandPortal.email }}</a><br>These materials are for approved partners only. <a href="/brand/legal/#terms">Terms of use apply</a>.</p>
+    </footer>
+  </div>
+  <div class="bp-toast px" role="status" aria-live="polite" data-toast></div>
+</div>

@@ -1,0 +1,76 @@
+/* Site-wide copy rules. Loaded after every other stylesheet so it wins.
+   1. Every paragraph (and list copy) is one size: --font-size-copy,
+      16px on small phones up to 18px on larger screens.
+      Pixel-font labels (.px) and display-type lines (.caps) are labels,
+      not paragraphs, so they keep their own sizes.
+   2. Copy is white on dark backgrounds. Grey (--text-inactive) is only for
+      things that are not selected / not reached yet. */
+
+p:not(.px):not(.caps),
+.bullets li,
+.bullet,
+.pg-main li,
+.prose li{font-size:var(--font-size-copy);line-height:var(--line-height-copy)}
+/* Cookie banner copy is small print, not page copy. */
+.lzc p:not(.px){font-size:15px;line-height:1.5}
+.lzc-ck--bar p:not(.px){font-size:14px;line-height:1.45}
+
+/* Blog card byline (author · date · read time) is a label, kept small so it
+   always fits on one line. */
+.bcard p.bcard__meta{font-size:13px;line-height:1.4}
+
+.pg-main,
+.lzc,
+.lzc-opts span,
+.attract__lede,
+.attract__stats span,
+.squad__intro p,
+.squad__small,
+.crew__quote,
+.crew__pick-label,
+.consent-check{color:var(--levelz-white)}
+
+.mode button,
+.pu__item b,
+.stages>div[data-state="next"] span{color:var(--text-inactive)}
+
+/* Long legal copy at full size needs a little more room between lines. */
+.foot__legal p,
+.ingredients__legal{line-height:1.65}
+
+/* Links inside running copy are underlined so they read as links. */
+p:not(.px) a:not([class]),
+.bullets a,
+.timeline a{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.attract__lede a,
+.squad a{color:#fff}
+.attract__lede a:hover,
+.squad a:hover{color:var(--levelz-yellow)}
+.dlg__guide{margin:0 0 14px}
+.badges a{color:inherit;text-decoration:none}
+.badges a:hover{text-decoration:underline}
+
+/* Header nav: bright white; the current page keeps its pink underline. */
+.hud__link,.hud__link[data-on="1"]{color:#fff}
+.hud__link:hover{color:var(--levelz-yellow)}
+
+/* Breadcrumbs: Home / Section / Page, all white. */
+.crumbs,.crumbs a,.crumbs span{color:#fff}
+.crumbs li+li::before{content:"/";margin-right:10px;color:#fff}
+.crumbs a:hover{color:var(--levelz-yellow)}
+
+/* The purple drop-shadow headline look (from the info pages), used on the
+   main headings that sit on dark backgrounds. */
+.sec-head h2,
+.phero__title,
+.facts__h,
+.bhead h1,
+.post-head h1,
+.creator-page__body h1,
+.creator-page__more,
+.related h2{text-shadow:3px 3px 0 var(--levelz-purple)}
+/* Smallest phones (320–400px): a touch smaller again so the byline still fits on one line. */
+@media (max-width:400px){
+  .bcard p.bcard__meta{font-size:11px;gap:4px}
+  .bcard__meta .avatar{width:20px;height:20px}
+}

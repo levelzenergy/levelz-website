@@ -1,0 +1,42 @@
+{#- Blog building blocks, imported by the blog templates. -#}
+
+{% macro avatar(author, size) -%}
+<span class="avatar" style="--size:{{ size }}px"><img src="/assets/blog/authors/{{ author }}-sprite.png" alt="" width="{{ size }}" height="{{ size }}" loading="lazy" eleventy:ignore></span>
+{%- endmacro %}
+
+{% macro card(p, blogConfig, heading = "h2", eager = false) -%}
+{%- set a = blogConfig.authors[p.data.author] -%}
+<article class="bcard">
+  <a class="bcard__media" href="{{ p.url }}" tabindex="-1" aria-hidden="true"><img src="/assets/blog/{{ p.data.image }}" alt="" eleventy:widths="400,800" sizes="(max-width: 560px) 92vw, (max-width: 900px) 46vw, 390px"{% if eager %} loading="eager"{% endif %}></a>
+  <div class="bcard__body">
+    <a class="bcard__cat px" href="/blog/category/{{ p.data.category }}/">{{ blogConfig.categories[p.data.category].name }}</a>
+    <{{ heading }} class="bcard__title caps"><a href="{{ p.url }}">{{ p.data.title }}</a></{{ heading }}>
+    <p class="bcard__excerpt">{{ p.data.description }}</p>
+    <p class="bcard__meta">{{ avatar(p.data.author, 28) }}<span>{{ a.name }}</span><span class="sep" aria-hidden="true">·</span><time datetime="{{ p.date | isoDay }}">{{ p.date | niceDate }}</time><span class="sep" aria-hidden="true">·</span><span>{{ p.data.read_time }} min read</span></p>
+  </div>
+</article>
+{%- endmacro %}
+
+{#- Shop card: the two pouches (bobbing, with falling gummy stars) and an
+    "Add to basket" button under each. No copy, by owner decision. -#}
+{% macro cta(flavours) -%}
+{%- import "partials/fall-macros.njk" as fx -%}
+<section class="bcta slab slab--lit" aria-label="Shop the gummies">
+  {{ fx.drops(14, 40, 0) }}
+  {%- for id in ["tropical", "berry"] %}{% for f in flavours %}{% if f.id == id %}
+  <div class="bcta__item">
+    <a class="bcta__pouch" href="/gummies?flavour={{ f.id }}"><img class="bob" src="/assets/product/pouch-{{ f.id }}-front.png" alt="{{ f.name }} gummies" eleventy:widths="240,480" sizes="(max-width: 560px) 150px, 230px" loading="lazy"{% if f.id == "berry" %} style="animation-delay:.5s"{% endif %}></a>
+    <button type="button" class="pbtn{% if f.id == 'berry' %} pbtn--purple{% endif %}" data-add="{{ f.id }}" data-track="blog-shop-card" aria-label="Add to basket: {{ f.name }}">Add to basket</button>
+  </div>
+  {%- endif %}{% endfor %}{% endfor %}
+</section>
+{%- endmacro %}
+
+{% macro catStrip(L, blogConfig) -%}
+<nav class="cat-strip" aria-label="Blog categories">
+  <a class="chip" href="/blog/"{% if not L.activeCat %} data-on="1" aria-current="page"{% endif %}>All <span>{{ L.total }}</span></a>
+  {%- for slug, c in blogConfig.categories %}{% if L.counts[slug] %}
+  <a class="chip" href="/blog/category/{{ slug }}/"{% if L.activeCat == slug %} data-on="1" aria-current="page"{% endif %}>{{ c.name }} <span>{{ L.counts[slug] }}</span></a>
+  {%- endif %}{% endfor %}
+</nav>
+{%- endmacro %}

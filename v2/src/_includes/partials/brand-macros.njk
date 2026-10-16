@@ -1,0 +1,70 @@
+{#- Brand portal components (Claude Design "Brand asset pack"). -#}
+
+{#- Numbered section header: 01 | TITLE / intro | tools (caller) -#}
+{% macro head(n, id, title, intro) -%}
+<div class="bp-gh">
+  <span class="bp-gh__n px" aria-hidden="true">{{ n }}</span>
+  <h2 id="{{ id }}" class="caps">{{ title }}</h2>
+  {%- if intro %}<p>{{ intro }}</p>{% endif %}
+  {%- if caller %}<div class="bp-gh__tools">{{ caller() }}</div>{% endif %}
+</div>
+{%- endmacro %}
+
+{#- Download button. Visible text is the format; the label is for screen readers. -#}
+{% macro dl(href, fmt, label, ghost) -%}
+<a class="pbtn pbtn--sm{% if ghost %} pbtn--ghost{% endif %}" href="{{ href }}" download>{{ fmt }}<span class="sr-only"> {{ label }}</span></a>
+{%- endmacro %}
+
+{#- Asset card: checkerboard preview + name, formats and download buttons.
+    g = group (kind svg/raster, photo, big, fill), i = item. -#}
+{% macro asset(g, i, small) -%}
+{%- set M = "/brand/media/" -%}
+{%- set ext = i.file.split(".") | last | upper -%}
+{%- set ext = "JPG" if ext == "JPEG" else ext -%}
+<li class="bp-card">
+  <div class="bp-pv{% if i.bg == 'l' %} bp-pv--light{% endif %}{% if g.photo or i.fill %} bp-pv--fill{% endif %}{% if small %} bp-pv--small{% endif %}" data-ratio="{{ 'photo' if g.photo else ('big' if g.big else 'std') }}">
+    {%- if i.pix %}
+    <img class="pix" src="{{ M }}{{ i.file }}" alt="" loading="lazy" eleventy:ignore>
+    {%- elif ext == "SVG" %}
+    <img src="{{ M }}{{ i.file }}" alt="" loading="lazy">
+    {%- elif g.photo %}
+    <img src="{{ M }}{{ i.file }}" alt="" loading="lazy" eleventy:widths="400,800" sizes="(max-width: 560px) 92vw, 320px">
+    {%- else %}
+    <img src="{{ M }}{{ i.file }}" alt="" loading="lazy" eleventy:widths="300,600" sizes="(max-width: 560px) 80vw, 300px">
+    {%- endif %}
+  </div>
+  <div class="bp-meta">
+    <div><h3 class="bp-meta__name caps">{{ i.label }}</h3><small class="px">{{ "SVG · PNG" if ext == "SVG" else ext }}</small></div>
+    <div class="bp-dl">
+      {%- if ext == "SVG" %}
+      {{ dl("/brand/pack/png/" + g.id + "/" + (i.file | pngName), "PNG", g.title + ", " + i.label + " (PNG)") }}
+      {{ dl(M + i.file, "SVG", g.title + ", " + i.label + " (SVG)", true) }}
+      {%- else %}
+      {{ dl(M + i.file, ext, i.label + " (" + ext + ")") }}
+      {%- endif %}
+    </div>
+  </div>
+</li>
+{%- endmacro %}
+
+{#- Colour swatch (button: select to copy). -#}
+{% macro swatch(name, value, code, label, token) -%}
+<button type="button" class="bp-sw" data-copy="{{ value }}" aria-label="Copy {{ label or name }}">
+  <i style="background:{{ value }}"></i>
+  <span><b class="caps">{{ name }}</b><code class="px">{{ code or (value | upper) }}</code>{% if token %}<code class="bp-sw__token"><!--nomark-->{{ token }}<!--/nomark--></code>{% endif %}</span>
+</button>
+{%- endmacro %}
+
+{#- Quick DO / DON'T rules. -#}
+{% macro quickRules(r) -%}
+<div class="bp-rules">
+  <div class="bp-rule">
+    <h3 class="px bp-rule__h" data-ok="1">DO</h3>
+    <ul>{% for x in r.do %}<li>{{ x }}</li>{% endfor %}</ul>
+  </div>
+  <div class="bp-rule">
+    <h3 class="px bp-rule__h" data-ok="0">DON'T</h3>
+    <ul>{% for x in r.dont %}<li>{{ x }}</li>{% endfor %}</ul>
+  </div>
+</div>
+{%- endmacro %}

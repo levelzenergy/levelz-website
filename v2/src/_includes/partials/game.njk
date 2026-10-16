@@ -1,0 +1,57 @@
+{%- set stages = [["BAMBOO FOREST",0],["OPEN SKY",10],["STRATOSPHERE",20],["LOW ORBIT",30],["PAST THE MOON",40],["TOWARDS MARS",50],["THE UNIVERSE",60],["GOD WORLD",70]] %}
+<section id="arcade" class="sec sec--ink0 arcade" aria-labelledby="game-title">
+  <div class="tile"></div>
+  <div class="wrap sec__in">
+    <div class="sec-head sec-head--center">
+      <h2 id="game-title" class="caps">Help Kumo the panda level up</h2>
+      <p id="game-help">We’re super excited to launch our Levelz Energy game featuring our mascot Kumo. Tap to hop. Space bar works too. Collect gummies to shrink Kumo for five seconds. Grab the rare pink panda badge and nothing can touch you for five seconds. Every 10 gaps lifts you to a new realm: sky, orbit, past the moon, Mars, the universe. Reach 70 for the God World!</p>
+    </div>
+    <div class="scores">
+      <div><span class="px lbl">YOUR SCORE</span><p class="c-pink" data-g-score>00</p></div>
+      <div><span class="px lbl">YOUR BEST</span><p class="c-yellow" data-g-best>00</p></div>
+      <div><span class="px lbl">ALL TIME</span><p class="c-purple" data-g-alltime>--</p><span class="px lbl" data-g-alltime-name></span></div>
+      <div class="scores__badge" data-g-gold hidden><img src="/assets/logos/panda-pink.svg" alt="" width="22" height="18" eleventy:ignore><span class="px eyebrow c-pink" data-g-gold-text>INVINCIBLE</span></div>
+    </div>
+    <div class="stages" data-g-stages tabindex="0" role="region" aria-label="Game realms, every 10 gaps">
+      {%- for st in stages %}
+      <div data-state="{{ 'now' if loop.first else 'next' }}"><span class="px">{{ st[0] }}</span><span class="px">{{ st[1] }}</span></div>
+      {%- endfor %}
+    </div>
+    <div class="ggame">
+      <div class="game__frame" data-g-frame>
+        {#- Phones only: shown while the game is full screen -#}
+        <div class="game__bar" data-g-bar>
+          <span class="px game__barbest">BEST <b data-g-fbest>00</b></span>
+          <button type="button" class="pbtn pbtn--sm game__exit" data-g-exit><span aria-hidden="true">✕ </span>Exit</button>
+        </div>
+        <canvas width="900" height="440" tabindex="0" role="img" aria-label="Kumo the panda game. Press Space or the Up arrow, or tap, to hop." aria-describedby="game-help" data-g-canvas></canvas>
+        <div class="game__over" data-phase="idle" data-g-overlay>
+          <div class="game__idle" data-g-idle>
+            <button type="button" class="pbtn" data-g-start>Start</button>
+            <span class="px blink eyebrow c-yellow"  aria-hidden="true">OR TAP / SPACE TO HOP</span>
+          </div>
+          <div class="game__end" data-g-end hidden>
+            <span class="px game__result" data-g-result role="status"></span>
+            <span class="px eyebrow c-pink" data-g-handle hidden></span>
+            <form class="game__name" data-g-nameform hidden novalidate>
+              <label class="px eyebrow c-yellow game__namelbl" for="g-name">ENTER A NAME FOR THE HIGH SCORES</label>
+              <div>
+                <input id="g-name" name="name" maxlength="12" autocomplete="nickname" placeholder="PLAYER ONE" aria-describedby="g-name-err">
+                <button type="submit" class="pbtn pbtn--sm">Save</button>
+              </div>
+              <p class="fld__error" id="g-name-err" data-g-name-err></p>
+              <span class="px lbl game__namenote">SHOWN ON THE HIGH SCORES BOARD</span>
+            </form>
+            <button type="button" class="pbtn" data-g-again>Try again</button>
+          </div>
+        </div>
+      </div>
+      <div class="slab board">
+        <div class="board__head"><img src="/assets/product/gummy-yellow.png" alt="" width="18" height="17" eleventy:ignore><h3 class="px eyebrow c-yellow board__title">HIGH SCORES</h3></div>
+        <div class="board__me" data-g-me hidden><span class="px lbl">PLAYING AS</span><b data-g-me-name></b></div>
+        <p class="board__intro">High Scores from everyone who has tried to get Kumo to level 70. Try and beat them!</p>
+        <ol class="board__rows" data-g-rows></ol>
+      </div>
+    </div>
+  </div>
+</section>

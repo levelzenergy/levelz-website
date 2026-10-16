@@ -1,0 +1,190 @@
+---
+permalink: /admin/
+eleventyExcludeFromCollections: true
+pageTitle: "Levelz HQ · CRO arcade"
+description: "Private analytics dashboard."
+robots: "noindex,nofollow,noarchive"
+noCanonical: true
+---
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+{% include "partials/head.njk" %}
+<link rel="stylesheet" href="{{ '/css/admin.css' | v }}">
+</head>
+<body class="hq">
+{#- Private dashboard: everything below is filled in by /js/admin.js after
+    logging in. Not linked anywhere; noindex via meta and X-Robots-Tag. -#}
+<header class="hq-top">
+  <div class="hq-top__in">
+    <a class="hq-brand" href="/admin/"><img src="/assets/logos/panda-pink.svg" alt="" width="34" height="28" eleventy:ignore><span class="px">LEVELZ HQ</span><span class="hq-brand__sub">CRO arcade</span></a>
+    <div class="hq-controls" data-hq-controls hidden>
+      <div class="hq-range" role="group" aria-label="Date range">
+        {%- for d in [[7,"7 days"],[30,"30 days"],[90,"90 days"],[365,"12 months"]] %}
+        <button type="button" data-days="{{ d[0] }}" aria-pressed="{{ 'true' if d[0] == 30 else 'false' }}">{{ d[1] }}</button>
+        {%- endfor %}
+      </div>
+      <button type="button" class="pbtn pbtn--sm pbtn--ghost" data-hq-demo aria-pressed="false">Demo data</button>
+      <button type="button" class="pbtn pbtn--sm pbtn--ghost" data-hq-refresh>Refresh</button>
+      <button type="button" class="pbtn pbtn--sm pbtn--ghost" data-hq-logout>Log out</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="hq-main" tabindex="-1">
+  {#- ---------- login ---------- -#}
+  <section class="hq-login slab slab--lit" data-hq-login hidden aria-labelledby="login-title">
+    <img src="/assets/characters/panda-sprite-1.png" alt="" width="72" height="72" eleventy:ignore>
+    <h1 id="login-title" class="caps">Player 1, log in</h1>
+    <form data-hq-form novalidate>
+      <label class="hq-field"><span class="px">PASSWORD</span><input type="password" name="password" autocomplete="current-password" required></label>
+      <label class="hq-field" data-hq-code hidden><span class="px">6-DIGIT CODE</span><input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"></label>
+      <p class="fld__error" data-hq-error role="alert"></p>
+      <button type="submit" class="pbtn">Press start</button>
+    </form>
+  </section>
+
+  <p class="hq-msg" data-hq-msg role="status"></p>
+
+  {#- ---------- dashboard ---------- -#}
+  <div class="hq-dash" data-hq-dash hidden>
+    <div class="hq-demo" data-hq-demo-banner hidden>
+      <p><b class="px">DEMO DATA</b> <span data-hq-demo-text></span></p>
+      <button type="button" class="pbtn pbtn--sm" data-hq-demo-switch></button>
+    </div>
+    <p class="hq-built" data-hq-built></p>
+
+    <details class="hq-guide">
+      <summary class="caps">How to read this dashboard</summary>
+      <ol>
+        <li><b>Pick a date range</b> at the top. Each headline number is compared with the period before it: ▲ green is better, ▼ red is worse.</li>
+        <li><b>Start with Boss level.</b> It names the step where the most people drop out and what usually fixes it. Fix one thing at a time, then watch that number for a week or two.</li>
+        <li><b>Funnel:</b> each bar is the share of all visits that got that far. "Drop" is how many were lost since the step before. The yellow bar is the boss.</li>
+        <li><b>Where they came from:</b> select a source (say Google), and Entry pages shows the pages those visitors landed on. Select a page to see where they went next and how many bought. Send creators and ads to the pages that sell; give the busy-but-weak ones a clearer route to the shop.</li>
+        <li><b>Button leaderboard:</b> which buttons and links people actually use, and how many of those visits bought. Move or reword the ones nobody uses.</li>
+        <li><b>How far down the page:</b> grey is everyone, pink is people who added to the basket. A section where pink is much higher than grey is persuading people: move it higher up the page.</li>
+        <li><b>Frustration signals:</b> rage clicks (tapping again and again) and dead clicks (tapping a picture that does nothing) are a ready-made fix list.</li>
+        <li><b>Devices:</b> if phones add to basket much less often than desktop, something on mobile is in the way. In-app browsers (Instagram, TikTok) often do worst.</li>
+        <li><b>Wait for enough visits.</b> Below about 100 visits on a step, differences are mostly chance.</li>
+      </ol>
+    </details>
+    <section class="hq-kpis" aria-label="Headline numbers" data-hq-kpis></section>
+
+    <section class="hq-panel hq-boss slab slab--lit" aria-labelledby="boss-title">
+      <img src="/assets/characters/panda-sprite-2.png" alt="" width="84" height="84" eleventy:ignore>
+      <div>
+        <h2 id="boss-title" class="px">BOSS LEVEL</h2>
+        <p class="hq-boss__text" data-hq-boss></p>
+        <ul class="hq-tips" data-hq-tips></ul>
+      </div>
+    </section>
+
+    <section class="hq-panel" aria-labelledby="funnel-title">
+      <h2 id="funnel-title" class="caps">Funnel</h2>
+      <p class="hq-note">Visits that reached each step (or a later one). The checkout steps and "Paid" fill in once the Shopify pixel and order webhook are connected.</p>
+      <div data-hq-funnel></div>
+    </section>
+
+    <div class="hq-grid2">
+      <section class="hq-panel" aria-labelledby="trend-title">
+        <h2 id="trend-title" class="caps">Visits per day</h2>
+        <div class="hq-chart" data-hq-trend="sessions"></div>
+      </section>
+      <section class="hq-panel" aria-labelledby="orders-title">
+        <h2 id="orders-title" class="caps">Orders per day</h2>
+        <div class="hq-chart" data-hq-trend="paid"></div>
+      </section>
+    </div>
+
+    <section class="hq-panel" aria-labelledby="src-title">
+      <h2 id="src-title" class="caps">Where they came from</h2>
+      <p class="hq-note">Google, Bing, AI chats, social, creators, email and direct visits, ranked by visits. Select a row to see the pages they landed on.</p>
+      <div data-hq-sources></div>
+    </section>
+
+    <section class="hq-panel" aria-labelledby="land-title">
+      <h2 id="land-title" class="caps">Entry pages</h2>
+      <p class="hq-note">The page each visit started on: for search, the result they clicked. Select a page to see where they went next.</p>
+      <label class="hq-select"><span class="px">SOURCE</span><select data-hq-landing-filter><option value="">All sources</option></select></label>
+      <div data-hq-landing></div>
+      <div class="hq-detail" data-hq-landing-detail hidden></div>
+    </section>
+
+    <section class="hq-panel" aria-labelledby="btn-title">
+      <h2 id="btn-title" class="caps">Button leaderboard</h2>
+      <p class="hq-note">Every link and button clicked or tapped on the site (named by where it sits and what it says), by how many visits used it and how many of those visits bought. Add-to-basket buttons show the pouches added.</p>
+      <div data-hq-buttons></div>
+    </section>
+
+    <section class="hq-panel" aria-labelledby="sec-title">
+      <h2 id="sec-title" class="caps">How far down the page</h2>
+      <p class="hq-note">Share of views that reached each section, for all visits and for visits that added to the basket. Sections buyers see but others miss are worth moving up.</p>
+      <label class="hq-select"><span class="px">PAGE</span><select data-hq-section-page></select></label>
+      <div data-hq-sections></div>
+    </section>
+
+    <section class="hq-panel" aria-labelledby="path-title">
+      <h2 id="path-title" class="caps">Paths to checkout</h2>
+      <p class="hq-note">The last pages (up to four) before someone pressed Check out.</p>
+      <div data-hq-paths></div>
+    </section>
+
+    <div class="hq-grid2">
+      <section class="hq-panel" aria-labelledby="basket-title">
+        <h2 id="basket-title" class="caps">Basket</h2>
+        <div data-hq-basket></div>
+      </section>
+      <section class="hq-panel" aria-labelledby="ord-title">
+        <h2 id="ord-title" class="caps">Orders &amp; codes</h2>
+        <div data-hq-orders></div>
+      </section>
+    </div>
+
+    <section class="hq-panel" aria-labelledby="dev-title">
+      <h2 id="dev-title" class="caps">Devices</h2>
+      <p class="hq-note">Phone, tablet and desktop split of visits and visitors (people), then operating system and browser. In-app browsers (Instagram, TikTok, Facebook) often convert worse; if they do, send those links to a simple page.</p>
+      <div data-hq-devices></div>
+      <div class="hq-grid2 hq-grid2--tight">
+        <div><h3 class="hq-sub">Operating system</h3><div data-hq-os></div></div>
+        <div><h3 class="hq-sub">Browser</h3><div data-hq-browser></div></div>
+      </div>
+    </section>
+
+    <section class="hq-panel" aria-labelledby="fr-title">
+      <h2 id="fr-title" class="caps">Frustration signals</h2>
+      <p class="hq-note">Rage clicks: three or more fast clicks in the same spot (something didn't respond). Dead clicks: clicks or taps on images and cards that don't do anything (people expected a link). Each one is a fix to make.</p>
+      <div data-hq-frustration></div>
+    </section>
+
+    <section class="hq-panel" aria-labelledby="pages-title">
+      <h2 id="pages-title" class="caps">Pages</h2>
+      <div data-hq-pages></div>
+    </section>
+
+    <section class="hq-panel" aria-labelledby="game-title">
+      <h2 id="game-title" class="caps">Kumo game &amp; forms</h2>
+      <div data-hq-game></div>
+    </section>
+
+    <section class="hq-panel" aria-labelledby="ach-title">
+      <h2 id="ach-title" class="caps">Achievements</h2>
+      <ul class="hq-ach" data-hq-ach></ul>
+    </section>
+
+    <section class="hq-panel" aria-labelledby="link-title">
+      <h2 id="link-title" class="caps">Link builder</h2>
+      <p class="hq-note">Instagram and TikTok often hide where a visit came from. Use a tagged link in bios, posts and for each creator so those visits are always counted correctly.</p>
+      <form class="hq-linkform" data-hq-linkform>
+        <label class="hq-field"><span class="px">PAGE</span><select name="page"><option value="/">Home</option><option value="/gummies">Gummies</option><option value="/blog/">Blog</option></select></label>
+        <label class="hq-field"><span class="px">TYPE</span><select name="medium"><option value="social">Social bio / post</option><option value="creator">Creator</option><option value="email">Email</option><option value="cpc">Paid ad</option></select></label>
+        <label class="hq-field"><span class="px">WHERE</span><input name="source" placeholder="instagram, tiktok, discord…" required></label>
+        <label class="hq-field"><span class="px">NAME</span><input name="campaign" placeholder="creator handle or campaign"></label>
+      </form>
+      <div class="hq-linkout"><code data-hq-link></code><button type="button" class="pbtn pbtn--sm" data-hq-copy>Copy</button></div>
+    </section>
+  </div>
+</main>
+<div class="hq-tip" data-hq-tooltip role="tooltip" hidden></div>
+<script type="module" src="{{ '/js/admin.js' | v }}"></script>
+</body>
+</html>

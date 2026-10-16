@@ -1,0 +1,8 @@
+{#- Falling gummy stars (hero and the blog shop card). count, seed offset, z-index. -#}
+{%- macro drops(count, offset, z) -%}
+<div class="fall" style="z-index:{{ z }}" aria-hidden="true">
+  {%- for i in range(0, count) %}{% set n = i + offset %}
+  <img src="{{ '/assets/product/gummy-purple.png' if n % 2 == 0 else '/assets/product/gummy-yellow.png' }}" alt="" eleventy:ignore style="left:{{ (n * 37) % 97 + 1 }}%;width:{{ 22 + (n * 13) % 26 }}px;opacity:{{ 0.5 + ((n * 11) % 45) / 100 }};animation-duration:{{ 4.2 + ((n * 7) % 33) / 10 }}s;animation-delay:-{{ ((n * 17) % 60) / 10 }}s">
+  {%- endfor %}
+</div>
+{%- endmacro %}

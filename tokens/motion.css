@@ -1,0 +1,15 @@
+:root{
+--duration-instant:90ms; /* @kind other */
+--duration-fast:160ms; /* @kind other */
+--duration-base:240ms; /* @kind other */
+--duration-slow:420ms; /* @kind other */
+--duration-panda-run:900ms; /* @kind other */
+
+--ease-standard:cubic-bezier(.2,0,.2,1); /* @kind other */
+--ease-out:cubic-bezier(0,0,.2,1); /* @kind other */
+--ease-in:cubic-bezier(.4,0,1,1); /* @kind other */
+--ease-arcade:cubic-bezier(.34,1.56,.64,1); /* @kind other */ /* overshoot, used on press/pop */
+
+--press-scale:0.97; /* @kind other */
+--hover-lift:-2px; /* @kind spacing */
+}

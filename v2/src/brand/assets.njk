@@ -1,0 +1,130 @@
+---
+title: "Brand Asset Pack | Levelz Energy Brand Portal"
+description: "Download approved Levelz Energy brand assets. Logos, logo on colour, panda mark, wordmark, characters, product, banner backgrounds, pattern and photography."
+heroTitle: "Brand<br>asset pack"
+heroText: "Everything you need to put Levelz on your channel: logos, marks, characters, product shots and banner backgrounds in seven colourways. Download any file on its own, or the whole pack as one zip."
+packHero: true
+headScripts: ["/js/brand-gate.js"]
+sections: [["logo", "01 Logo"], ["onbg", "02 Logo on colour"], ["panda", "03 Panda"], ["word", "04 Wordmark"], ["char", "05 Characters"], ["prod", "06 Product"], ["bg", "07 Backgrounds"], ["pattern", "08 Pattern"], ["photo", "09 Photography"], ["colour", "10 Colour"], ["usage", "Usage", true]]
+---
+{%- import "partials/brand-macros.njk" as bp -%}
+{#- Acceptance gate. Same structure as the old portal; brand.js handles the
+    checkbox, the button and remembering the answer for this browser session. -#}
+<div class="gate-overlay" id="assetGate">
+    <div class="gate-box" role="dialog" aria-modal="true" aria-labelledby="gateTitle" aria-describedby="gateIntro">
+        <h2 id="gateTitle" class="caps">Asset Usage Agreement</h2>
+        <p id="gateIntro">Before downloading, please review and accept our partner asset usage terms.</p>
+        <div class="terms-scroll" tabindex="0" role="region" aria-label="Partner asset usage terms">
+            <p><strong>Levelz Energy Partner Asset Usage Terms</strong></p>
+            <p>By downloading assets from this portal, you ("the Partner") agree to the following:</p>
+            <p>1. <strong>Licence Grant.</strong> Levelz Energy Ltd grants you a non-exclusive, non-transferable, revocable licence to use the provided brand assets solely for the purpose of promoting Levelz Energy products in connection with your approved partnership.</p>
+            <p>2. <strong>Approved Use.</strong> Assets may be used in social media posts, website features, stream overlays, event materials and editorial coverage that positively represent the Levelz Energy brand.</p>
+            <p>3. <strong>Restrictions.</strong> You must not: (a) modify, distort, recolour or alter any asset; (b) use assets in a manner that is misleading, defamatory or damaging to the brand; (c) use assets to imply endorsement of products or services not associated with Levelz Energy; (d) sublicence or redistribute assets to third parties; (e) use assets on merchandise for resale without written consent.</p>
+            <p>4. <strong>Trademark.</strong> LEVELZ ENERGY® is a registered trademark (UK00004156849) of Levelz Energy Ltd. All rights not expressly granted herein are reserved.</p>
+            <p>5. <strong>Quality Control.</strong> Levelz Energy reserves the right to request removal of any use that does not meet our brand standards.</p>
+            <p>6. <strong>Revocation.</strong> This licence may be revoked at any time at Levelz Energy's sole discretion. Upon revocation, all use of assets must cease immediately.</p>
+            <p>7. <strong>Governing Law.</strong> These terms are governed by the laws of England and Wales.</p>
+        </div>
+        <div class="gate-check">
+            <input type="checkbox" id="agreeCheck">
+            <label for="agreeCheck">I have read and agree to the Levelz Energy Partner Asset Usage Terms and will use these assets in accordance with the brand guidelines.</label>
+        </div>
+        <button type="button" class="pbtn" id="agreeBtn" disabled>Accept &amp; Continue</button>
+    </div>
+</div>
+
+{%- for g in brandPortal.pack %}
+{%- set n = ("0" + loop.index) if loop.index < 10 else loop.index %}
+<section class="bp-grp" aria-labelledby="{{ g.id }}">
+  {%- if g.kind == "backgrounds" %}
+  {% call bp.head(n, g.id, g.title, g.intro) %}
+    <div class="bp-seg" role="group" aria-label="Background size" data-formats>
+      {%- for f in brandPortal.formats %}
+      <button type="button" data-w="{{ f.w }}" data-h="{{ f.h }}" aria-pressed="{{ 'true' if loop.first else 'false' }}" title="{{ f.use }}">{{ f.w }}×{{ f.h }}</button>
+      {%- endfor %}
+    </div>
+  {% endcall %}
+  {%- else %}
+  {{ bp.head(n, g.id, g.title, g.intro) }}
+  {%- endif %}
+
+  {%- if g.kind == "svg" %}
+  <ul class="bp-grid" role="list">{% for i in g.items %}{{ bp.asset(g, i) }}{% endfor %}</ul>
+
+  {%- elif g.kind == "raster" and g.subs %}
+  {%- for s in g.subs %}
+  <h3 class="bp-sub px">{{ s.title | upper }}</h3>
+  <ul class="bp-grid{% if s.small %} bp-grid--small{% endif %}" role="list">{% for i in s.items %}{{ bp.asset(g, i, s.small) }}{% endfor %}</ul>
+  {%- endfor %}
+
+  {%- elif g.kind == "raster" %}
+  <ul class="bp-grid{% if g.photo %} bp-grid--photo{% endif %}" role="list">{% for i in g.items %}{{ bp.asset(g, i) }}{% endfor %}</ul>
+
+  {%- elif g.kind == "lockups" %}
+  {%- for k, l in brandPortal.lockups %}
+  <h3 class="bp-sub px">{{ l.title | upper }}</h3>
+  <ul class="bp-grid" role="list">
+    {%- for x in l.items %}
+    {%- set name = k | lockupName(x[0]) %}
+    <li class="bp-card">
+      <div class="bp-pv bp-pv--sq">
+        <div class="bp-lock" style="background:{{ brandPortal.grounds[x[3]] | cssFill }}"{% if x[3] == "white" %} data-white="1"{% endif %}>
+          <img src="/brand/media/{{ x[2] }}" alt="" loading="lazy" style="height:{{ l.scale * 100 }}%">
+        </div>
+      </div>
+      <div class="bp-meta">
+        <div><h4 class="bp-meta__name caps">{{ x[1] }}</h4><small class="px">1080 × 1080</small></div>
+        <div class="bp-dl">
+          {{ bp.dl("/brand/pack/logo-on-colour/" + k + "/" + name + ".png", "PNG", (("Logo" if k == "logo" else "Panda mark") + " " + x[1] + " (PNG)")) }}
+          {{ bp.dl("/brand/pack/logo-on-colour/" + k + "/" + name + ".svg", "SVG", (("Logo" if k == "logo" else "Panda mark") + " " + x[1] + " (SVG)"), true) }}
+        </div>
+      </div>
+    </li>
+    {%- endfor %}
+    {%- if k == "panda" %}
+    <li class="bp-card">
+      <div class="bp-pv bp-pv--sq bp-pv--flex"><img src="/brand/media/{{ brandPortal.profileCircle.file }}" alt="" loading="lazy" eleventy:widths="400" sizes="300px" style="width:62%;height:auto"></div>
+      <div class="bp-meta">
+        <div><h4 class="bp-meta__name caps">{{ brandPortal.profileCircle.label }}</h4><small class="px">PNG</small></div>
+        <div class="bp-dl">{{ bp.dl("/brand/media/" + brandPortal.profileCircle.file, "PNG", "Round profile picture (PNG)") }}</div>
+      </div>
+    </li>
+    {%- endif %}
+  </ul>
+  {%- endfor %}
+
+  {%- elif g.kind == "backgrounds" %}
+  {%- set f = brandPortal.formats[0] %}
+  <ul class="bp-grid bp-grid--wide" role="list" data-bgs style="--w:{{ f.w }};--h:{{ f.h }}">
+    {%- for b in brandPortal.backgrounds %}
+    <li class="bp-card" data-bg-id="{{ b.id }}">
+      <div class="bp-pv bp-pv--bg">
+        <div class="bp-bgv" style="background:{{ b.fill | cssFill }};--bd:{{ b.bd }}"><div class="tile" aria-hidden="true"></div></div>
+      </div>
+      <div class="bp-meta">
+        <div><h3 class="bp-meta__name caps">{{ b.name }}</h3><small class="px" data-size>{{ f.w }} × {{ f.h }}</small></div>
+        <div class="bp-dl">
+          {{ bp.dl("/brand/pack/backgrounds/" + f.w + "x" + f.h + "/" + (b | bgName(f)) + ".png", "PNG", b.name + " background (PNG)") }}
+          {{ bp.dl("/brand/pack/backgrounds/" + f.w + "x" + f.h + "/" + (b | bgName(f)) + ".svg", "SVG", b.name + " background (SVG)", true) }}
+        </div>
+      </div>
+    </li>
+    {%- endfor %}
+  </ul>
+
+  {%- elif g.kind == "colour" %}
+  <ul class="bp-grid bp-grid--sw" role="list">
+    {%- for c in brandPortal.core %}<li>{{ bp.swatch(c[0], c[1]) }}</li>{% endfor %}
+  </ul>
+  {%- endif %}
+</section>
+{%- endfor %}
+
+<section class="bp-grp" aria-labelledby="usage">
+  {{ bp.head("—", "usage", "Usage", "Quick rules so everything stays on-brand and on the right side of regulation.") }}
+  {{ bp.quickRules(brandPortal.quickRules) }}
+  <div class="bp-bulk">
+    <p><strong>Download everything.</strong> All {{ "" | packCount }} files in a single ZIP, sorted into folders with a README.</p>
+    <a class="pbtn pbtn--purple" href="{{ brandPortal.zip }}" download>Download full pack (.zip)</a>
+  </div>
+</section>

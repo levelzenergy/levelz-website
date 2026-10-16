@@ -1,0 +1,190 @@
+---
+layout: layouts/arcade.njk
+permalink: /gummies.html
+here: product
+title: "Lion's Mane & L-Theanine Caffeine Gummies | Levelz"
+description: "Sugar-free vegan caffeine gummies: 150mg caffeine per serving from guarana, plus Lion's Mane, L-theanine and L-tyrosine. Sour Mixed Berry or Sour Tropical Fruit. £24.99."
+canonicalPath: /gummies
+ogType: product
+pageScripts: ["/js/product.js"]
+schema:
+  - { "@context": "https://schema.org", "@type": "Product", "name": "Levelz Energy Caffeine Gummies", "brand": { "@type": "Brand", "name": "Levelz Energy" }, "description": "Sugar-free, vegan caffeine gummies. 150mg caffeine per two-gummy serving from guarana, with Lion's Mane, L-theanine and L-tyrosine. 60 gummies per pouch.", "image": ["https://levelzenergy.co.uk/assets/product/pouch-berry-front.png", "https://levelzenergy.co.uk/assets/product/pouch-tropical-front.png"], "audience": { "@type": "PeopleAudience", "suggestedMinAge": 18 }, "offers": [ { "@type": "Offer", "name": "Sour Mixed Berry", "price": "24.99", "priceCurrency": "GBP", "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/NewCondition", "url": "https://levelzenergy.co.uk/gummies", "seller": { "@type": "Organization", "name": "Levelz Energy" } }, { "@type": "Offer", "name": "Sour Tropical Fruit", "price": "24.99", "priceCurrency": "GBP", "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/NewCondition", "url": "https://levelzenergy.co.uk/gummies", "seller": { "@type": "Organization", "name": "Levelz Energy" } } ] }
+  - { "@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [ { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://levelzenergy.co.uk/" }, { "@type": "ListItem", "position": 2, "name": "The gummies", "item": "https://levelzenergy.co.uk/gummies" } ] }
+---
+{%- set fl = arcade.flavours | byId("berry") %}
+{#- ======================= Hero: gallery + buy box ======================= -#}
+<section class="phero" aria-labelledby="p-title" data-product data-track-section="phero">
+  <div class="tile"></div>
+  <div class="wrap g2 phero__grid">
+    <div class="phero__media">
+      {%- for f in arcade.flavours %}
+      <div class="gallery" data-gallery="{{ f.id }}"{% if f.id != fl.id %} hidden{% endif %}>
+        <div class="gallery__main" data-flavour="{{ f.id }}">
+          {%- for s in product.shots[f.id] %}
+          <img class="gallery__img{% if s.fill %} gallery__img--fill{% endif %}" src="{{ s.src }}" alt="{{ f.name }} — {{ s.label }}" data-shot="{{ loop.index0 }}"{% if not loop.first %} hidden{% endif %} eleventy:widths="480,800,1200" sizes="(max-width: 900px) 92vw, 760px"{% if loop.first and f.id == fl.id %} loading="eager" fetchpriority="high"{% endif %}>
+          {%- endfor %}
+          <div class="scan"></div>
+        </div>
+        <div class="gallery__thumbs" role="group" aria-label="{{ f.name }} photos">
+          {%- for s in product.shots[f.id] %}
+          <button type="button" class="gallery__thumb" data-thumb="{{ loop.index0 }}" aria-pressed="{{ 'true' if loop.first else 'false' }}" aria-label="Show {{ s.label | lower }}">
+            <img class="{% if s.fill %}is-fill{% endif %}" src="{{ s.src }}" alt="" eleventy:widths="200,400" sizes="(max-width: 900px) 22vw, 180px">
+          </button>
+          {%- endfor %}
+        </div>
+      </div>
+      {%- endfor %}
+    </div>
+
+    <div class="phero__buy">
+      <h1 id="p-title" class="caps phero__title" data-p-name>{{ fl.name }}</h1>
+      <p class="phero__blurb" data-p-blurb>{{ fl.blurb }}</p>
+      <div class="flavour-switch" role="group" aria-label="Flavour">
+        {%- for f in arcade.flavours %}
+        <button type="button" class="flavour-switch__b" data-flavour-pick="{{ f.id }}" aria-pressed="{{ 'true' if f.id == fl.id else 'false' }}">
+          <span class="flavour-switch__dot flavour-switch__dot--{{ f.id }}" aria-hidden="true"></span>
+          <span class="caps">{{ f.name }}</span>
+        </button>
+        {%- endfor %}
+      </div>
+      <dl class="specs">
+        {%- for sp in product.specs %}
+        <div><dt class="px lbl">{{ sp[0] | upper }}</dt><dd class="caps">{{ sp[1] }}</dd></div>
+        {%- endfor %}
+      </dl>
+      <div class="slab slab--lit buybox">
+        <div class="buybox__row">
+          <div class="qty qty--lg" role="group" aria-label="Number of pouches">
+            <button type="button" class="caps" data-p-qty="-1" aria-label="Fewer pouches">−</button>
+            <output class="caps" data-p-qty-out aria-live="polite">1</output>
+            <button type="button" class="caps" data-p-qty="1" aria-label="More pouches">+</button>
+          </div>
+          <div class="buybox__price"><b data-p-total>£24.99</b><span class="px lbl" data-p-unit>£24.99 / POUCH</span></div>
+        </div>
+        <div class="buybox__actions">
+          <button type="button" class="pbtn" data-add="{{ fl.id }}" data-bundle="single" data-qty="1" data-track="product-add" data-p-add>Add to basket</button>
+          <button type="button" class="pbtn pbtn--ghost" data-p-buynow>Buy it now</button>
+        </div>
+        {#- "Buy with Shop Pay" (Shopify's own button). Filled in by product.js once
+            the Shopify details are set in _data/shopify.js; hidden until then. -#}
+        <div class="buybox__shoppay" data-p-shoppay hidden></div>
+        <p class="px buybox__note">18+ · 150MG CAFFEINE PER SERVING</p>
+        <p class="drawer__msg" data-p-msg role="status"></p>
+      </div>
+      <div class="statblock">
+        <span class="px lbl">STAT BLOCK</span>
+        <div data-p-stats>
+          {%- for st in fl.stats %}
+          <div class="statblock__row"><span class="caps">{{ st[0] }}</span><span class="statblock__bar" role="img" aria-label="{{ st[1] }} out of 5">{% for i in range(1, 6) %}<i data-on="{{ '1' if i <= st[1] else '0' }}"></i>{% endfor %}</span></div>
+          {%- endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{#- ======================= Actives ======================= -#}
+<section id="inside" class="sec sec--ink2" aria-labelledby="inside-title">
+  <div class="tile"></div>
+  <div class="wrap sec__in">
+    <div class="sec-head">
+      <h2 id="inside-title" class="caps">What's inside</h2>
+    </div>
+    <div class="actives" role="group" aria-label="Active ingredients">
+      {%- for a in product.actives %}
+      <button type="button" class="active" data-active="{{ loop.index0 }}" aria-pressed="{{ 'true' if loop.first else 'false' }}" aria-controls="active-detail">
+        <img src="{{ a[2] }}" alt="" width="38" height="38" eleventy:ignore>
+        <span class="caps">{{ a[0] }}</span>
+        <span class="px">{{ a[1] }}</span>
+      </button>
+      {%- endfor %}
+    </div>
+    {%- set a0 = product.actives[0] %}
+    <div class="dlg active__detail" id="active-detail" aria-live="polite">
+      <img src="{{ a0[2] }}" alt="" width="44" height="44" data-active-icon eleventy:ignore>
+      <div>
+        <p class="px dlg__label" data-active-label>{{ a0[0] | upper }} · {{ a0[1] }} PER SERVING</p>
+        <p class="dlg__text" data-active-text>{{ a0[3] }}</p>
+        {%- set gd = guides[a0[0]] %}
+        <p class="dlg__guide" data-active-guide{% if not gd %} hidden{% endif %}>Read the guide: <a href="{{ gd.url if gd else '#' }}">{{ gd.label if gd else '' }}</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{#- ======================= Facts + ingredients ======================= -#}
+<section id="facts" class="wrap sec__in facts" aria-label="Supplement facts and ingredients">
+  <div class="facts__grid">
+    <div>
+      <h2 class="caps facts__h">Supplement facts per serving of two gummies</h2>
+      <div class="slab facts__table">
+        <table>
+          <thead><tr><th scope="col">Active</th><th scope="col">Amount</th></tr></thead>
+          <tbody>
+            <tr><td class="c-body">Caffeine (from guarana)</td><td class="c-yellow">150mg</td></tr>
+            {%- for a in product.actives %}
+            <tr><td>{{ a[0] }}</td><td class="c-body">{{ a[1] }}</td></tr>
+            {%- endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="facts__note">Two gummies is one serving. Thirty servings per pouch. Amounts as printed on the pack — always read the pouch you receive.</p>
+    </div>
+    <div>
+      <h2 class="caps facts__h">Ingredients: <span data-p-ingredients-title>{{ fl.name }}</span></h2>
+      <div class="slab ingredients">
+        <p><strong>Ingredients: </strong>{{ arcade.ingredients }}</p>
+        <ul class="badges">
+          {%- for t in [["Zero sugar", "/blog/best-low-sugar-energy-gaming-2026/"], ["Vegan", "/blog/vegan-gluten-free-energy-gaming/"], ["Gluten free", "/blog/vegan-gluten-free-energy-gaming/"], ["No artificial colours", ""]] %}
+          <li class="px">{% if t[1] %}<a href="{{ t[1] }}">{{ t[0] | upper }}</a>{% else %}{{ t[0] | upper }}{% endif %}</li>
+          {%- endfor %}
+        </ul>
+        <p class="ingredients__legal">{{ arcade.legal }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{#- ======================= How to use ======================= -#}
+<section id="how" class="sec sec--ink2 how" aria-labelledby="how-title">
+  <div class="tile"></div>
+  <div class="wrap sec__in">
+    <div class="sec-head">
+      <h2 id="how-title" class="caps">How to use them</h2>
+    </div>
+    <ol class="timeline">
+      {%- for t in product.timeline %}
+      <li class="slab">
+        <h3 class="caps">{{ t[0] }}</h3>
+        <p>{{ t[1] | safe }}</p>
+      </li>
+      {%- endfor %}
+    </ol>
+    <div class="rules">
+      <h3 class="caps rules__title"><span aria-hidden="true">⚠</span> Read this bit properly</h3>
+      <ol class="rules__list">
+        {%- set ruleColours = ["var(--levelz-pink)", "var(--levelz-purple)", "var(--levelz-orange)", "var(--levelz-yellow)", "var(--status-success)"] %}
+        {%- for u in product.usage %}
+        <li class="rule" style="--ac:{{ ruleColours[loop.index0 % 5] }}">
+          <span class="px rule__n" aria-hidden="true">0{{ loop.index }}</span>
+          <p>{{ u | safe }}</p>
+        </li>
+        {%- endfor %}
+      </ol>
+    </div>
+  </div>
+</section>
+
+{#- ======================= Guides (internal links to the blog) ======================= -#}
+{%- import "partials/blog-macros.njk" as b %}
+{%- set guidePosts = [] %}
+{%- for slug in ["what-is-lions-mane-gaming-focus", "l-theanine-and-caffeine-for-gamers", "how-much-caffeine-should-gamers-have"] %}{% set gp = collections.posts | byUrl("/blog/" + slug + "/") %}{% if gp %}{% set guidePosts = (guidePosts.concat([gp])) %}{% endif %}{% endfor %}
+{%- if guidePosts.length %}
+<section class="wrap sec__in guides" aria-labelledby="guides-title">
+  <div class="sec-head">
+    <h2 id="guides-title" class="caps">Guides from the crew</h2>
+    <p>What each active does, how much caffeine makes sense, and how the formula fits together. <a href="/blog/">All guides</a>.</p>
+  </div>
+  <div class="bgrid">{% for p in guidePosts %}{{ b.card(p, blogConfig, "h3") }}{% endfor %}</div>
+</section>
+{%- endif %}

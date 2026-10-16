@@ -1,0 +1,26 @@
+<footer class="foot">
+  <div class="foot__grid g2">
+    <div class="foot__brand">
+      <img src="/assets/logos/levelz-logo-white-on-dark.svg" alt="Levelz Energy" width="150" height="175" loading="lazy" eleventy:ignore>
+      <p>{{ arcade.mission }}</p>
+      <span class="px eyebrow c-purple">@LEVELZ_ENERGY</span>
+      {% include "partials/social.njk" %}
+      <p class="foot__contact"><a href="mailto:{{ site.email }}">{{ site.email }}</a><br><a href="tel:{{ site.phoneHref }}">{{ site.phone }}</a></p>
+    </div>
+    <div class="foot__legal">
+      <h2>Warning: high caffeine content</h2>
+      <p>{{ arcade.legal }}</p>
+      <p><strong>INGREDIENTS: </strong>{{ arcade.ingredients }}</p>
+    </div>
+  </div>
+  <div class="foot__bar">
+    <span class="px">© {{ "" | year }} LEVELZ ENERGY LTD · COMPANY NO. {{ site.companyNo }} · {{ site.address | upper }}</span>
+    <ul class="foot__links">
+      {%- for l in site.footerLinks %}
+      <li><a href="{{ l.href }}"{% if l.rel %} rel="{{ l.rel }}"{% endif %}>{{ l.label | upper }}</a></li>
+      {%- endfor %}
+      <li><button type="button" data-cookie-settings>COOKIE SETTINGS</button></li>
+    </ul>
+  </div>
+  <p class="foot__tm"><!--nomark-->{{ site.trademark }}<!--/nomark--></p>
+</footer>

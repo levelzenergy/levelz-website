@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+{% include "partials/head.njk" %}
+</head>
+<body{% if bodyClass %} class="{{ bodyClass }}"{% endif %}>
+<a class="skip" href="#main">Skip to content</a>
+{{ content | safe }}
+<script src="{{ '/js/consent.js' | v }}" defer></script>
+</body>
+</html>

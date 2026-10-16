@@ -1,0 +1,303 @@
+/* Levelz arcade storefront — pixel-shop presentation layer.
+   Structural/brand values come from styles.css tokens. */
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink-1);color:var(--text-body);font-family:var(--font-body)}
+img{image-rendering:pixelated}
+button{font:inherit;cursor:pointer}
+a{color:var(--text-link);text-decoration:none}
+a:hover{color:var(--text-link-hover);text-decoration:underline}
+
+.px{font-family:var(--font-pixel);letter-spacing:0}
+.caps{font-family:var(--font-display);font-weight:700;text-transform:uppercase}
+.wrap{max-width:var(--layout-max-width);margin:0 auto;padding:0 var(--layout-gutter)}
+.tile{position:absolute;inset:0;background:url('assets/patterns/pattern-tile-white.png') repeat;background-size:var(--pattern-size);opacity:.06;pointer-events:none}
+
+/* Arcade cabinet slab: hard offset shadow, no blur — the signature surface here */
+.slab{background:var(--ink-3);border:3px solid var(--ink-5);border-radius:var(--radius-md);box-shadow:6px 6px 0 var(--ink-0)}
+.slab--lit{border-color:var(--levelz-purple);box-shadow:6px 6px 0 var(--ink-0),var(--glow-purple)}
+
+/* Pixel button */
+.pbtn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border:3px solid var(--ink-0);border-radius:var(--radius-pill);background:var(--levelz-pink);color:#fff;font-family:var(--font-display);font-weight:700;font-size:15px;letter-spacing:var(--letter-spacing-button);text-transform:uppercase;box-shadow:0 5px 0 #9c0a56;transition:transform var(--duration-instant) var(--ease-arcade),box-shadow var(--duration-instant) var(--ease-standard),background var(--duration-fast) var(--ease-standard)}
+.pbtn:hover{background:var(--action-primary-hover);transform:translateY(-2px);box-shadow:0 7px 0 #9c0a56,var(--glow-pink)}
+.pbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #9c0a56}
+.pbtn--purple{background:var(--levelz-purple);box-shadow:0 5px 0 #3d1aa8}
+.pbtn--purple:hover{background:var(--action-secondary-hover);box-shadow:0 7px 0 #3d1aa8,var(--glow-purple)}
+.pbtn--purple:active{box-shadow:0 2px 0 #3d1aa8}
+.pbtn--ghost{background:transparent;border-color:var(--border-strong);color:var(--text-body);box-shadow:none}
+.pbtn--ghost:hover,.pbtn--ghost:focus-visible{background:var(--levelz-white);border-color:var(--levelz-white);color:var(--ink-1);box-shadow:none;transform:translateY(-2px)}
+.pbtn--sm{padding:9px 18px;font-size:12px;box-shadow:0 4px 0 #9c0a56}
+.pbtn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:0 5px 0 #9c0a56}
+
+/* HUD */
+.hud{position:sticky;top:0;z-index:30;background:var(--surface-overlay);backdrop-filter:blur(var(--blur-glass));border-bottom:3px solid var(--ink-4)}
+.hud__in{display:flex;align-items:center;gap:26px;height:76px}
+/* The logo and the right-hand controls never compress; the nav is the only
+   flexible child, and it scrolls rather than squeezing its neighbours. */
+.hud__in>button:first-child,.mode,.hud__coin,.hud__cart{flex:0 0 auto}
+.hud__nav{display:flex;align-items:center;gap:22px;margin-left:auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+.hud__nav::-webkit-scrollbar{display:none}
+.hud__link{white-space:nowrap;font-family:var(--font-pixel);font-size:10px;color:var(--text-muted);background:none;border:none;padding:6px 0;border-bottom:2px solid transparent;transition:color var(--duration-fast) var(--ease-standard)}
+.hud__link:hover{color:var(--levelz-yellow)}
+.hud__link[data-on="1"]{color:var(--levelz-pink);border-bottom-color:var(--levelz-pink)}
+.hud__coin{display:flex;align-items:center;gap:7px;font-family:var(--font-pixel);font-size:10px;color:var(--levelz-yellow)}
+.hud__cart{display:flex;align-items:center;gap:9px;padding:9px 16px;border:3px solid var(--ink-5);border-radius:var(--radius-pill);background:var(--ink-2);color:var(--text-body);font-family:var(--font-pixel);font-size:10px;transition:border-color var(--duration-fast) var(--ease-standard)}
+.hud__cart:hover{border-color:var(--levelz-pink)}
+.hud__pill{min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--radius-pill);background:var(--levelz-pink);color:#fff;font-size:9px}
+
+/* Scanline overlay for the attract screen */
+.scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(0,0,0,.22) 0 2px,transparent 2px 4px);mix-blend-mode:multiply;opacity:.55}
+
+/* The panda walks this rail */
+.rail{position:relative;height:74px;border-top:3px solid var(--ink-5);background:var(--ink-0)}
+.rail__panda{position:absolute;bottom:6px;width:64px;transition:left 60ms linear}
+
+/* Marquee */
+.marq{overflow:hidden;background:var(--levelz-purple);border-top:3px solid var(--ink-0);border-bottom:3px solid var(--ink-0);padding:11px 0}
+.marq__t{display:inline-block;white-space:nowrap;font-family:var(--font-pixel);font-size:10px;color:#fff;animation:slide 26s linear infinite}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* Blink + bob + pop */
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:.15}}
+.blink{animation:blink 1.05s steps(1) infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.bob{animation:bob 2.6s var(--ease-standard) infinite}
+@keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .34s var(--ease-arcade)}
+
+/* Gummy rainfall behind + in front of the hero pouches */
+.fall{position:absolute;inset:-60px 0 -40px;pointer-events:none;overflow:hidden}
+.fall img{position:absolute;top:-70px;width:34px;opacity:.85;animation-name:drop;animation-timing-function:linear;animation-iteration-count:infinite;filter:drop-shadow(0 3px 7px rgba(0,0,0,.45))}
+@keyframes drop{0%{transform:translateY(0) rotate(0deg)}100%{transform:translateY(660px) rotate(340deg)}}
+
+/* Stat meter */
+.meter{height:13px;border:3px solid var(--ink-0);background:var(--ink-0);display:flex;gap:2px;padding:2px}
+.meter i{flex:1;background:var(--ink-5)}
+.meter i[data-on="1"]{background:var(--levelz-yellow)}
+
+/* Crew — player cards, matching the pitch pack roster */
+.crew{--ac:var(--levelz-pink);position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;padding:0;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.055) 0%,rgba(255,255,255,.012) 38%,rgba(0,0,0,.34) 100%);border:2px solid var(--ac);border-radius:var(--radius-md);box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 26px -10px var(--ac),0 14px 34px rgba(0,0,0,.5);cursor:pointer;transition:transform var(--duration-fast) var(--ease-standard),box-shadow var(--duration-fast) var(--ease-standard)}
+.crew:hover,.crew[data-on="1"]{transform:translateY(-4px);box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 30px -4px var(--ac),0 18px 40px rgba(0,0,0,.55)}
+.crew .p{width:100%;padding:7px 0 6px;background:var(--ac);color:var(--ink-1);font-family:var(--font-pixel);font-size:10px;letter-spacing:.04em}
+.crew .art{position:relative;width:100%;aspect-ratio:1/1;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px}
+.crew .art::before{content:"";position:absolute;left:50%;top:52%;width:84%;aspect-ratio:1/1;transform:translate(-50%,-50%);border-radius:999px;background:radial-gradient(circle,var(--ac) 0%,rgba(0,0,0,0) 70%);opacity:.3}
+.crew .art::after{content:"";position:absolute;left:50%;bottom:8px;width:52%;height:11px;transform:translateX(-50%);border-radius:999px;background:radial-gradient(ellipse,rgba(0,0,0,.72) 0%,rgba(0,0,0,0) 72%)}
+.crew img{position:relative;width:100%;height:100%;object-fit:contain;object-position:bottom center;image-rendering:pixelated;display:block;filter:drop-shadow(0 0 16px rgba(0,0,0,.6))}
+.crew[data-on="1"] img,.crew:hover img{animation:bob 1.6s var(--ease-standard) infinite}
+.crew .info{width:100%;padding:13px 8px 17px;display:flex;flex-direction:column;align-items:center;gap:7px;border-top:1px solid rgba(255,255,255,.09)}
+.crew .nm{font-family:var(--font-display);font-weight:700;text-transform:uppercase;font-size:clamp(17px,1.7vw,25px);letter-spacing:.05em;line-height:1;color:var(--levelz-white)}
+.crew .bar{width:44px;height:3px;border-radius:2px;background:var(--ac)}
+.crew .rl{font-family:var(--font-display);font-weight:700;text-transform:uppercase;font-size:10px;letter-spacing:.13em;color:#9b7dff;line-height:1.4}
+
+/* Dialog box — the 8-bit RPG speech panel */
+.dlg{position:relative;border:3px solid var(--levelz-white);background:var(--ink-0);padding:18px 20px}
+.dlg::before{content:"";position:absolute;inset:3px;border:1px solid rgba(252,252,252,.28);pointer-events:none}
+
+/* Playfield */
+.field{position:relative;height:330px;overflow:hidden;background:var(--ink-0);border:3px solid var(--ink-5);border-radius:var(--radius-md);cursor:crosshair}
+.gummy{position:absolute;width:44px;background:none;border:none;padding:0;filter:drop-shadow(0 0 10px rgba(255,21,142,.5))}
+.gummy:hover{filter:drop-shadow(0 0 16px rgba(252,164,27,.9))}
+
+/* Flavour card */
+.fcard{position:relative;border:3px solid var(--ink-5);border-radius:var(--radius-lg);overflow:hidden;background:var(--ink-2);transition:transform var(--duration-base) var(--ease-standard),border-color var(--duration-fast) var(--ease-standard),box-shadow var(--duration-base) var(--ease-out)}
+.fcard:hover{transform:translateY(-6px);border-color:var(--levelz-white);box-shadow:8px 8px 0 var(--ink-0)}
+.fcard__art{position:relative;padding:14px 20px;display:flex;justify-content:center;align-items:center;min-height:250px;overflow:hidden}
+.fcard__pouch{position:relative;width:86%;max-width:320px;height:auto;transition:transform var(--duration-slow) var(--ease-arcade);filter:drop-shadow(0 16px 26px rgba(0,0,0,.45))}
+.fcard:hover .fcard__pouch{transform:translateY(-8px) scale(1.04)}
+.fruit{position:absolute;width:56px;opacity:.9;transition:transform var(--duration-slow) var(--ease-arcade)}
+.fcard:hover .fruit{transform:rotate(-12deg) scale(1.12)}
+
+/* Cart drawer */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:400px;max-width:92%;z-index:50;background:var(--ink-2);border-left:3px solid var(--ink-5);display:flex;flex-direction:column;transition:transform var(--duration-slow) var(--ease-standard)}
+.scrim{position:fixed;inset:0;z-index:45;background:var(--surface-overlay);transition:opacity var(--duration-base) var(--ease-standard)}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ============================================================
+   CALM MODE — body.calm softens the arcade chrome for anyone who
+   wants to just buy the thing. Same layout, same colours, quieter.
+   ============================================================ */
+body.calm .px{font-family:var(--font-display);font-weight:700;letter-spacing:var(--letter-spacing-eyebrow);font-size:12px!important}
+body.calm .scan,body.calm .tile{display:none}
+body.calm .marq{background:var(--ink-3);border-color:var(--ink-4);padding:10px 0}
+body.calm .marq__t{animation:none;font-family:var(--font-display);letter-spacing:var(--letter-spacing-eyebrow);font-size:11px;padding-left:var(--layout-gutter)}
+body.calm .blink{animation:none}
+body.calm .bob,body.calm .fall{animation:none}
+body.calm .fall{display:none}
+body.calm .rail{display:none}
+body.calm .slab,body.calm .fcard,body.calm .field,body.calm .crew,body.calm .drawer,body.calm .hud,body.calm .hud__cart{border-width:1px;border-color:var(--border-hairline)}
+body.calm .slab,body.calm .fcard:hover{box-shadow:var(--shadow-md)}
+body.calm .pbtn{border:none;box-shadow:none}
+body.calm .pbtn:hover{box-shadow:var(--glow-pink);transform:translateY(-2px)}
+body.calm .pbtn:active{transform:scale(.97);box-shadow:none}
+body.calm .pbtn--purple:hover{box-shadow:var(--glow-purple)}
+body.calm .dlg{border-width:1px;border-color:var(--border-hairline);border-radius:var(--radius-md);background:var(--ink-3)}
+body.calm .dlg::before{display:none}
+body.calm .narr{display:none}
+body.calm .meter{border-width:1px;border-radius:var(--radius-sm)}
+body.calm img{image-rendering:auto}
+body.calm .crew img,body.calm .narr img{image-rendering:pixelated}
+
+/* Mode switch */
+.modes{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.mode{display:inline-flex;border:3px solid var(--ink-5);border-radius:var(--radius-pill);overflow:hidden;background:var(--ink-2)}
+.mode button{padding:7px 13px;background:none;border:none;font-family:var(--font-pixel);font-size:8px;color:var(--text-faint);transition:background var(--duration-fast) var(--ease-standard),color var(--duration-fast) var(--ease-standard)}
+.mode button[data-on="1"]{background:var(--levelz-purple);color:#fff}
+body.calm .mode{border-width:1px;border-color:var(--border-hairline)}
+body.calm .mode button{font-family:var(--font-display);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+
+/* ---- Panda narrator ---- */
+.narr{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;align-items:flex-end;gap:12px;max-width:430px;animation:pop .34s var(--ease-arcade)}
+.narr__p{width:76px;flex:0 0 auto}
+.narr__b{position:relative;background:var(--ink-0);border:3px solid var(--levelz-white);padding:14px 16px}
+.narr__b::after{content:"";position:absolute;right:-11px;bottom:17px;width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:11px solid var(--levelz-white)}
+.narr__x{position:absolute;top:-11px;left:-11px;width:24px;height:24px;border-radius:var(--radius-pill);border:3px solid var(--ink-0);background:var(--levelz-pink);color:#fff;font-family:var(--font-display);font-weight:700;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center}
+
+/* ---- Bundles ---- */
+.bundle{position:relative;border:3px solid var(--ink-5);border-radius:var(--radius-lg);background:var(--ink-3);padding:24px 22px;display:flex;flex-direction:column;gap:14px;text-align:left;transition:border-color var(--duration-fast) var(--ease-standard),transform var(--duration-fast) var(--ease-arcade),box-shadow var(--duration-base) var(--ease-out)}
+.bundle:hover{transform:translateY(-4px);border-color:var(--levelz-white)}
+.bundle[data-on="1"]{border-color:var(--levelz-pink);box-shadow:6px 6px 0 var(--ink-0),var(--glow-pink)}
+.bundle__tag{position:absolute;top:-13px;left:20px;background:var(--levelz-yellow);color:var(--ink-1);font-family:var(--font-pixel);font-size:8px;padding:6px 10px;border:3px solid var(--ink-0)}
+body.calm .bundle{border-width:1px;border-color:var(--border-hairline)}
+body.calm .bundle[data-on="1"]{box-shadow:var(--glow-pink)}
+body.calm .bundle__tag{border:none;border-radius:var(--radius-pill);font-family:var(--font-display);font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+
+/* ---- Forms ---- */
+.fld{display:flex;flex-direction:column;gap:7px}
+.fld > span{font-family:var(--font-pixel);font-size:8px;color:var(--text-faint)}
+body.calm .fld > span{font-family:var(--font-display);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+body.calm .hud__link,body.calm .hud__coin,body.calm .hud__cart{font-family:var(--font-display);font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+body.calm .hud__pill{font-family:var(--font-display);font-weight:700;font-size:11px;letter-spacing:0}
+.fld input,.fld select{padding:13px 15px;background:var(--ink-0);border:3px solid var(--ink-5);border-radius:var(--radius-sm);color:var(--text-body);font-family:var(--font-body);font-size:15px;transition:border-color var(--duration-fast) var(--ease-standard),box-shadow var(--duration-base) var(--ease-out)}
+.fld input:focus,.fld select:focus{outline:none;border-color:var(--levelz-purple);box-shadow:var(--glow-focus)}
+.fld input::placeholder{color:var(--grey-1)}
+body.calm .fld input,body.calm .fld select{border-width:1px;border-color:var(--border-strong)}
+
+/* ---- Checkout stepper ---- */
+.steps{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.steps b{display:flex;align-items:center;gap:8px;font-family:var(--font-pixel);font-size:8px;color:var(--text-faint);font-weight:400}
+.steps b[data-on="1"]{color:var(--levelz-pink)}
+.steps b[data-done="1"]{color:var(--status-success)}
+.steps i{width:24px;height:24px;border:3px solid currentColor;border-radius:var(--radius-pill);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:8px}
+.steps s{width:22px;height:3px;background:var(--ink-5);text-decoration:none}
+body.calm .steps b{font-family:var(--font-display);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+body.calm .steps i{border-width:2px}
+
+/* While a Bamboo Run is in progress, stop everything else on the page from
+   competing for frames — the game needs them more than the decoration does. */
+body.gaming .fall{display:none}
+body.gaming .marq__t{animation-play-state:paused}
+body.gaming .bob{animation-play-state:paused}
+body.gaming .rail{visibility:hidden}
+body.gaming .hud{backdrop-filter:none;background:var(--ink-1)}
+body.gaming .blink{animation-play-state:paused}
+body.gaming .crew img{animation:none}
+
+
+/* ---------------------------------------------------------------
+   Mobile. Layout grids are authored inline in JSX, so the narrow
+   overrides carry !important — that is the cost of inline layout,
+   not a specificity accident.
+   --------------------------------------------------------------- */
+html,body{overflow-x:hidden}
+img,svg,canvas,video{max-width:100%}
+table{max-width:100%}
+
+/* Below the desktop width the nav takes its own row — squeezing it into the
+   same line as the logo and cart is what collided before. */
+@media (max-width:1024px){
+  .hud__in{height:auto;flex-wrap:wrap;gap:14px;row-gap:12px;padding-top:12px;padding-bottom:12px}
+  .hud__nav{order:3;flex-basis:100%;margin-left:0;gap:18px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  .modes{order:2;margin-left:auto}
+  .hud__coin{order:1}
+  .hud__cart{order:2}
+}
+
+/* Tablet and below: every two-column band becomes one column. */
+@media (max-width:900px){
+  .g2,.ggame{grid-template-columns:minmax(0,1fr)!important}
+  .gcrew{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .gcreators{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .ggame>.slab{max-width:100%}
+}
+
+/* Phone: the HUD collapses to two rows, nav scrolls sideways
+   inside its own strip rather than pushing the page wide. */
+@media (max-width:760px){
+  .hud__in{gap:10px}
+  .stages{flex-wrap:nowrap!important;overflow-x:auto;justify-content:flex-start!important;padding-bottom:6px;scrollbar-width:none}
+  .stages::-webkit-scrollbar{display:none}
+  .stages>div{flex:0 0 auto}
+  .rail{height:58px}
+  .rail__panda{width:46px}
+  .marq__t{font-size:9px}
+  .drawer{width:100%!important;max-width:100%!important}
+  .fall{display:none}
+}
+
+@media (max-width:560px){
+  .gcrew,.gcreators{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .pbtn{padding:13px 20px;font-size:14px}
+  .slab{box-shadow:4px 4px 0 var(--ink-0)}
+  .crew .nm{font-size:16px}
+  .crew .rl{font-size:9px}
+  .dlg{padding:16px!important}
+}
+
+/* Respect a reduced-motion preference: the decoration stops. */
+@media (prefers-reduced-motion:reduce){
+  .blink,.bob,.marq__t,.crew img,.fall img,.rail__panda{animation:none!important}
+  .fall{display:none}
+}
+
+/* Keyboard users get a visible ring everywhere. */
+.pbtn:focus-visible,.hud__link:focus-visible,.hud__cart:focus-visible,.crew:focus-visible,.bundle:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--levelz-yellow);outline-offset:3px}
+
+
+/* Text selection stays legible on every surface here. */
+::selection{background:var(--levelz-yellow);color:var(--ink-1)}
+::-moz-selection{background:var(--levelz-yellow);color:var(--ink-1)}
+
+/* Statutory copy is never faint — it has to be readable by law as well as WCAG. */
+footer .px,footer p{color:var(--text-muted)}
+
+
+/* Boot splash — the loading bar always runs its full two seconds so the
+   entrance reads as deliberate rather than as a stall. */
+#boot{transition:opacity .4s var(--ease-standard)}
+#boot.gone{opacity:0}
+#boot .bar{width:230px;height:14px;border:3px solid var(--ink-5);background:var(--ink-0);padding:2px}
+#boot .bar i{display:block;height:100%;width:0;background:var(--levelz-pink);animation:bootfill 1.3s linear forwards}
+@keyframes bootfill{from{width:0}to{width:100%}}
+@media (prefers-reduced-motion:reduce){#boot .bar i{animation:none;width:100%}}
+
+/* ============================================================
+   COLOUR-BLIND MODE — html.cb swaps the palette to a blue/orange/yellow
+   set that stays distinct for protan, deutan and tritan vision, and adds
+   non-colour cues (underlines, outlines) to selected and active states.
+   ============================================================ */
+html.cb{--levelz-purple:#2f6bff;--levelz-pink:#ff8a00;--levelz-orange:#d55e00;--levelz-yellow:#f0e442;
+--text-accent:#ffa640;--text-accent-purple:#7aa7ff;--text-link:#ffa640;--text-link-hover:#f0e442;
+--action-primary:#ff8a00;--action-primary-hover:#ffa133;--action-primary-press:#e07800;
+--action-secondary:#2f6bff;--action-secondary-hover:#5588ff;--action-secondary-press:#1f55dd;
+--action-warm:#d55e00;--action-warm-hover:#e8741f;--border-accent:#2f6bff;
+--status-success:#56b4e9;--status-danger:#d55e00;--status-info:#2f6bff;--status-warning:#f0e442;
+--gradient-electric:linear-gradient(90deg,#2f6bff 0%,#ff8a00 100%);
+--gradient-berry:linear-gradient(135deg,#1c2f7a 0%,#2f6bff 100%);
+--gradient-tropical:linear-gradient(135deg,#d55e00 0%,#ff8a00 50%,#f0e442 100%);
+--glow-pink:0 0 0 2px #ff8a00,0 0 24px rgba(255,138,0,.45);--glow-purple:0 0 0 2px #2f6bff,0 0 24px rgba(47,107,255,.45);--glow-focus:0 0 0 3px #f0e442}
+html.cb [data-on="1"]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+html.cb .bundle[data-on="1"],html.cb .crew[data-on="1"]{outline:3px dashed #f0e442;outline-offset:3px}
+html.cb a{text-decoration:underline}
+html.cb :focus-visible{outline:3px solid #f0e442!important;outline-offset:2px}
+
+/* Crew run cycle + Bamboo Hop player picker */
+.crew img.running{animation:none!important}
+.pick{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.pick__row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.pick__b{display:flex;flex-direction:column;align-items:center;gap:6px;width:84px;padding:8px 6px 9px;border-radius:var(--radius-sm);background:var(--ink-3);border:3px solid var(--ink-5);color:var(--text-muted);cursor:pointer;transition:transform var(--duration-fast) var(--ease-standard),border-color var(--duration-fast)}
+.pick__b:hover{transform:translateY(-2px);border-color:var(--levelz-purple)}
+.pick__b[data-on="1"]{border-color:var(--levelz-pink);color:#fff;box-shadow:var(--glow-pink)}
+.pick__b span{font-family:var(--font-pixel);font-size:10px;line-height:1}
+.pick__art{height:62px;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.pick__art img{max-height:100%;max-width:100%;image-rendering:pixelated;display:block}
+@media (max-width:600px){.pick__b{width:62px;padding:6px 4px}.pick__art{height:44px}.pick__b span{font-size:8px}}

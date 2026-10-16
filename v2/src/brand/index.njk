@@ -1,0 +1,123 @@
+---
+title: "Brand Guidelines | Levelz Energy Brand Portal"
+description: "Levelz Energy brand guidelines. Logo usage, colour palette, typography, imagery and voice for partners."
+heroTitle: "Levelz Energy<br>brand guidelines"
+heroText: "Everything you need to represent Levelz Energy correctly. Follow these guidelines to protect brand consistency across all partner channels."
+sections: [["logo", "01 Logo"], ["colours", "02 Colour"], ["typography", "03 Type"], ["imagery", "04 Imagery"], ["voice", "05 Voice"], ["usage", "Usage", true]]
+---
+{%- import "partials/brand-macros.njk" as bp -%}
+{%- set M = "/brand/media/" -%}
+
+<section class="bp-grp" aria-labelledby="logo">
+  {{ bp.head("01", "logo", "Our logo", "The Levelz Energy wordmark is our primary identifier. Always use the approved files provided here. Never redraw, retype or recreate the logo yourself.") }}
+  <ul class="bp-grid bp-grid--wide" role="list">
+    {%- for l in brandPortal.logos %}
+    <li class="bp-card">
+      <div class="bp-pv bp-pv--flex bp-pv--logo" data-ground="{{ l.bg }}"><img src="{{ M }}{{ l.file }}" alt="{{ l.label }} logo" loading="lazy"></div>
+      <div class="bp-meta bp-meta--stack"><h3 class="bp-meta__name caps">{{ l.label }}</h3><p>{{ l.sub }}</p></div>
+    </li>
+    {%- endfor %}
+  </ul>
+  <p class="bp-center"><a class="pbtn pbtn--purple" href="/brand/assets/">Download logo assets <span aria-hidden="true">→</span></a></p>
+
+  <h3 class="bp-sub px">CLEAR SPACE &amp; MINIMUM SIZE</h3>
+  <div class="bp-card bp-card--pad">
+    <p>Maintain clear space equal to the height of the "L" on all sides. Never crowd the logo.</p>
+    <div class="bp-pv bp-pv--flex bp-clear">
+      <div class="bp-clear__in">
+        <span class="bp-clear__lbl bp-clear__lbl--top px">height of L ↕</span>
+        <span class="bp-clear__lbl bp-clear__lbl--left px" aria-hidden="true">height of L ↕</span>
+        <img src="{{ M }}white-on-dark-levelz-energy-logo.svg" alt="Levelz Energy logo with clear space marked" width="140" loading="lazy">
+      </div>
+    </div>
+    <p>Minimum digital size: 80px wide · Minimum print size: 25mm wide</p>
+  </div>
+
+  <h3 class="bp-sub px">USAGE RULES</h3>
+  <ul class="bp-grid" role="list">
+    {%- for r in brandPortal.logoRules %}
+    <li class="bp-rule bp-rule--card">
+      <p class="px bp-rule__h" data-ok="{{ 1 if r.ok else 0 }}" aria-hidden="true">{{ "✓ DO" if r.ok else "✕ DON'T" }}</p>
+      {%- if r.img %}
+      <img class="bp-rule__img" src="{{ M }}{{ r.img }}" alt="Example: {{ r.title | lower }}" loading="lazy">
+      {%- endif %}
+      <h4 class="bp-meta__name caps"><span class="sr-only">{{ "Do:" if r.ok else "Don't:" }} </span>{{ r.title }}</h4>
+      <p>{{ r.text }}</p>
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
+
+<section class="bp-grp" aria-labelledby="colours">
+  {{ bp.head("02", "colours", "Colour palette", "Dark foundations with bright arcade accents. These are the exact values the Levelz Energy website uses. Select any swatch to copy its hex value.") }}
+  {%- for g in brandPortal.colours %}
+  <h3 class="bp-sub px">{{ g.group | upper }}</h3>
+  <ul class="bp-grid bp-grid--sw" role="list">
+    {%- for c in g.items %}<li>{{ bp.swatch(c.name, c.hex, null, c.name + " " + c.hex, c.token) }}</li>{% endfor %}
+  </ul>
+  {%- endfor %}
+  <h3 class="bp-sub px">SIGNATURE GRADIENTS</h3>
+  <ul class="bp-grid bp-grid--sw3" role="list">
+    {%- for gr in brandPortal.gradients %}<li>{{ bp.swatch(gr.name, gr.value, gr.use | upper, gr.name + " gradient CSS") }}</li>{% endfor %}
+  </ul>
+  <div class="bp-card bp-card--pad bp-note">
+    <p><strong>Usage note:</strong> The page background is always Levelz Black <strong>#0a0a12</strong>, with cards on Ink 3 <strong>#1b1a28</strong> and borders in Ink 5 <strong>#3a3752</strong>. Pink is the main call-to-action colour; purple is the secondary action colour and the heading drop shadow. Keep the Berry and Tropical colours to content about that flavour. Never use accent colours as large background fills unless in promotional material. All text must meet WCAG AA contrast (minimum 4.5:1).</p>
+  </div>
+</section>
+
+<section class="bp-grp" aria-labelledby="typography">
+  {{ bp.head("03", "typography", "Typography", "Three families, each with one job. Chakra Petch for headings, Barlow for reading, Press Start 2P for small 8-bit labels. All three are free (SIL Open Font Licence) from Google Fonts.") }}
+  <div class="bp-card bp-card--pad bp-specimen">
+    <div class="bp-specimen__meta"><b class="caps">Chakra Petch</b><span class="px">HEADINGS · BUTTONS · PRICES</span><span class="px">BOLD 700 · UPPERCASE</span></div>
+    <p class="bp-specimen__display caps">Level up your session</p>
+    <p class="bp-specimen__glyphs caps">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>0123456789 !@#$%&amp;*</p>
+  </div>
+  <div class="bp-card bp-card--pad bp-specimen">
+    <div class="bp-specimen__meta"><b class="caps">Barlow</b><span class="px">BODY COPY</span><span class="px">400 · 600 · 700</span></div>
+    <p>Sugar-free, vegan caffeine gummies made by UK gamers. Two gummies give you 150mg of caffeine, with Lion's Mane and L-theanine, in a pouch that sits next to the controller.</p>
+  </div>
+  <div class="bp-card bp-card--pad bp-specimen">
+    <div class="bp-specimen__meta"><b class="caps">Press Start 2P</b><span class="px">8-BIT ACCENT</span><span class="px">10–12PX · SHORT LABELS</span></div>
+    <p class="bp-specimen__pixel px">▶ INSERT COIN · HI-SCORE 001250 · P1</p>
+  </div>
+
+  <h3 class="bp-sub px">TYPE SCALE</h3>
+  <dl class="bp-card bp-card--pad bp-scale">
+    <div><dt class="px">Display</dt><dd class="caps bp-scale__d1">Level up</dd></div>
+    <div><dt class="px">H1</dt><dd class="caps bp-scale__h1">Level up</dd></div>
+    <div><dt class="px">H2</dt><dd class="caps bp-scale__h2">Level up</dd></div>
+    <div><dt class="px">H3</dt><dd class="caps bp-scale__h3">Level up</dd></div>
+    <div><dt class="px">Body</dt><dd class="bp-scale__body">Sugar-free, vegan caffeine gummies. 16–18px.</dd></div>
+    <div><dt class="px">Small</dt><dd class="bp-scale__small">Legal lines and captions. 14px minimum.</dd></div>
+    <div><dt class="px">Pixel</dt><dd class="px bp-scale__pixel">SCORE 0420</dd></div>
+  </dl>
+  <div class="bp-card bp-card--pad bp-note">
+    <p><strong>Rules:</strong> Headings are Chakra Petch Bold, uppercase. On dark backgrounds they carry a hard 3px purple (#6633fb) drop shadow, no blur. Body copy is Barlow, white on dark, never smaller than 16px on screen or 10pt in print. Press Start 2P is for short labels, scores and tags only, never for sentences.</p>
+  </div>
+</section>
+
+<section class="bp-grp" aria-labelledby="imagery">
+  {{ bp.head("04", "imagery", "Visual identity", "Gaming culture meets health-forward energy. Pixel art, bold contrast and a playful mascot define our visual world.") }}
+  <ul class="bp-grid bp-grid--wide" role="list">
+    <li class="bp-card bp-card--pad"><h3 class="bp-meta__name caps">Mascot: Kumo the panda</h3><p>Our panda mascot is the heart of brand personality. Use approved GIFs and stills only. Never redraw, recolour, or alter. It always appears in its original pixel art style.</p></li>
+    <li class="bp-card bp-card--pad"><h3 class="bp-meta__name caps">Pixel art: fruit icons &amp; gummy stars</h3><p>Pixel-art fruit icons (strawberry, blueberry, raspberry) are signature brand elements. Never scale with smoothing. Always keep crisp pixel rendering, in whole multiples (2×, 3×, 4×).</p></li>
+    <li class="bp-card bp-card--pad"><h3 class="bp-meta__name caps">Photography: dark &amp; focused</h3><p>Product photography sits on dark backgrounds with controlled lighting. Gaming setups and lifestyle shots should feel genuine, not staged. Avoid bright, oversaturated environments.</p></li>
+    <li class="bp-card bp-card--pad"><h3 class="bp-meta__name caps">Brand pattern</h3><p>The repeating geometric pattern uses pixel elements. Use at reduced opacity (10 to 20%) as background texture only. Never as a primary design element.</p></li>
+  </ul>
+</section>
+
+<section class="bp-grp" aria-labelledby="voice">
+  {{ bp.head("05", "voice", "Brand personality", "Confident, direct, community-first. We speak to gamers as equals. Never patronising, never corporate.") }}
+  <ul class="bp-grid" role="list">
+    <li class="bp-card bp-card--pad"><span class="bp-badge" aria-hidden="true">⚡</span><h3 class="bp-meta__name caps">Energetic</h3><p>We match the energy of the gaming community. Bold, punchy and always forward-moving.</p></li>
+    <li class="bp-card bp-card--pad"><span class="bp-badge" aria-hidden="true">🎯</span><h3 class="bp-meta__name caps">Honest</h3><p>No hype, no exaggeration. Transparent about ingredients and what our product does.</p></li>
+    <li class="bp-card bp-card--pad"><span class="bp-badge" aria-hidden="true">🎮</span><h3 class="bp-meta__name caps">Community-first</h3><p>We exist for gamers. Language, visuals and partnerships all serve the community.</p></li>
+  </ul>
+  {%- set credLimit = 4 %}
+  {% include "partials/brand-credentials.njk" %}
+</section>
+
+<section class="bp-grp" aria-labelledby="usage">
+  {{ bp.head("—", "usage", "Usage", "Quick rules so everything stays on-brand and on the right side of regulation.") }}
+  {{ bp.quickRules(brandPortal.quickRules) }}
+</section>

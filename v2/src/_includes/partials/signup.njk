@@ -1,0 +1,23 @@
+{#- Newsletter sign-up. Submissions go to Netlify Forms (Netlify › Forms › "squad").
+    Consent is an unticked box, as UK GDPR / PECR require for marketing email. -#}
+<div data-signup>
+  <form name="squad" method="POST" action="/thanks" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+    <input type="hidden" name="form-name" value="squad">
+    <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+    <label class="fld" for="squad-email">
+      <span>EMAIL ADDRESS</span>
+      <input id="squad-email" name="email" type="email" required autocomplete="email" inputmode="email" placeholder="you@example.com" aria-describedby="squad-email-err">
+    </label>
+    <p class="fld__error" id="squad-email-err" data-err="email"></p>
+    <label class="consent-check" for="squad-consent">
+      <input id="squad-consent" name="consent" type="checkbox" value="yes" required aria-describedby="squad-consent-err">
+      <span>Yes, email me about new flavours and restocks. Unsubscribe any time. See our <a href="/privacy">privacy policy</a>.</span>
+    </label>
+    <p class="fld__error" id="squad-consent-err" data-err="consent"></p>
+    <button class="pbtn" type="submit">Sign me up</button>
+  </form>
+  <div class="dlg squad__done" data-signup-done hidden tabindex="-1">
+    <p class="px c-green">YOU'RE IN</p>
+    <p>Thanks — we'll email you when new flavours or restocks land.</p>
+  </div>
+</div>

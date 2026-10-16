@@ -1,0 +1,12 @@
+:root{
+--radius-none:0px;
+--radius-sm:6px;
+--radius-md:12px;
+--radius-lg:20px;
+--radius-xl:32px;
+--radius-pill:999px;
+--radius-pouch:28px; /* matches the pouch corner on pack artwork */
+--border-width-hairline:1px; /* @kind spacing */
+--border-width-standard:2px; /* @kind spacing */
+--border-width-chunky:3px; /* @kind spacing */
+}
