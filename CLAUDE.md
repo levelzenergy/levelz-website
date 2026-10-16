@@ -97,6 +97,13 @@ Owner works plan-first: evaluate and plan before big changes, then implement. Br
   - Tests: `npm run test:analytics` (38 checks). Local preview with functions: launch config `analytics-local` (`node scripts/local-server.mjs`, port 8095, local password in the script header).
   - **Demo data switch** in the dashboard header (`?demo=1`, `netlify/lib/demo.mjs`): made-up but realistic visits (~2.5% buying) on the real pages, buttons, sections, creators and discount codes, generated on the fly through the real `summarise()`; never stored, real data untouched, clearly bannered. Shown as a prompt when there's no real data yet. Also a "How to read this dashboard" guide at the top. Phase 2 (Search Console/Bing data, blog return, frustration signals, page speed, quest cards) and Phase 3 (A/B tests) not built.
 
+## Done in session 4 (2026-10-16)
+- Repo moved to GitHub (levelzenergy/levelz-website); site moved from `v2/` to the repo root, legacy React site removed (history only). Netlify base directory blank.
+- Shopify wired in `src/_data/shopify.js`: store `levelz-energy.myshopify.com`, public Storefront token, variant IDs (berry 57204774142300, tropical 57283131867484), selling plan 692476871004 ("Deliver every month, 10% off", same plan on both). Basket to Shopify checkout tested from localhost.
+- **Launch blocker:** Shopify's primary domain is still `levelzenergy.co.uk`, so every `checkoutUrl` points there. Before pointing levelzenergy.co.uk at Netlify, add `shop.levelzenergy.co.uk` in Shopify (DNS CNAME) and make it the PRIMARY domain, or checkout will land on the new site and fail.
+- Fixed `lib/brand.js` adding ® inside hostnames like `levelz-energy.myshopify.com`.
+- Homepage "Loved by" carousel has its own photos (`lovedImage` in `creators.js`, files in `src/assets/creators/loved/`); other pages keep `image`. marzgaming02 and thejameslife removed everywhere (12 creators).
+
 ## Still to do (next sessions)
 
 ### Owner to supply / set up

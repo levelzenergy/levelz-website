@@ -21,20 +21,22 @@ eleventyExcludeFromCollections: true
       <ol><li><a href="/">Home</a></li><li><a href="/#creators">Creator squad</a></li><li><span aria-current="page">{{ c.name }}</span></li></ol>
     </nav>
     <div class="creator-page__grid">
-      <div class="creator-page__photo">{{ cm.avatar(c, "creator-page__img", "320,640", "(max-width: 760px) 70vw, 320px") }}</div>
+      <div class="creator-page__photo">{{ cm.avatar(c, "creator-page__img", "150,300", "150px", c.lovedImage) }}</div>
       <div class="creator-page__body">
         <h1 id="creator-title" class="caps">{{ c.name }}</h1>
         {%- if c.handle %}<p class="px creator-page__handle c-yellow">@{{ c.handle }}</p>{% endif %}
         {#- Bios are no longer shown (owner decision, 2026-10-15). -#}
-        {%- set chan = [["twitch","Twitch"],["kick","Kick"],["youtube","YouTube"],["instagram","Instagram"],["tiktok","TikTok"],["x","X"]] %}
+        {%- set chan = [["twitch","Twitch","twitch.svg"],["kick","Kick","kick.svg"],["youtube","YouTube","youtube.svg"],["instagram","Instagram","instagram.png"],["tiktok","TikTok","tiktok.png"],["x","X","x.svg"],["discord","Discord","discord.svg"],["facebook","Facebook","facebook.svg"],["club","Club","club.svg"],["steam","Steam","steam.svg"],["liquipedia","Liquipedia",""]] %}
         {%- set has = c.links | anyValue %}
         {#- Follow heading + links only once the creator has channel links. -#}
         {%- if has %}
         <h2 class="px creator-page__follow c-yellow">FOLLOW {{ cm.label(c) | upper }}</h2>
         <ul class="creator-links">
-          {%- for k in chan %}{% if c.links[k[0]] %}
-          <li><a class="creator-links__a" href="{{ c.links[k[0]] }}" rel="noopener" target="_blank">{{ k[1] }}<span class="sr-only"> (opens in a new tab)</span></a></li>
-          {%- endif %}{% endfor %}
+          {%- for k in chan %}{% set v = c.links[k[0]] %}{% if v %}{% set urls = [v] if v is string else v %}{% for u in urls %}
+          <li><a class="creator-links__a" href="{{ u.url or u }}" rel="noopener" target="_blank">
+            {%- if k[2] %}{% if k[2].endsWith(".svg") %}<img class="creator-links__ico" src="/assets/icons/social/{{ k[2] }}" alt="" width="20" height="20" eleventy:ignore>{% else %}<img class="creator-links__ico" src="/assets/icons/social/{{ k[2] }}" alt="" width="20" height="20" eleventy:widths="40">{% endif %}{% endif %}
+            <span>{{ u.label or (k[1] + (" " + loop.index if urls.length > 1 and u is string else "")) }}</span><span class="sr-only"> (opens in a new tab)</span></a></li>
+          {%- endfor %}{% endif %}{% endfor %}
         </ul>
         {%- endif %}
         <div class="creator-page__actions">

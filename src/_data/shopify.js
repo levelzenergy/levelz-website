@@ -8,10 +8,10 @@
      token here.
    - variants / sellingPlans: numeric IDs from the product's variant page. */
 export default {
-  storeDomain: "",
-  storefrontToken: "",
+  storeDomain: "levelz-energy.myshopify.com",
+  storefrontToken: "88d48518d3123de4e9a3e3fb23711d0e",
   apiVersion: "2025-07",
   accountUrl: "",
-  variants: { berry: "", tropical: "" },
-  sellingPlans: { berry: "", tropical: "" },
+  variants: { berry: "57204774142300", tropical: "57283131867484" },
+  sellingPlans: { berry: "692476871004", tropical: "692476871004" },
 };

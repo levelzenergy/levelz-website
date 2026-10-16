@@ -173,14 +173,14 @@ export default {
       "role": "Marketing & Branding",
       "sprite": "/assets/characters/crew/team-rich.png",
       "bio": "I'm a PC gamer and my favourites are mainly single player but with the occasional MMO - Homeworld, Dishonored, TES: Oblivion.",
-      "picks": "berry",
+      "picks": "tropical",
       "session": "Slow, methodical solo campaigns",
       "setup": [
         "PC, keyboard and mouse",
         "Ambient soundtrack",
         "Comms always off"
       ],
-      "why": "Berry, and honestly for the flavour. Strategy games need patience rather than reflexes."
+      "why": "Tropical, and honestly for the flavour. Strategy games need patience rather than reflexes."
     }
   ],
   "bundles": [
