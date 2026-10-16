@@ -150,7 +150,7 @@ Restore these if the Netlify cutover has to be rolled back. Don't touch MX/email
 - [x] ICO registration number: removed from privacy page (owner decision, 2026-10-16)
 - [x] Email platform: privacy page says "our email provider (marketing email from hello@levelzenergy.co.uk)"
 - [x] "Last updated" dates on privacy + terms (16 October 2026)
-- [x] Shipping page filled (2026-10-16): free UK delivery (matches Shopify's £0 "Standard" rate), dispatch email, 30-day non-delivery refund, customer pays change-of-mind return postage, faulty/damaged/wrong reported within 30 days. No carrier or delivery time named (owner hasn't given them); add if wanted.
+- [x] Shipping page filled (2026-10-16): free UK delivery (matches Shopify's £0 "Standard" rate), dispatch email, 30-day non-delivery refund, customer pays change-of-mind return postage, faulty/damaged/wrong reported within 30 days. Royal Mail Tracked 48, usually 2–3 working days after dispatch.
 - [x] Legal review of privacy policy + terms (approved by owner 2026-10-16). Creator-link affiliate tracking basis: legitimate interests.
 - [ ] Creators (`creators.js`): photos for Nathan Yeadon, tobiasdafirst, lilgoona, aidenshack, jadaxplays, Faizye, Stingzy, Filerplays; bios + channel links (Twitch, Kick, YouTube, Instagram, TikTok, X) for all; Nathan Yeadon's @handle.
 - [ ] Final product/photography images (replace files in `src/assets/…`, same names; pipeline resizes automatically). Re-export the two corrupt WebPs; a wider `gummies-spill` (~1600px) would look sharper.
