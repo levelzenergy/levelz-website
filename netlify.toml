@@ -91,6 +91,61 @@
     Cache-Control = "public, max-age=31536000, immutable"
 
 # ---------------------------------------------------------------------------
+# Creator / discount links. These short links are created in UpPromote and
+# live in Shopify's URL redirects, which only work on the Shopify domain.
+# Forward each slug there (302, so later changes aren't cached); Shopify then
+# redirects back to levelzenergy.co.uk/?sca_ref=... itself.
+# New creator = new UpPromote redirect AND a matching block here.
+# ---------------------------------------------------------------------------
+[[redirects]]
+  from = "/warsz"
+  to = "https://shop.levelzenergy.co.uk/warsz"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/coops"
+  to = "https://shop.levelzenergy.co.uk/coops"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/jadajx"
+  to = "https://shop.levelzenergy.co.uk/jadajx"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/northernsausage"
+  to = "https://shop.levelzenergy.co.uk/northernsausage"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/filerplays"
+  to = "https://shop.levelzenergy.co.uk/filerplays"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/depth"
+  to = "https://shop.levelzenergy.co.uk/depth"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/lvlztest"
+  to = "https://shop.levelzenergy.co.uk/lvlztest"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/test20"
+  to = "https://shop.levelzenergy.co.uk/test20"
+  status = 302
+  force = true
+
+# ---------------------------------------------------------------------------
 # Redirects: old URLs to the clean ones (one hop, permanent).
 # ---------------------------------------------------------------------------
 [[redirects]]

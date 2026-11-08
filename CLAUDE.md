@@ -123,6 +123,9 @@ Owner works plan-first: evaluate and plan before big changes, then implement. Br
 - `www.levelzenergy.co.uk` CNAME `shops.myshopify.com`
 Restore these if the Netlify cutover has to be rolled back. Don't touch MX/email records.
 
+## Creator short links (UpPromote) — added 2026-11-08
+- Short links like `levelzenergy.co.uk/warsz` are URL redirects created by UpPromote **in Shopify**, which only serves them on `shop.levelzenergy.co.uk`. Netlify forwards each slug there (302 rules at the top of the redirects in `netlify.toml`); Shopify then redirects to `/?sca_ref=…`. **New creator = UpPromote redirect AND a matching `[[redirects]]` block in `netlify.toml`**; same for discount links like `/test20`.
+
 ## Still to do (next sessions)
 
 ### Owner to supply / set up
