@@ -167,3 +167,12 @@ html.game-full .narr{display:none}
   .loved__ring .creator-ph .px{font-size:14px}
   .loved__handle{font-size:7px}
 }
+
+/* Touch targets of at least 44px on phones (WCAG 2.5.5 target size). */
+@media (pointer:coarse){
+  .qty--lg button{width:44px;height:44px}
+  .chip{min-height:44px}
+  .toc a{padding-top:10px;padding-bottom:10px}
+  .flavour-switch__b{min-height:44px}
+  [data-cookie-settings]{min-height:44px}
+}

@@ -25,7 +25,7 @@
   {{ fx.drops(14, 40, 0) }}
   {%- for id in ["tropical", "berry"] %}{% for f in flavours %}{% if f.id == id %}
   <div class="bcta__item">
-    <a class="bcta__pouch" href="/gummies?flavour={{ f.id }}"><img class="bob" src="/assets/product/pouch-{{ f.id }}-front.png" alt="{{ f.name }} gummies" eleventy:widths="240,480" sizes="(max-width: 560px) 150px, 230px" loading="lazy"{% if f.id == "berry" %} style="animation-delay:.5s"{% endif %}></a>
+    <a class="bcta__pouch" href="/gummies/{{ f.slug }}"><img class="bob" src="/assets/product/pouch-{{ f.id }}-front.png" alt="Levelz {{ f.name }} caffeine gummies pouch" eleventy:widths="240,480" sizes="(max-width: 560px) 150px, 230px" loading="lazy"{% if f.id == "berry" %} style="animation-delay:.5s"{% endif %}></a>
     <button type="button" class="pbtn{% if f.id == 'berry' %} pbtn--purple{% endif %}" data-add="{{ f.id }}" data-track="blog-shop-card" aria-label="Add to basket: {{ f.name }}">Add to basket</button>
   </div>
   {%- endif %}{% endfor %}{% endfor %}

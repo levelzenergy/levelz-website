@@ -34,6 +34,9 @@ eleventyExcludeFromCollections: true
     {% if L.next %}<a class="pbtn pbtn--ghost pbtn--sm" href="{{ L.next }}" rel="next">Older</a>{% else %}<span></span>{% endif %}
   </nav>
   {%- endif %}
+  {%- if L.about and L.page == 1 %}
+  <section class="bhead__about" aria-label="About this section">{{ L.about | safe }}</section>
+  {%- endif %}
   {{ b.cta(arcade.flavours) }}
 </div>
 </div>

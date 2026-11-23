@@ -10,8 +10,8 @@
   "links": {
     "home": "/",
     "product": "/gummies",
-    "tropical": "/gummies?flavour=tropical",
-    "berry": "/gummies?flavour=berry",
+    "tropical": "/gummies/sour-tropical-fruit",
+    "berry": "/gummies/sour-mixed-berry",
     "faq": "/faq",
     "facts": "/gummies#facts",
     "how": "/gummies#how",
@@ -48,38 +48,44 @@
     "comparisons": {
       "name": "Comparisons",
       "title": "Energy Format Comparisons",
-      "desc": "Gummies, powders, drinks and shots compared on dosing, cost, mess and crash, at category level rather than by brand.",
-      "meta": "Energy gummies compared against powders, drinks and shots on dosing, cost and convenience."
+      "desc": "Gummies, powders, drinks, shots and chews compared on caffeine, sugar, cost per serving and convenience, including named UK brands.",
+      "meta": "Caffeine gummies compared with energy drinks, powders, shots and rival gummy brands on caffeine, sugar and cost per serving.",
+      "about": "<h2>How we compare</h2><p>Every comparison here uses the label: caffeine per serving, sugar, what else is in it and what a serving costs. Where we name another brand, the figures come from its own website or a major UK retailer, and the table says when we checked. We make Levelz, so we say so at the top of each post and point out where a rival is cheaper or a better fit.</p><p>Start with <a href=\"/blog/levelz-energy-alternatives/\">Levelz Energy alternatives</a> for the brand-by-brand view, or <a href=\"/blog/energy-gummies-vs-energy-drinks-for-gaming/\">gummies vs energy drinks</a> if you are choosing a format.</p>"
     },
     "buying-guides": {
       "name": "Buying Guides",
       "title": "Gaming Energy Buying Guides",
       "desc": "Rankings and checklists covering dosing, ingredients, sugar content and cost per serving.",
-      "meta": "Buying guides for gaming energy products covering dosing, ingredients, sugar and cost per serving."
+      "meta": "Buying guides for gaming energy products covering dosing, ingredients, sugar and cost per serving.",
+      "about": "<h2>Using these guides</h2><p>The buying guides rank products by what is on the back of the pack, not the front. The short version: check caffeine per serving, sugar, every active with its dose, and cost per serving. Our <a href=\"/blog/gaming-energy-gummies-buyers-guide/\">seven-point label checklist</a> walks through each one, and <a href=\"/blog/best-energy-gummies-for-gaming-2026/\">best caffeine gummies UK</a> applies it to the gummies you can buy today.</p><p>If you are new to the format, <a href=\"/blog/caffeine-gummies-guide/\">caffeine gummies explained</a> covers what they are and how much caffeine is in each one.</p>"
     },
     "ingredients": {
       "name": "Ingredients",
       "title": "Ingredients",
       "desc": "Lion's Mane, L-theanine, caffeine, choline and the rest of the actives, with doses and what each one is for.",
-      "meta": "Lion's Mane, L-theanine and caffeine for gaming focus, with doses per serving."
+      "meta": "Lion's Mane, L-theanine and caffeine for gaming focus, with doses per serving.",
+      "about": "<h2>What these posts cover</h2><p>Each ingredient post says what the ingredient is, how much is in a Levelz serving, and what human studies have and have not found, with the sources listed at the end. Caffeine is the active with by far the strongest evidence. For most of the others the research is small or early, and we say that plainly rather than promise effects.</p><p>Good places to start: <a href=\"/blog/l-theanine-and-caffeine-for-gamers/\">L-theanine and caffeine</a> and <a href=\"/blog/what-is-lions-mane-gaming-focus/\">is Lion's Mane a stimulant?</a></p>"
     },
     "safety-dosage": {
       "name": "Safety & Dosage",
       "title": "Safety and Dosage",
       "desc": "Daily caffeine limits, onset times, side effects and who should avoid these products.",
-      "meta": "Daily caffeine limits, onset times and side effects for gamers using energy supplements."
+      "meta": "Daily caffeine limits, onset times and side effects for gamers using energy supplements.",
+      "about": "<h2>The limits in one place</h2><p>For healthy adults, the European Food Safety Authority treats single doses of caffeine up to 200mg, and up to 400mg across a day, as raising no safety concerns. Pregnant and breastfeeding women are advised to stay under 200mg a day, and caffeine products like ours are not for under-18s. Count every source: coffee, tea, cola and energy drinks all add up.</p><p>Read <a href=\"/blog/are-energy-gummies-safe-for-adults/\">are caffeine gummies safe?</a> for side effects and who should avoid them, and <a href=\"/blog/how-long-do-energy-gummies-take-to-work/\">how long caffeine gummies take to kick in</a> for timing.</p>"
     },
     "dietary": {
       "name": "Dietary",
       "title": "Dietary",
       "desc": "Vegan, gluten-free and allergen information for gaming energy products.",
-      "meta": "Vegan and gluten-free gaming energy options. Dietary suitability explained for gamers."
+      "meta": "Vegan and gluten-free gaming energy options. Dietary suitability explained for gamers.",
+      "about": "<h2>Checking a label for your diet</h2><p>For gummies, the gelling agent decides whether they are vegan: pectin comes from fruit, gelatine comes from animals. Gluten, sweeteners and allergens are on the ingredients list and allergen statement. Levelz gummies are pectin-based, vegan and gluten free as labelled, with no sugar.</p><p>More in <a href=\"/blog/vegan-gluten-free-energy-gaming/\">vegan and gluten-free energy gummies</a> and <a href=\"/blog/best-low-sugar-energy-gaming-2026/\">the best sugar-free energy drinks and gummies</a>.</p>"
     },
     "streaming": {
       "name": "Streaming",
       "title": "Streaming",
       "desc": "Timing and dosing for long broadcasts, and what works on camera.",
-      "meta": "Timing and dosing for streamers before and during a long broadcast."
+      "meta": "Timing and dosing for streamers before and during a long broadcast.",
+      "about": "<h2>For long streams</h2><p>Long broadcasts make caffeine timing matter more than usual: a late serving can cost you sleep, and stacking cans adds up quickly. These posts cover when to take a serving, how to keep a long day under the daily limit, and what to keep on the desk.</p><p>See <a href=\"/blog/how-much-caffeine-should-gamers-have/\">how much caffeine gamers should have in a day</a> alongside the streaming guide.</p>"
     }
   },
   "authors": {
@@ -89,7 +95,8 @@
       "bio": "Rich co-founded Levelz Energy and looks after the website and brand. He writes about format, packaging and the decisions behind the product.",
       "meta": "Posts by Rich, co-founder of Levelz Energy, on format, brand and product decisions.",
       "fullName": "",
-      "sameAs": []
+      "sameAs": [],
+      "about": "<h2>About Rich</h2><p>Rich plays mostly on PC: single-player and strategy games such as Homeworld, Dishonored and The Elder Scrolls IV: Oblivion, with the occasional MMO. His pick is Sour Tropical Fruit.</p><p>Rich is one of the five gamers who run Levelz Energy. Our posts are written by the co-founders, and every health or ingredient claim links to its source (EFSA, the NHS, the Food Standards Agency or published studies). Read more <a href=\"/about\">about the team</a>.</p>"
     },
     "ian": {
       "name": "Ian",
@@ -97,7 +104,8 @@
       "bio": "Ian co-founded Levelz Energy and runs social and strategy. Most of these posts start as questions he picks up in the Discord or the comments.",
       "meta": "Posts by Ian, co-founder of Levelz Energy, on crashes, timing and questions from the community.",
       "fullName": "",
-      "sameAs": []
+      "sameAs": [],
+      "about": "<h2>About Ian</h2><p>Ian's favourites are Elden Ring, Halo 3, Apex Legends and RuneScape, usually ranked nights with a Discord squad. His pick is Sour Mixed Berry.</p><p>Ian is one of the five gamers who run Levelz Energy. Our posts are written by the co-founders, and every health or ingredient claim links to its source (EFSA, the NHS, the Food Standards Agency or published studies). Read more <a href=\"/about\">about the team</a>.</p>"
     },
     "justin": {
       "name": "Justin",
@@ -105,7 +113,8 @@
       "bio": "Justin co-founded Levelz Energy and handles finance and planning. He writes about cost per serving, dosing and how to read a label.",
       "meta": "Posts by Justin, co-founder of Levelz Energy, on dosing, cost per serving and label information.",
       "fullName": "",
-      "sameAs": []
+      "sameAs": [],
+      "about": "<h2>About Justin</h2><p>Justin's favourites are Elden Ring, GTA: San Andreas and Call of Duty: Black Ops, mostly long single-player runs. His pick is Sour Mixed Berry.</p><p>Justin is one of the five gamers who run Levelz Energy. Our posts are written by the co-founders, and every health or ingredient claim links to its source (EFSA, the NHS, the Food Standards Agency or published studies). Read more <a href=\"/about\">about the team</a>.</p>"
     }
   },
   "org": {

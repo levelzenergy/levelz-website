@@ -212,12 +212,12 @@
 # ---------------------------------------------------------------------------
 [[redirects]]
   from = "/products/sour-tropical-fruit-gummies"
-  to = "/gummies?flavour=tropical"
+  to = "/gummies/sour-tropical-fruit"
   status = 301
 
 [[redirects]]
   from = "/products/focus-energy-gummies-sour-mixed-berry-60-gummies"
-  to = "/gummies?flavour=berry"
+  to = "/gummies/sour-mixed-berry"
   status = 301
 
 [[redirects]]
@@ -238,6 +238,41 @@
 [[redirects]]
   from = "/pages/nutritional-information"
   to = "/gummies#facts"
+  status = 301
+
+[[redirects]]
+  from = "/pages/shipping"
+  to = "/shipping"
+  status = 301
+
+[[redirects]]
+  from = "/pages/shipping-policy"
+  to = "/shipping"
+  status = 301
+
+[[redirects]]
+  from = "/pages/refund-policy"
+  to = "/shipping"
+  status = 301
+
+[[redirects]]
+  from = "/pages/privacy-policy"
+  to = "/privacy"
+  status = 301
+
+[[redirects]]
+  from = "/pages/terms-of-service"
+  to = "/terms"
+  status = 301
+
+[[redirects]]
+  from = "/pages/contact-us"
+  to = "/contact"
+  status = 301
+
+[[redirects]]
+  from = "/pages/about"
+  to = "/about"
   status = 301
 
 [[redirects]]
@@ -311,9 +346,79 @@
   status = 301
 
 [[redirects]]
+  from = "/checkout"
+  to = "/gummies"
+  status = 301
+
+[[redirects]]
+  from = "/checkouts/*"
+  to = "/gummies"
+  status = 301
+
+# Shopify's old sitemap files (Google still asks for them).
+[[redirects]]
+  from = "/sitemap_products_1.xml"
+  to = "/sitemap.xml"
+  status = 301
+
+[[redirects]]
+  from = "/sitemap_pages_1.xml"
+  to = "/sitemap.xml"
+  status = 301
+
+[[redirects]]
+  from = "/sitemap_collections_1.xml"
+  to = "/sitemap.xml"
+  status = 301
+
+[[redirects]]
+  from = "/sitemap_blogs_1.xml"
+  to = "/sitemap.xml"
+  status = 301
+
+[[redirects]]
   from = "/game"
   to = "/#arcade"
   status = 301
+
+# There is no creators index page; the squad carousel is on the home page.
+[[redirects]]
+  from = "/creators"
+  to = "/#creators"
+  status = 301
+
+# Old blog paths asked for on the main domain (the blog used to be
+# blog.levelzenergy.co.uk/guides/<category>/<slug>).
+[[redirects]]
+  from = "/guides/:category/energy-gummies-vs-powder-tub-brands"
+  to = "/blog/energy-gummies-vs-energy-powder-tubs/"
+  status = 301
+
+[[redirects]]
+  from = "/guides/:category/:slug"
+  to = "/blog/:slug/"
+  status = 301
+
+[[redirects]]
+  from = "/guides/:category"
+  to = "/blog/category/:category/"
+  status = 301
+
+[[redirects]]
+  from = "/guides"
+  to = "/blog/"
+  status = 301
+
+[[redirects]]
+  from = "/authors/:author"
+  to = "/blog/author/:author/"
+  status = 301
+
+# Browsers and crawlers ask for this old icon name; serve the real one.
+[[redirects]]
+  from = "/apple-touch-icon-precomposed.png"
+  to = "/apple-touch-icon.png"
+  status = 200
 
 # ---------------------------------------------------------------------------
 # Old brand portal subdomain -> /brand/ on the main site.

@@ -9,8 +9,25 @@ eleventyExcludeFromCollections: true
 ## Shop
 
 - [Levelz Energy caffeine gummies]({{ site.url }}/gummies): Sour Mixed Berry and Sour Tropical Fruit, 60 gummies per pouch, £24.99.
+{%- for f in arcade.flavours %}
+- [{{ f.name }} caffeine gummies]({{ site.url }}/gummies/{{ f.slug }}): {{ f.ingredients }}
+{%- endfor %}
 - [FAQ]({{ site.url }}/faq): caffeine per serving, ingredients, who they are not suitable for.
 - [About]({{ site.url }}/about): the five UK gamers behind Levelz.
+- [Shipping and returns]({{ site.url }}/shipping): free UK delivery; unopened, sealed pouches can be returned within 14 days (the customer pays return postage for a change of mind; faulty, damaged or wrong items are covered by us).
+
+## Product facts
+
+- Per two-gummy serving: caffeine 150mg (75mg per gummy; 90mg caffeine anhydrous plus 60mg from 240mg of guarana extract), Lion's Mane 500mg, L-theanine 150mg, L-tyrosine 500mg, choline bitartrate 150mg, vitamin B6 2mg, vitamin B12 5mcg.
+- 0g sugar (sweetened with monk fruit extract), vegan, gluten free, no artificial colours.
+- 60 gummies (30 servings) per pouch, £24.99, about 83p a serving.
+- Maximum two gummies in 24 hours. For adults aged 18 and over only. Not suitable if pregnant, breastfeeding or sensitive to caffeine.
+- Sold only at {{ site.url }}. Free delivery to UK addresses by Royal Mail Tracked 48; no delivery outside the UK.
+
+## Company
+
+- {{ site.legalName }}, registered in England and Wales (Companies House number {{ site.companyNo }}), based in Norwich, Norfolk.
+- Contact: {{ site.email }}
 
 ## Blog
 

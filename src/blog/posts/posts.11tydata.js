@@ -13,7 +13,8 @@ export default {
     eleventyExcludeFromCollections: (data) => !!data.draft && process.env.ELEVENTY_RUN_MODE === "build",
     canonicalPath: (data) => `/blog/${data.page.fileSlug}/`,
     ogType: "article",
-    ogImage: (data) => `/assets/blog/${data.image}`,
+    /* 1200x630 JPG cut from the hero in eleventy.after (blog crops). */
+    ogImage: (data) => `/assets/blog/crops/${String(data.image).replace(/\.[a-z]+$/i, "")}-og.jpg`,
     ogImageAlt: (data) => data.image_alt,
     pageTitle: (data) => data.meta_title || `${data.title} | Levelz Energy`,
   },

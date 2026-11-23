@@ -14,6 +14,8 @@ const ORG = `${url}/#org`;
 /* Offers need a price end date for merchant listings: the end of next year,
    so it rolls forward on every build. */
 const priceValidUntil = `${new Date().getFullYear() + 1}-12-31`;
+/* When the current price started: the day this site went live. */
+const validFrom = "2026-10-16";
 
 const org = {
   "@context": "https://schema.org",
@@ -38,6 +40,7 @@ const website = {
   "@type": "WebSite",
   "@id": `${url}/#website`,
   name: site.name,
+  alternateName: "Levelz",
   url: `${url}/`,
   inLanguage: "en-GB",
   publisher: { "@id": ORG },
@@ -49,6 +52,12 @@ const shipping = {
   shippingDestination: { "@type": "DefinedRegion", addressCountry: "GB" },
   deliveryTime: {
     "@type": "ShippingDeliveryTime",
+    /* Orders go out the next working day. */
+    handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
+    businessDays: {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"].map((d) => `https://schema.org/${d}`),
+    },
     transitTime: { "@type": "QuantitativeValue", minValue: 2, maxValue: 3, unitCode: "DAY" },
   },
 };
@@ -65,6 +74,22 @@ const returns = {
   merchantReturnLink: `${url}/shipping`,
 };
 
+const offer = (f, page) => ({
+  "@type": "Offer",
+  sku: shopify.variants[f.id] || f.id,
+  gtin13: f.gtin,
+  price: f.price,
+  priceCurrency: "GBP",
+  validFrom,
+  priceValidUntil,
+  availability: "https://schema.org/InStock",
+  itemCondition: "https://schema.org/NewCondition",
+  url: page,
+  seller: { "@id": ORG },
+  shippingDetails: shipping,
+  hasMerchantReturnPolicy: returns,
+});
+
 /* Every gallery shot, both flavours, without repeats. */
 const images = [...new Set(Object.values(product.shots).flat().map((s) => url + s.src))];
 
@@ -77,7 +102,7 @@ const productLd = {
   brand: { "@type": "Brand", name: site.name },
   manufacturer: { "@id": ORG },
   category: "Food supplement",
-  description: "Sugar-free, vegan caffeine gummies. 150mg caffeine per two-gummy serving from guarana, with Lion's Mane, L-theanine and L-tyrosine. 60 gummies (30 servings) per pouch.",
+  description: "Sugar-free, vegan caffeine gummies. 150mg caffeine per two-gummy serving (90mg caffeine anhydrous, 60mg from guarana), with Lion's Mane, L-theanine and L-tyrosine. 60 gummies (30 servings) per pouch.",
   image: images,
   audience: { "@type": "PeopleAudience", suggestedMinAge: 18 },
   additionalProperty: [
@@ -86,20 +111,51 @@ const productLd = {
     { "@type": "PropertyValue", name: "Sugar", value: "Sugar-free" },
     { "@type": "PropertyValue", name: "Suitable for", value: "Vegan, gluten-free" },
   ],
-  offers: arcade.flavours.map((f) => ({
-    "@type": "Offer",
-    name: f.name,
-    sku: shopify.variants[f.id] || f.id,
-    price: f.price,
-    priceCurrency: "GBP",
-    priceValidUntil,
-    availability: "https://schema.org/InStock",
-    itemCondition: "https://schema.org/NewCondition",
-    url: `${url}/gummies`,
-    seller: { "@id": ORG },
-    shippingDetails: shipping,
-    hasMerchantReturnPolicy: returns,
-  })),
+  offers: arcade.flavours.map((f) => ({ ...offer(f, `${url}/gummies`), name: f.name })),
 };
 
-export default { org, website, product: productLd };
+/* One Product per flavour, for the per-flavour pages (/gummies/<slug>). */
+const variants = Object.fromEntries(
+  arcade.flavours.map((f) => {
+    const page = `${url}/gummies/${f.slug}`;
+    const { offers, image, ...shared } = productLd;
+    return [f.id, {
+      ...shared,
+      "@id": `${page}#product`,
+      name: `Levelz Energy Caffeine Gummies: ${f.name}`,
+      url: page,
+      sku: shopify.variants[f.id] || f.id,
+      gtin13: f.gtin,
+      image: product.shots[f.id].map((sh) => url + sh.src),
+      additionalProperty: [...shared.additionalProperty, { "@type": "PropertyValue", name: "Flavour", value: f.name }],
+      isVariantOf: { "@id": `${url}/gummies#group` },
+      offers: offer(f, page),
+    }];
+  })
+);
+
+/* /gummies: the group the two flavour pages belong to. Each variant has its
+   own URL (/gummies/<slug>), so Google can list both flavours. */
+const group = {
+  "@context": "https://schema.org",
+  "@type": "ProductGroup",
+  "@id": `${url}/gummies#group`,
+  name: productLd.name,
+  url: `${url}/gummies`,
+  productGroupID: "levelz-caffeine-gummies",
+  brand: productLd.brand,
+  manufacturer: productLd.manufacturer,
+  category: productLd.category,
+  description: productLd.description,
+  image: productLd.image,
+  audience: productLd.audience,
+  hasVariant: arcade.flavours.map((f) => {
+    const { "@context": _, isVariantOf, ...v } = variants[f.id];
+    return v;
+  }),
+};
+
+/* Store-wide returns policy, so it also applies to anything without its own. */
+org.hasMerchantReturnPolicy = returns;
+
+export default { org, website, product: productLd, group, variants };

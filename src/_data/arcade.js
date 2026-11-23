@@ -2,12 +2,15 @@
    Ported from the old data.js. Also sent to the browser as JSON for the cart. */
 export default {
   "legal": "Each serving (2 gummies) contains 150mg of caffeine. Recommended use: Do not exceed 2 gummies per day. Chew thoroughly before swallowing. Intended for healthy adults only. Food supplements are not a substitute for a varied diet and healthy lifestyle. Not recommended if you are pregnant, breastfeeding, have a medical condition or are under medical supervision, please consult with your doctor before taking this product. Excessive consumption may produce laxative effects. Not suitable for children under 18. Keep out of the reach of children.",
-  "ingredients": "Tapioca syrup, water, tapioca starch, pectin, sodium citrate, citric acid, malic acid, natural flavour (raspberry extract, blueberry extract, strawberry extract), monk fruit extract, natural extract (for colour).",
-  "mission": "We are Levelz energy and we want to bring a healthier solution to gamers who want to focus for longer and stay in-game.",
-  "marquee": "GAME. FOR LONGER.  ·  150MG CAFFEINE PER SERVING  ·  ZERO SUGAR  ·  VEGAN  ·  ALL NATURAL INGREDIENTS. GLUTEN FREE.  ·  LION'S MANE  ·  L-THEANINE  ·  60 GUMMIES PER POUCH  ·  NO CRASH.  ·  ",
+  "ingredients": "Tapioca syrup, water, tapioca starch, pectin, sodium citrate, citric acid, malic acid, natural flavour (fruit extracts, which differ by flavour), monk fruit extract, natural extract (for colour).",
+  "mission": "We are Levelz Energy. We make sugar-free caffeine gummies for gamers who want an alternative to energy drinks.",
+  "marquee": "GAME. FOR LONGER.  ·  150MG CAFFEINE PER SERVING  ·  ZERO SUGAR  ·  VEGAN  ·  GLUTEN FREE  ·  LION'S MANE  ·  L-THEANINE  ·  60 GUMMIES PER POUCH  ·  NO ARTIFICIAL COLOURS  ·  ",
   "flavours": [
     {
       "id": "berry",
+      "slug": "sour-mixed-berry",
+      "gtin": "5070003815807",
+      "ingredients": "Tapioca syrup, water, tapioca starch, pectin, sodium citrate, citric acid, malic acid, natural flavour (raspberry extract, blueberry extract, strawberry extract), monk fruit extract, natural extract (for colour).",
       "name": "Sour Mixed Berry",
       "price": "24.99",
       "art": "/assets/product/pouch-berry-front.png",
@@ -16,7 +19,7 @@ export default {
         "/assets/product/fruit-blueberry.png"
       ],
       "tagline": "Sharp. Dark. Relentless.",
-      "blurb": "A sharp berry hit infused with natural guarana, Lion's Mane mushroom, and a clean dose of plant-based caffeine to sharpen reflexes, enhance focus, and keep your energy steady with no crash or jitters.",
+      "blurb": "A sharp berry hit with guarana, Lion's Mane and L-theanine. 150mg of caffeine per serving, zero sugar and a proper sour kick.",
       "stats": [
         [
           "Focus",
@@ -38,6 +41,9 @@ export default {
     },
     {
       "id": "tropical",
+      "slug": "sour-tropical-fruit",
+      "gtin": "5070003815814",
+      "ingredients": "Tapioca syrup, water, tapioca starch, pectin, sodium citrate, citric acid, malic acid, natural flavour (coconut extract, mango extract, pineapple extract, banana extract, lychee extract, dragon fruit extract), monk fruit extract, natural extract (for colour).",
       "name": "Sour Tropical Fruit",
       "price": "24.99",
       "art": "/assets/product/pouch-tropical-front.png",
@@ -46,7 +52,7 @@ export default {
         "/assets/product/fruit-orange.png"
       ],
       "tagline": "Bright. Loud. Unfair.",
-      "blurb": "A tangy tropical punch infused with natural guarana, Lion's Mane mushroom, and a clean dose of plant-based caffeine to sharpen reflexes, enhance focus, and keep your energy steady with no crash or jitters.",
+      "blurb": "A tangy tropical punch with guarana, Lion's Mane and L-theanine. 150mg of caffeine per serving and zero sugar.",
       "stats": [
         [
           "Focus",
@@ -71,43 +77,43 @@ export default {
     [
       "Guarana extract",
       "240mg",
-      "A clean hit of caffeine plus plant compounds for quick thinking.",
+      "Gives 60mg of the 150mg of caffeine in a serving.",
       5
     ],
     [
       "Lion's Mane",
       "500mg",
-      "Helps promote focus and mental agility.",
+      "A mushroom extract popular in gaming supplements.",
       5
     ],
     [
       "L-Theanine",
       "150mg",
-      "Balances out a caffeine buzz, giving calm focus.",
+      "The green tea amino acid, matched one-to-one with the caffeine.",
       4
     ],
     [
       "L-Tyrosine",
       "500mg",
-      "Helps make key brain chemicals for clear thinking.",
+      "An amino acid found in protein-rich foods.",
       4
     ],
     [
       "Choline bitartrate",
       "150mg",
-      "Boost memory and control mood.",
+      "A nutrient found in eggs and soya beans.",
       3
     ],
     [
       "Vitamin B6",
       "2mg",
-      "Keeps your brains 'gearbox' running smooth.",
+      "Contributes to normal psychological function.",
       3
     ],
     [
       "Vitamin B12",
       "5mcg",
-      "Fuels red blood cells and supports the nervous system.",
+      "Contributes to the reduction of tiredness and fatigue.",
       3
     ]
   ],
@@ -115,7 +121,7 @@ export default {
     {
       "name": "Justin",
       "role": "Finance & Planning",
-      "sprite": "/assets/characters/crew/team-justin.png",
+      "sprite": "/assets/characters/crew/team-justin.webp",
       "bio": "Co-owner of Levelz Energy. Favourite games: Elden Ring, GTA: San Andreas and COD BO1.",
       "picks": "berry",
       "session": "Long single-player runs, 3-4 hours",
@@ -129,7 +135,7 @@ export default {
     {
       "name": "Ian",
       "role": "Social Media & Strategy",
-      "sprite": "/assets/characters/crew/team-ian.png",
+      "sprite": "/assets/characters/crew/team-ian.webp",
       "bio": "Co-owner of Levelz Energy. Gamer at heart: my all-time favourites are Elden Ring, Halo 3, Apex Legends, and Runescape.",
       "picks": "berry",
       "session": "Ranked, back-to-back, 4–8 hours",
@@ -143,7 +149,7 @@ export default {
     {
       "name": "Fab",
       "role": "Social Media & Data",
-      "sprite": "/assets/characters/crew/team-fab.png",
+      "sprite": "/assets/characters/crew/team-fab.webp",
       "bio": "A lifelong gamer with a passion for gaming communities - my favourite multiplayer games of all time are Apex Legends, Marvel Rivals, COD BO2 and MW2.",
       "picks": "tropical",
       "session": "Multiplayer, 3–6 hours",
@@ -157,7 +163,7 @@ export default {
     {
       "name": "Ben",
       "role": "e-Sports & Collabs",
-      "sprite": "/assets/characters/crew/team-ben.png",
+      "sprite": "/assets/characters/crew/team-ben.webp",
       "bio": "Favourite games: Elden Ring, Halo: Combat Evolved and Final Fantasy Online.",
       "picks": "berry",
       "session": "MMO raids, very long",
@@ -171,7 +177,7 @@ export default {
     {
       "name": "Rich",
       "role": "Marketing & Branding",
-      "sprite": "/assets/characters/crew/team-rich.png",
+      "sprite": "/assets/characters/crew/team-rich.webp",
       "bio": "I'm a PC gamer and my favourites are mainly single player but with the occasional MMO - Homeworld, Dishonored, TES: Oblivion.",
       "picks": "tropical",
       "session": "Slow, methodical solo campaigns",

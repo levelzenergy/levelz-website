@@ -337,7 +337,7 @@ $$('[data-carousel]').forEach((car) => {
     prev.disabled = track.scrollLeft <= 2;
     next.disabled = track.scrollLeft >= max;
   };
-  const page = (dir) => track.scrollBy({ left: dir * Math.max(160, track.clientWidth * 0.8) });
+  const page = (dir) => track.scrollBy({ left: dir * Math.max(160, track.clientWidth * 0.8), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   prev.addEventListener('click', () => page(-1));
   next.addEventListener('click', () => page(1));
   track.addEventListener('scroll', update, { passive: true });

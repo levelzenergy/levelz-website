@@ -9,8 +9,9 @@ const money = (n) => '£' + n.toFixed(2);
 let current = 'berry';
 let qty = 1;
 
-/* ?flavour=tropical (used by blog links) picks the flavour on load. */
-const fromUrl = new URLSearchParams(location.search).get('flavour');
+/* A per-flavour page (/gummies/<slug>) fixes the flavour. On /gummies,
+   ?flavour=tropical (used by blog links) picks the flavour on load. */
+const fromUrl = $('[data-product]').dataset.flavourFixed || new URLSearchParams(location.search).get('flavour');
 
 const bundleFor = (n) => DATA.bundles.find((b) => b.id === (n >= 3 ? 'triple' : n === 2 ? 'double' : 'single'));
 
@@ -73,6 +74,7 @@ function setFlavour(id) {
   $('[data-p-name]').textContent = fl.name;
   $('[data-p-blurb]').textContent = fl.blurb;
   $('[data-p-ingredients-title]').textContent = fl.name;
+  $('[data-p-ingredients]').textContent = fl.ingredients;
   const stats = (DATA.flavourStats || {})[id];
   if (stats) {
     $('[data-p-stats]').innerHTML = stats

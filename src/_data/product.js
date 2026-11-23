@@ -65,43 +65,43 @@ export default {
       "Guarana extract",
       "240mg",
       "/assets/icons/icon-guarana-leaf.png",
-      "A clean hit of caffeine plus plant compounds for quick thinking. This is where the 150mg of caffeine per serving comes from — released more slowly than a drink, which is why it lands without a spike."
+      "240mg of guarana extract gives 60mg of naturally occurring caffeine. The other 90mg is caffeine anhydrous, which makes 150mg a serving, about the same as two espressos."
     ],
     [
       "Lion's Mane",
       "500mg",
       "/assets/icons/icon-lionsmane-mushrooms.png",
-      "A functional mushroom extract that helps promote focus and mental agility over a long session."
+      "A mushroom extract (Hericium erinaceus) that has become a regular in gaming supplements. The research on it is still early; our guide covers what the studies do and don't show."
     ],
     [
       "L-Theanine",
       "150mg",
       "/assets/icons/icon-theanine-pill.png",
-      "The amino acid found in green tea. It takes the edge off the caffeine buzz, giving you calm focus instead of jitters."
+      "The amino acid found naturally in green tea. We match it one-to-one with the caffeine, 150mg of each, the pairing most often studied together."
     ],
     [
       "L-Tyrosine",
       "500mg",
       "/assets/icons/icon-tyrosine-molecule.png",
-      "Helps your body make the key brain chemicals behind clear thinking, especially when you are pushing a session past the comfortable point."
+      "An amino acid found in protein-rich foods such as cheese, chicken and soya, included at 500mg per serving."
     ],
     [
       "Choline bitartrate",
       "150mg",
       "/assets/icons/icon-choline-brain.png",
-      "Supports memory and mood control."
+      "A nutrient found in foods such as eggs and soya beans, included at 150mg per serving as choline bitartrate."
     ],
     [
       "Vitamin B6",
       "2mg",
       "/assets/icons/icon-b6-bolt.png",
-      "Keeps your brain's gearbox running smooth, helping normal psychological function."
+      "Vitamin B6 contributes to normal psychological function and to the reduction of tiredness and fatigue."
     ],
     [
       "Vitamin B12",
       "5mcg",
       "/assets/icons/icon-b12-battery.png",
-      "Fuels red blood cells and supports the nervous system, contributing to the reduction of tiredness and fatigue."
+      "Vitamin B12 contributes to normal red blood cell formation, the normal functioning of the nervous system and the reduction of tiredness and fatigue."
     ]
   ],
   "timeline": [
@@ -114,12 +114,12 @@ export default {
       "<a href=\"/blog/how-long-do-energy-gummies-take-to-work/\">Caffeine and guarana start to land</a>. No bloat, no full stomach, <a href=\"/blog/ready-to-eat-vs-mix-it-yourself-gaming-energy/\">nothing to mix</a>."
     ],
     [
-      "The flat part",
-      "Where <a href=\"/blog/l-theanine-and-caffeine-for-gamers/\">L-theanine</a> earns its place: focus holds steady instead of spiking and dropping."
+      "Settle in",
+      "Each serving pairs the caffeine with 150mg of <a href=\"/blog/l-theanine-and-caffeine-for-gamers/\">L-theanine</a>, the amino acid found in green tea."
     ],
     [
-      "No crash",
-      "The reason people switch off powders. You come down, you do not fall off."
+      "Zero sugar",
+      "There is no sugar in the gummies, so there is no sugar high to come down from. Caffeine still wears off over a few hours, so <a href=\"/blog/best-no-crash-energy-gummies-gaming/\">time your serving</a>."
     ]
   ],
   "usage": [

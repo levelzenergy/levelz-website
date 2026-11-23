@@ -1,0 +1,24 @@
+---
+layout: layouts/arcade.njk
+here: product
+pagination:
+  data: arcade.flavours
+  size: 1
+  alias: fl
+permalink: "/gummies/{{ fl.slug }}.html"
+ogType: product
+pageScripts: ["/js/product.js"]
+ld: [org]
+ogImage: /og-gummies.jpg
+eleventyComputed:
+  pageTitle: "{{ fl.name }} Caffeine Gummies | Levelz Energy"
+  description: "{{ fl.name }} caffeine gummies from Levelz Energy. 150mg caffeine per two-gummy serving with L-theanine and Lion's Mane. Sugar-free, vegan, 60 gummies, £{{ fl.price }}, free UK delivery. 18+"
+  canonicalPath: "/gummies/{{ fl.slug }}"
+  ogImageAlt: "Levelz Energy {{ fl.name }} caffeine gummies pouch"
+robots: "index,follow,max-image-preview:large"
+eleventyExcludeFromCollections: true
+---
+<script type="application/ld+json">{{ jsonld.variants[fl.id] | json | safe }}</script>
+<script type="application/ld+json">{{ { "@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [ { "@type": "ListItem", "position": 1, "name": "Home", "item": site.url + "/" }, { "@type": "ListItem", "position": 2, "name": "The gummies", "item": site.url + "/gummies" }, { "@type": "ListItem", "position": 3, "name": fl.name, "item": site.url + "/gummies/" + fl.slug } ] } | json | safe }}</script>
+{%- set fixed = true %}
+{%- include "partials/product-page.njk" %}

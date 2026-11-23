@@ -32,6 +32,26 @@ export default function (eleventyConfig) {
     /* the real output folder, also when built with --output (npm run brand:export) */
     const out = ((directories && directories.output) || dir.output).replace(/\/$/, "");
     await buildPack(brandPortal, PACK);
+
+    /* Blog hero crops (see blogImageCrops), cached in .cache/blog-crops. */
+    {
+      const sharp = (await import("sharp")).default;
+      const srcDir = "src/assets/blog";
+      const cache = ".cache/blog-crops";
+      mkdirSync(cache, { recursive: true });
+      for (const f of readdirSync(srcDir).filter((n) => /\.(webp|jpe?g|png)$/i.test(n))) {
+        const base = f.replace(/\.[a-z]+$/i, "");
+        const mtime = statSync(`${srcDir}/${f}`).mtimeMs;
+        for (const [tag, w, h, fmt] of [["16x9", 1200, 675, "webp"], ["4x3", 1200, 900, "webp"], ["1x1", 900, 900, "webp"], ["og", 1200, 630, "jpg"]]) {
+          const dest = `${cache}/${base}-${tag}.${fmt}`;
+          if (!existsSync(dest) || statSync(dest).mtimeMs < mtime) {
+            const img = sharp(`${srcDir}/${f}`).resize(w, h, { fit: "cover", position: "centre" });
+            await (fmt === "jpg" ? img.jpeg({ quality: 82, mozjpeg: true }) : img.webp({ quality: 82 })).toFile(dest);
+          }
+        }
+      }
+      cpSync(cache, `${out}/assets/blog/crops`, { recursive: true });
+    }
     cpSync(PACK.cacheDir, `${out}/brand/pack`, { recursive: true, filter: (src) => !src.endsWith(".key") });
 
     const files = manifest();
@@ -194,6 +214,13 @@ export default function (eleventyConfig) {
   }));
   eleventyConfig.addFilter("isLater", (a, b) => !!a && toDate(a).getTime() > toDate(b).getTime());
 
+  /* Google wants article images in 16:9, 4:3 and 1:1, cropped from each hero
+     after the build (eleventy.after), along with a 1200x630 JPG for og:image. */
+  const blogImageCrops = (site, img) => {
+    const base = String(img).replace(/\.[a-z]+$/i, "");
+    return ["16x9", "4x3", "1x1"].map((t) => `${site}/assets/blog/crops/${base}-${t}.webp`);
+  };
+
   /* BlogPosting + breadcrumb (+ FAQPage when the post has FAQs) as one graph. */
   eleventyConfig.addFilter("postSchema", function (html) {
     const d = this.ctx;
@@ -206,7 +233,7 @@ export default function (eleventyConfig) {
       (({ "@context": _, ...org }) => org)(d.jsonld.org),
       {
         "@type": "BlogPosting", "@id": `${url}#article`, mainEntityOfPage: url, headline: d.title, description: d.description,
-        image: `${site}/assets/blog/${d.image}`, datePublished: iso(this.page.date), dateModified: iso(d.modified || this.page.date),
+        image: blogImageCrops(site, d.image), datePublished: iso(this.page.date), dateModified: iso(d.modified || this.page.date),
         wordCount: stripTags(html).split(" ").length, keywords: (d.keywords || []).join(", "), articleSection: c.name, inLanguage: "en-GB",
         author: authorPerson(d.author, site), publisher: { "@id": `${site}/#org` }, isPartOf: { "@id": `${site}/#website` },
         ...(d.reviewed_by && BLOG.reviewers?.[d.reviewed_by] ? { reviewedBy: reviewerPerson(BLOG.reviewers[d.reviewed_by]) } : {}),
@@ -239,11 +266,11 @@ export default function (eleventyConfig) {
     ];
     for (const [slug, c] of Object.entries(BLOG.categories)) {
       const list = posts.filter((p) => p.data.category === slug);
-      if (list.length) lists.push({ base: `/blog/category/${slug}/`, list, title: `${c.title} | ${BLOG.site_name}`, h1: c.title, intro: c.desc, description: c.meta, schemaName: c.title, activeCat: slug });
+      if (list.length) lists.push({ base: `/blog/category/${slug}/`, list, title: `${c.title} | ${BLOG.site_name}`, h1: c.title, intro: c.desc, about: c.about, description: c.meta, schemaName: c.title, activeCat: slug });
     }
     for (const [slug, a] of Object.entries(BLOG.authors)) {
       const list = posts.filter((p) => p.data.author === slug);
-      if (list.length) lists.push({ base: `/blog/author/${slug}/`, list, title: `Posts by ${a.name} | ${BLOG.site_name}`, h1: `Posts by ${a.name}`, intro: a.bio, description: a.meta, schemaName: `Posts by ${a.name}`, author: slug });
+      if (list.length) lists.push({ base: `/blog/author/${slug}/`, list, title: `Posts by ${a.name} | ${BLOG.site_name}`, h1: `Posts by ${a.name}`, intro: a.bio, about: a.about, description: a.meta, schemaName: `Posts by ${a.name}`, author: slug });
     }
     const out = [];
     for (const l of lists) {

@@ -22,7 +22,8 @@
 .phero__blurb{margin:0;font-size:var(--font-size-body);line-height:var(--line-height-body);color:var(--text-muted);text-wrap:pretty}
 .flavour-switch{display:flex;gap:var(--space-3);flex-wrap:wrap}
 .flavour-switch__b{display:flex;align-items:center;gap:10px;padding:7px 15px 7px 7px;border-radius:var(--radius-pill);background:transparent;border:3px solid var(--ink-5);cursor:pointer}
-.flavour-switch__b[aria-pressed="true"]{background:var(--ink-4);border-color:var(--levelz-purple)}
+.flavour-switch__b[aria-pressed="true"],.flavour-switch__b[aria-current="page"]{background:var(--ink-4);border-color:var(--levelz-purple)}
+a.flavour-switch__b{text-decoration:none}
 .flavour-switch__b .caps{font-size:12px;letter-spacing:.06em;color:var(--text-body)}
 .flavour-switch__dot{width:24px;height:24px;border-radius:var(--radius-pill);display:block}
 .flavour-switch__dot--berry{background:var(--gradient-berry)}
@@ -41,6 +42,11 @@
 .buybox__shoppay{max-width:420px}
 .buybox__shoppay[hidden]{display:none}
 .buybox__shoppay shop-pay-button{display:block;--shop-pay-button-width:100%;--shop-pay-button-height:50px;--shop-pay-button-border-radius:999px}
+.buybox__trust{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:var(--font-size-copy);line-height:1.4;color:var(--levelz-white)}
+.buybox__trust li{position:relative;padding-left:26px}
+.buybox__trust li::before{content:"✓";position:absolute;left:0;color:var(--status-success);font-weight:700}
+.pfaq .faq{max-width:900px}
+.pfaq .faq details p{font-size:var(--font-size-copy);color:var(--levelz-white)}
 .buybox__note{margin:0;font-size:10px;line-height:1.9;color:var(--text-faint)}
 .statblock{display:flex;flex-direction:column;gap:10px}
 .statblock>div{display:flex;flex-direction:column;gap:10px}
@@ -102,3 +108,22 @@
 body.calm .rule{border-width:1px;box-shadow:none}
 .rule:nth-child(2) .rule__n{color:#fff}
 .specs dt{line-height:1.5}
+
+.phero__more{margin:0;font-size:var(--font-size-copy);line-height:var(--line-height-body);color:var(--levelz-white)}
+/* Phones: title first, then a shorter gallery, flavours side by side and the
+   buy box, so "Add to basket" is on the first screen. */
+@media (max-width:760px){
+  .phero__grid{display:flex;flex-direction:column;gap:var(--space-4)}
+  .phero__buy{display:contents}
+  .phero__buy>*{order:1}
+  .phero__buy>.flavour-switch,.phero__buy>.buybox{order:0}
+  .phero__buy>.phero__title{order:-2}
+  .phero__media{order:-1}
+  .gallery__main{aspect-ratio:16/10}
+  .gallery__img{width:46%}
+  .gallery__thumbs{grid-template-columns:repeat(4,minmax(0,52px));gap:var(--space-2)}
+  .flavour-switch{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)}
+  .flavour-switch__b{padding:6px 10px 6px 6px}
+  .flavour-switch__b .caps{font-size:11px;line-height:1.2}
+  .phero__title{font-size:var(--font-size-display-m)}
+}
