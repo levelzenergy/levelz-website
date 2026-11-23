@@ -387,31 +387,31 @@
   to = "/#creators"
   status = 301
 
-# Old blog paths asked for on the main domain (the blog used to be
-# blog.levelzenergy.co.uk/guides/<category>/<slug>).
+# Old blog paths (the blog used to be blog.levelzenergy.co.uk/guides/<category>/<slug>).
+# Absolute targets: these also match on the blog. alias, which must end up on the apex.
 [[redirects]]
   from = "/guides/:category/energy-gummies-vs-powder-tub-brands"
-  to = "/blog/energy-gummies-vs-energy-powder-tubs/"
+  to = "https://levelzenergy.co.uk/blog/energy-gummies-vs-energy-powder-tubs/"
   status = 301
 
 [[redirects]]
   from = "/guides/:category/:slug"
-  to = "/blog/:slug/"
+  to = "https://levelzenergy.co.uk/blog/:slug/"
   status = 301
 
 [[redirects]]
   from = "/guides/:category"
-  to = "/blog/category/:category/"
+  to = "https://levelzenergy.co.uk/blog/category/:category/"
   status = 301
 
 [[redirects]]
   from = "/guides"
-  to = "/blog/"
+  to = "https://levelzenergy.co.uk/blog/"
   status = 301
 
 [[redirects]]
   from = "/authors/:author"
-  to = "/blog/author/:author/"
+  to = "https://levelzenergy.co.uk/blog/author/:author/"
   status = 301
 
 # Browsers and crawlers ask for this old icon name; serve the real one.
