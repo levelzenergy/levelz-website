@@ -558,6 +558,19 @@
   status = 301
   force = true
 
+# ---------------------------------------------------------------------------
+# UpPromote creator short links (levelzenergy.co.uk/<name>). KEEP THIS LAST.
+# Any one-word address that isn't a real page or an earlier rule goes to
+# netlify/functions/affiliate-link.mjs, which asks Shopify whether it's an
+# UpPromote link: yes -> visitor sent to /?sca_ref=..., no -> normal 404 page.
+# New UpPromote links work straight away; don't add per-creator rules.
+# No force = true: real files always win over this rule.
+# ---------------------------------------------------------------------------
+[[redirects]]
+  from = "/:slug"
+  to = "/.netlify/functions/affiliate-link?slug=:slug"
+  status = 200
+
 # Keep generated image sizes between deploys so builds stay fast.
 [[plugins]]
   package = "netlify-plugin-cache"

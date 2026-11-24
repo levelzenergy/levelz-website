@@ -32,6 +32,7 @@ Owner works plan-first: evaluate and plan before big changes, then implement. Br
   - `eleventy.config.js` imports `brandPortal.js`, so **restart the dev server after editing it** for the pack/ZIP to update.
   - **FTP copy for brand.levelzenergy.co.uk** (temporary, so partners can use it without the new site being public): `npm run brand:export` makes a production build in `.cache/brand-build` and writes `brand-export/` (git-ignored) — portal at the root, only the CSS/JS/fonts/images it uses, links to new-site pages sent to the live `levelzenergy.co.uk` home, new-site menu/basket/footer links hidden (`export.css`), no analytics (track.js stub) or cookie banner, and `README-UPLOAD.txt`. Re-run and re-upload after portal changes. The Netlify `brand.` redirects in `netlify.toml` only matter if that DNS ever points at Netlify. Host facts (2026-10-15): CloudPanel **nginx** (+ Varnish) behind Cloudflare, so no `.htaccess`; the vhost's static rule sent `expires max` (old 404s from mid-upload got stuck in caches). Server rules now live in `scripts/brand-nginx.conf` (paste over the first server block in CloudPanel's Vhost editor): static files from disk, X-Robots-Tag noindex on everything, 7-day file caching, ZIP 1h, old `.php` redirects. Every export also stamps a new `?v=` on all scripts, styles and JS imports; purge Cloudflare after uploading.
 - `netlify/functions/scores.mjs` — shared game scores (all-time record + top-ten board) at `/api/scores`, stored in Netlify Blobs
+- `netlify/functions/affiliate-link.mjs` — **UpPromote creator short links** (`levelzenergy.co.uk/<name>`). UpPromote stores each link as a Shopify URL redirect, which never runs because the domain points at Netlify. The last redirect rule in `netlify.toml` (`/:slug`, status 200, no `force`, keep it last) sends any unmatched one-word path here; it asks Shopify (`SHOPIFY_STORE_DOMAIN`, default `cmr4st-qf.myshopify.com`) and, if the redirect lands on `?sca_ref=`, sends the visitor to that URL on our domain (extra utm tags kept); otherwise the normal 404 page. New UpPromote links need no action. Don't add per-creator redirect rules.
 - `lib/brand.js` — adds ® automatically (see rules below)
 - `netlify.toml` — build, security headers/CSP, caching, redirects from old URLs, functions dir, build cache plugin
 
@@ -143,8 +144,8 @@ Owner works plan-first: evaluate and plan before big changes, then implement. Br
 - `www.levelzenergy.co.uk` CNAME `shops.myshopify.com`
 Restore these if the Netlify cutover has to be rolled back. Don't touch MX/email records.
 
-## Creator short links (UpPromote) — added 2026-11-08
-- Short links like `levelzenergy.co.uk/warsz` are URL redirects created by UpPromote **in Shopify**, which only serves them on `shop.levelzenergy.co.uk`. Netlify forwards each slug there (302 rules at the top of the redirects in `netlify.toml`); Shopify then redirects to `/?sca_ref=…`. **New creator = UpPromote redirect AND a matching `[[redirects]]` block in `netlify.toml`**; same for discount links like `/test20`.
+## Creator short links (UpPromote) — added 2026-11-08, automatic since 2026-11-24
+- Short links like `levelzenergy.co.uk/warsz` are URL redirects created by UpPromote **in Shopify**. Since 2026-11-24 `affiliate-link.mjs` (see the functions list) looks each unmatched one-word path up on Shopify and sends `?sca_ref=` links to `/?sca_ref=…` on our domain, so **new creator/discount links need nothing in this repo**. The older per-creator 302 rules (`/warsz`, `/coops`, … in `netlify.toml`) still win over the catch-all; delete them once the live checks pass.
 
 ## Still to do (next sessions)
 
