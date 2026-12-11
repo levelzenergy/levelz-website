@@ -73,6 +73,9 @@ const w1 = await orders(req("/api/shopify/orders", { body: order, headers: { "x-
 ok(w1.status === 200, "signed order webhook accepted");
 const w2 = await orders(req("/api/shopify/orders", { body: order, headers: { "x-shopify-hmac-sha256": "AAAA" } }));
 ok(w2.status === 401, "unsigned order webhook refused (401)");
+const testOrder = JSON.stringify({ id: 9999, test: true, created_at: new Date().toISOString(), total_price: "1.00" });
+const w3 = await orders(req("/api/shopify/orders", { body: testOrder, headers: { "x-shopify-hmac-sha256": createHmac("sha256", "test-webhook-secret").update(testOrder).digest("base64") } }));
+ok(w3.status === 200, "Shopify test order acknowledged (200)");
 
 console.log("Summary");
 const d = await computeDay(ukDay());
@@ -130,6 +133,48 @@ const noTok = await call("refresh", { method: "POST" });
 ok(noTok.status === 403, "refresh without CSRF token refused (403)");
 const ref = await call("refresh", { method: "POST", csrf: g.csrf });
 ok(ref.status === 200, "refresh with CSRF token works");
+
+console.log("Upload past orders (Shopify CSV export)");
+const { ordersFromCsv } = await import("../src/js/shopify-csv.js");
+const { ukDay: day } = await import("../netlify/lib/days.mjs");
+const stamp = (d) => { const t = new Date(now - d * 864e5); return t.toISOString().slice(0, 10) + " " + t.toISOString().slice(11, 19) + " +0000"; };
+const HEAD = "Name,Email,Financial Status,Paid at,Fulfillment Status,Fulfilled at,Accepts Marketing,Currency,Subtotal,Shipping,Taxes,Total,Discount Code,Discount Amount,Shipping Method,Created at,Lineitem quantity,Lineitem name,Lineitem price,Billing Name,Billing Street,Notes,Note Attributes,Cancelled at,Payment Method,Refunded Amount,Id,Tags,Source";
+const row = (o) => HEAD.split(",").map((h) => { const v = o[h] ?? ""; return /[",\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : v; }).join(",");
+const csv = "﻿" + [HEAD,
+  row({ Name: "#1101", Email: "Fan@Example.com", "Financial Status": "paid", Currency: "GBP", Subtotal: "44.98", Total: "39.98", "Discount Code": "lvlznsausage20", "Created at": stamp(3), "Lineitem quantity": "1", "Lineitem name": "Sour Mixed Berry", "Billing Name": "Secret Person", "Billing Street": "1 Private Road, Leeds", "Note Attributes": `source: levelzenergy.co.uk\n_lz_sid: ${s1.sid}\n_lz_vid: ${s1.vid}`, "Payment Method": "Shopify Payments", Id: "2001", Source: "web" }),
+  row({ Name: "#1101", "Lineitem quantity": "1", "Lineitem name": "Sour Tropical Fruit" }),
+  row({ Name: "#1102", Email: "x@example.com", "Financial Status": "paid", Total: "1.00", "Created at": stamp(3), "Lineitem name": "Test", "Payment Method": "Bogus Gateway", Id: "2002" }),
+  row({ Name: "#1103", Email: "y@example.com", "Financial Status": "pending", Total: "24.99", "Created at": stamp(4), Id: "2003" }),
+  row({ Name: "#1104", Email: "fan@example.com", "Financial Status": "partially_refunded", Currency: "GBP", Subtotal: "24.99", Total: "24.99", "Created at": stamp(2), "Lineitem quantity": "1", "Lineitem name": "Sour Tropical Fruit", Id: "2004", Source: "web" }),
+  row({ Name: "#1001", Email: "z@example.com", "Financial Status": "paid", Total: "47.98", "Created at": stamp(0), "Lineitem quantity": "2", "Lineitem name": "Sour Mixed Berry", Id: "1001" }),
+].join("\r\n") + "\r\n";
+const parsed = ordersFromCsv(csv);
+const p1 = parsed.orders.find((o) => o.id === "2001");
+ok(parsed.orders.length === 3 && parsed.skipped.unpaid === 1 && parsed.skipped.test === 1, `CSV: 3 paid orders read, 1 unpaid + 1 test skipped (got ${parsed.orders.length})`);
+ok(p1 && p1.total === 3998 && p1.items.length === 2 && p1.codes[0] === "LVLZNSAUSAGE20" && p1.sid === s1.sid, "CSV: totals, both line items, code and visit IDs from Note Attributes");
+ok(!JSON.stringify(parsed).match(/secret person|private road|example\.com/i), "CSV: no names, addresses or emails leave the browser");
+ok(parsed.orders.find((o) => o.id === "2004").returning === 1 && p1.returning === 0, "CSV: same email's later order counts as repeat");
+let threw = ""; try { ordersFromCsv("a,b\n1,2"); } catch (e) { threw = e.message; }
+ok(/Shopify orders export/.test(threw), "CSV: a different file gets a clear error");
+
+const before = await (await call("data?days=30", { csrf: g.csrf })).json();
+ok((await call("import-orders", { method: "POST", body: { orders: parsed.orders } })).status === 403, "upload without CSRF token refused (403)");
+const bad = await (await call("import-orders", { method: "POST", body: { orders: [{ id: "abc", ts: 1 }, { id: "5", ts: now + 9e9 }] }, csrf: g.csrf })).json();
+ok(bad.imported === 0 && bad.rejected === 2, "server rejects orders with a bad ID or date");
+const up = await (await call("import-orders", { method: "POST", body: { orders: parsed.orders }, csrf: g.csrf })).json();
+ok(up.imported === 3 && up.days.includes(day(now - 3 * 864e5)) && up.days.includes(day(now)), "upload stores the orders and lists their days");
+ok((await call("rebuild", { method: "POST", body: { days: up.days } })).status === 403, "rebuild without CSRF token refused (403)");
+const rb = await (await call("rebuild", { method: "POST", body: { days: up.days }, csrf: g.csrf })).json();
+ok(rb.left.length === 0 && rb.done.length === up.days.length, "rebuild does every day it was given");
+await (await call("import-orders", { method: "POST", body: { orders: parsed.orders }, csrf: g.csrf })).json();
+await call("rebuild", { method: "POST", body: { days: up.days }, csrf: g.csrf });
+const after = await (await call("data?days=30", { csrf: g.csrf })).json();
+const ao = after.totals.orders, bo = before.totals.orders;
+ok(ao.n === bo.n + 2, `uploading twice, and the webhook's order 1001, never count twice (${bo.n} → ${ao.n})`);
+ok(ao.r === bo.r + 3998 + 2499, "revenue adds the uploaded totals");
+ok(ao.codes.LVLZNSAUSAGE20 && ao.codes.LVLZNSAUSAGE20.n === 1, "discount code counted (upper case)");
+ok(ao.returning === (bo.returning || 0) + 1, "repeat customer counted");
+
 const out = await call("logout", { method: "POST", csrf: g.csrf });
 ok(out.status === 200 && !jar["__Host-lz_adm"], "logout clears the session cookie");
 for (let i = 0; i < 5; i++) await call("login", { method: "POST", body: { password: "bad" + i }, csrf: (await (await call("session")).json()).csrf });

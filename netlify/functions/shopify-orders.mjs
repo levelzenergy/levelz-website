@@ -1,17 +1,17 @@
 /* Shopify order webhook (orders/paid) -> the "paid" step of the funnel.
    Set up in Shopify admin › Settings › Notifications › Webhooks:
-     event "Order payment", format JSON,
+     event "Order payment", format JSON, newest stable API version,
      URL https://levelzenergy.co.uk/api/shopify/orders
    and put the signing secret shown there into the Netlify environment
    variable SHOPIFY_WEBHOOK_SECRET.
+   Orders from before the webhook existed: the dashboard's "Upload past
+   orders" (a Shopify orders export).
    Only what the dashboard needs is kept: no names, emails or addresses.
-   Stored as ord/<day>/<order id>. */
+   Stored as ord/<day>/<order id> (netlify/lib/orders.mjs). Test orders are
+   ignored. */
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { store, json } from "../lib/store.mjs";
-import { ukDay } from "../lib/days.mjs";
-
-const ID = /^[a-z0-9]{8,24}$/;
-const pence = (v) => Math.round((parseFloat(v) || 0) * 100);
+import { json } from "../lib/store.mjs";
+import { fromWebhook, saveOrder } from "../lib/orders.mjs";
 
 export default async (req) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -25,23 +25,8 @@ export default async (req) => {
   let o;
   try { o = JSON.parse(raw); } catch { return json(null, 400); }
   if (!o || !o.id) return json(null, 400);
-  const attr = (k) => ((o.note_attributes || []).find((a) => a && a.name === k) || {}).value || "";
-  const sid = attr("_lz_sid"), vid = attr("_lz_vid");
-  const created = Date.parse(o.created_at) || Date.now();
-  const rec = {
-    id: String(o.id),
-    ts: created,
-    sid: ID.test(sid) ? sid : "",
-    vid: ID.test(vid) ? vid : "",
-    total: pence(o.total_price),
-    subtotal: pence(o.subtotal_price),
-    currency: String(o.currency || "GBP").slice(0, 3),
-    codes: (o.discount_codes || []).map((d) => String(d.code || "").toUpperCase().slice(0, 40)).filter(Boolean),
-    items: (o.line_items || []).map((l) => ({ v: String(l.variant_id || ""), t: String(l.title || "").slice(0, 60), q: Number(l.quantity) || 0, sub: !!l.selling_plan_allocation })),
-    returning: o.customer && Number(o.customer.orders_count) > 1 ? 1 : 0,
-    source: String(o.source_name || "").slice(0, 30),
-  };
-  await store().setJSON(`ord/${ukDay(created)}/${rec.id}`, rec);
+  if (o.test) return json(null, 200);
+  await saveOrder(fromWebhook(o));
   return json(null, 200);
 };
 

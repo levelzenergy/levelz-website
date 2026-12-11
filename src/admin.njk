@@ -137,6 +137,12 @@ noCanonical: true
       <section class="hq-panel" aria-labelledby="ord-title">
         <h2 id="ord-title" class="caps">Orders &amp; codes</h2>
         <div data-hq-orders></div>
+        <form class="hq-import" data-hq-import novalidate>
+          <p class="hq-note">New orders arrive from Shopify as they're paid. For older ones, export them in Shopify (Orders › Export › All orders, “CSV for Excel, Numbers, or other spreadsheet programs”) and upload the file here. It's read in your browser and only the order details the dashboard uses are sent: no names, emails or addresses. Safe to upload again: nothing is counted twice.</p>
+          <label class="hq-field"><span class="px">SHOPIFY ORDERS EXPORT (CSV)</span><input type="file" name="file" accept=".csv,text/csv" required></label>
+          <button type="submit" class="pbtn pbtn--sm">Upload past orders</button>
+          <p class="hq-import__status" data-hq-import-status role="status"></p>
+        </form>
       </section>
     </div>
 

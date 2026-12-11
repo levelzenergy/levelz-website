@@ -5,11 +5,18 @@
    GET  /api/admin/data?days=30   summaries for the range + the one before it
                                   (&demo=1: made-up demo numbers, nothing stored)
    POST /api/admin/refresh   rebuild today's summary now (CSRF token required)
+   POST /api/admin/import-orders  { orders: [...] }  past paid orders from an
+                             uploaded Shopify export (read in the browser by
+                             js/shopify-csv.js), up to 250 per call; returns the
+                             days whose summaries to rebuild
+   POST /api/admin/rebuild   { days: [...] }  rebuild those days' summaries,
+                             as many as fit in one call; returns the rest
    Failed logins: 5 per address per 15 minutes, 30 in total per hour. */
 import { createHash } from "node:crypto";
 import { store, getMany, json } from "../lib/store.mjs";
-import { ukDay, addDays } from "../lib/days.mjs";
-import { rollup, merge } from "../lib/rollup.mjs";
+import { ukDay, addDays, isDay } from "../lib/days.mjs";
+import { rollup, merge, computeDay } from "../lib/rollup.mjs";
+import { fromUpload, saveOrder } from "../lib/orders.mjs";
 import { demoDays } from "../lib/demo.mjs";
 import {
   configured, totpOn, checkPassword, checkTotp, makeSession, readSession, csrfFor, cookies, setCookie,
@@ -17,6 +24,8 @@ import {
 } from "../lib/auth.mjs";
 
 const WINDOW = 15 * 60e3;
+/* Netlify stops a function after 10 seconds: stop starting new work after this. */
+const BUDGET = 7000;
 
 async function failures(ipKey) {
   const st = store();
@@ -90,6 +99,36 @@ export default async (req, context) => {
   if (route === "refresh" && req.method === "POST") {
     const done = await rollup();
     return json({ done });
+  }
+
+  if (route === "import-orders" && req.method === "POST") {
+    let body = {};
+    try { body = await req.json(); } catch {}
+    const list = Array.isArray(body.orders) ? body.orders : null;
+    if (!list || list.length > 250) return json({ error: "Send up to 250 orders at a time." }, 400);
+    const days = new Set();
+    let imported = 0, rejected = 0;
+    for (const o of list) {
+      const rec = fromUpload(o);
+      if (!rec) { rejected++; continue; }
+      await saveOrder(rec);
+      imported++;
+      /* an order counts on its own day, and towards a visit that began the day before */
+      const d = ukDay(rec.ts);
+      days.add(d); days.add(addDays(d, -1));
+    }
+    const today = ukDay();
+    return json({ imported, rejected, days: [...days].filter((d) => d <= today).sort() });
+  }
+
+  if (route === "rebuild" && req.method === "POST") {
+    let body = {};
+    try { body = await req.json(); } catch {}
+    const todo = [...new Set(Array.isArray(body.days) ? body.days.filter(isDay) : [])].sort().slice(0, 500);
+    const t0 = Date.now();
+    const done = [];
+    while (todo.length && Date.now() - t0 < BUDGET) { const d = todo.shift(); await computeDay(d); done.push(d); }
+    return json({ done, left: todo });
   }
 
   if (route === "data" && req.method === "GET") {

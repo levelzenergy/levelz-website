@@ -2,6 +2,8 @@
    Every number shown comes from the daily summaries built by
    netlify/lib/rollup.mjs. Text from visitors (page paths, sources) is always
    escaped before it goes into the page. */
+import { ordersFromCsv } from './shopify-csv.js';
+
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 let csrf = '';
@@ -106,6 +108,38 @@ $('[data-hq-refresh]').addEventListener('click', async (e) => {
   btn.disabled = true;
   msg('Rebuilding today’s numbers…');
   try { await api('refresh', { method: 'POST' }); await load(); msg(''); } catch (ex) { msg(ex.message); }
+  btn.disabled = false;
+});
+/* Past orders: a Shopify orders export, read here (js/shopify-csv.js), sent
+   250 at a time, then the summaries of the days they fall on are rebuilt. */
+$('[data-hq-import]').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.currentTarget, btn = $('button', f), status = $('[data-hq-import-status]');
+  const file = f.file.files[0];
+  if (!file) { status.textContent = 'Choose the CSV file you exported from Shopify.'; f.file.focus(); return; }
+  btn.disabled = true;
+  try {
+    status.textContent = 'Reading the file…';
+    const { orders, skipped } = ordersFromCsv(await file.text());
+    let imported = 0, rejected = 0;
+    const days = new Set();
+    for (let i = 0; i < orders.length; i += 250) {
+      status.textContent = `Uploading orders… ${i} of ${orders.length}`;
+      const r = await api('import-orders', { method: 'POST', body: JSON.stringify({ orders: orders.slice(i, i + 250) }) });
+      imported += r.imported; rejected += r.rejected;
+      r.days.forEach((d) => days.add(d));
+    }
+    let left = [...days];
+    const total = left.length;
+    while (left.length) {
+      status.textContent = `Rebuilding daily numbers… ${total - left.length} of ${total} days`;
+      left = (await api('rebuild', { method: 'POST', body: JSON.stringify({ days: left }) })).left;
+    }
+    const notes = [skipped.unpaid && `${skipped.unpaid} not paid`, skipped.test && `${skipped.test} test`, (skipped.noId + rejected) && `${skipped.noId + rejected} unreadable`].filter(Boolean);
+    status.textContent = `Done: ${imported} paid order${imported === 1 ? '' : 's'} imported` + (notes.length ? ` (skipped: ${notes.join(', ')}).` : '.');
+    f.reset();
+    if (!demo) await load();
+  } catch (ex) { status.textContent = ex.message; }
   btn.disabled = false;
 });
 $('[data-hq-demo]').addEventListener('click', () => setDemo(!demo));
@@ -474,6 +508,7 @@ function demoBanner() {
   const banner = $('[data-hq-demo-banner]'), text = $('[data-hq-demo-text]'), sw = $('[data-hq-demo-switch]');
   $('[data-hq-demo]').setAttribute('aria-pressed', String(demo));
   $('[data-hq-refresh]').disabled = demo;
+  $('[data-hq-import]').hidden = demo;
   const empty = !demo && !((data.totals || {}).sessions > 0);
   banner.hidden = !demo && !empty;
   if (demo) {

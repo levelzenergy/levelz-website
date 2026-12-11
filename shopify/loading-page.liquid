@@ -1,0 +1,46 @@
+{%- comment -%}
+  Levelz loading page for the Shopify homepage (shop.levelzenergy.co.uk).
+  Paste at the very TOP of layout/theme.liquid, then add {% endif %} as the very last line of that file.
+  Replace LOGO_URL_HERE with the file URL of levelz-logo-white-on-dark.svg (Shopify admin > Content > Files).
+  {{ content_for_header }} must stay: it loads the UpPromote app embed that does the creator-cookie step.
+{%- endcomment -%}
+{% if request.page_type == 'index' %}
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Levelz Energy</title>
+  {{ content_for_header }}
+  <style>
+    html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden}
+    body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;
+         font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    .logo{width:min(70vw,360px);height:auto;animation:pulse 1.6s ease-in-out infinite;
+          filter:drop-shadow(0 0 18px rgba(102,51,251,.55))}
+    .bar{display:flex;gap:6px}
+    .bar i{width:14px;height:14px;background:#6633fb;opacity:.2;animation:blk 1.2s steps(1) infinite}
+    .bar i:nth-child(2){animation-delay:.15s}.bar i:nth-child(3){animation-delay:.3s}
+    .bar i:nth-child(4){animation-delay:.45s}.bar i:nth-child(5){animation-delay:.6s}
+    .txt{font-size:16px;letter-spacing:.12em;text-transform:uppercase}
+    .txt b{display:inline-block;width:1.2em;text-align:left;font-weight:400}
+    .txt b::after{content:"";animation:dots 1.2s steps(1) infinite}
+    @keyframes pulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.04);opacity:1}}
+    @keyframes blk{0%{opacity:.2}20%,60%{opacity:1}100%{opacity:.2}}
+    @keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+    @media (prefers-reduced-motion:reduce){.logo,.bar i,.txt b::after{animation:none}.bar i{opacity:1}}
+  </style>
+</head>
+<body>
+  <img class="logo" src="LOGO_URL_HERE" alt="Levelz Energy">
+  <div class="bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <p class="txt" role="status">Loading<b></b></p>
+  <script>
+    /* Safety net: UpPromote normally redirects within a moment. If someone lands here
+       directly (or it stalls), send them to the main site after 4 seconds. */
+    setTimeout(function(){ location.replace('https://levelzenergy.co.uk/'); }, 4000);
+  </script>
+</body>
+</html>
+{% else %}

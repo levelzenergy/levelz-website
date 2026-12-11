@@ -147,3 +147,10 @@
   .hq-boss{flex-direction:column}
   .hq-kpi b{font-size:24px}
 }
+
+/* Import past orders (Orders & codes panel) */
+.hq-import{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--space-3);margin-top:var(--space-4);padding-top:var(--space-4);border-top:3px solid var(--ink-5)}
+.hq-import .hq-note{flex-basis:100%;margin:0}
+.hq p.hq-import__status{flex-basis:100%;margin:0;font-size:15px}
+.hq p.hq-import__status:empty{display:none}
+.hq-import[hidden]{display:none}
