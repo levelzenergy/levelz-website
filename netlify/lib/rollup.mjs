@@ -2,7 +2,9 @@
    A visit (session) belongs to the day its first page view happened.
    Every figure is a count or a sum, so any range of days can be added up
    (see merge()). Runs hourly (functions/rollup-cron.mjs) and from the
-   dashboard's Refresh button. */
+   dashboard's Refresh button.
+   Two summaries per day: daily/<day> (every visit) and daily-uk/<day> (visits
+   from the UK only). Both leave out automated-looking visits (see botLike). */
 import { store, getMany } from "./store.mjs";
 import { ukDay, addDays, ukHour, LAUNCH } from "./days.mjs";
 import { classify } from "./sources.mjs";
@@ -12,6 +14,17 @@ const STEPS = ["checkout_started", "checkout_contact_info_submitted", "checkout_
 const M = () => ({ s: 0, a: 0, c: 0, p: 0, r: 0, e: 0, b: 0 });
 const bump = (map, key, by = 1) => { map[key] = (map[key] || 0) + by; };
 const seg = (map, key) => (map[key] || (map[key] = M()));
+/* How a visit went to checkout: Add to basket (then the basket's Check out),
+   Buy it now or Shop Pay on the product page. */
+const ROUTE = { "product-buynow": "buynow", "product-shoppay": "shoppay" };
+
+/* No tap, click, key, scroll or mouse movement, and gone within 3 seconds:
+   almost always a bot or a link preview, so left out. Older records have no
+   hi (interaction) flag: any event or any scrolling counts instead. */
+export function botLike(list) {
+  const human = list.some((p) => p.hi === 1 || (p.hi === undefined && (p.ev.length > 0 || p.scroll > 0)));
+  return !human && list.reduce((a, p) => a + (p.eng || 0), 0) < 3000;
+}
 
 async function load(prefix) {
   const { blobs } = await store().list({ prefix });
@@ -28,11 +41,13 @@ export async function computeDay(day) {
   ]);
   const out = summarise(day, pvs, cos, ords);
   await store().setJSON(`daily/${day}`, out);
+  await store().setJSON(`daily-uk/${day}`, summarise(day, pvs, cos, ords, { uk: true }));
   return out;
 }
 
 /* The summary itself, from records in memory (also used for demo data). */
-export function summarise(day, pvs, cos, ords) {
+export function summarise(day, pvs, cos, ords, opts = {}) {
+  const filtered = { bots: 0, abroad: 0 };
 
   /* page views -> visits */
   const bySid = new Map();
@@ -44,6 +59,8 @@ export function summarise(day, pvs, cos, ords) {
   for (const [sid, list] of bySid) {
     list.sort((a, b) => a.ts - b.ts || a.n - b.n);
     if (ukDay(list[0].ts) !== day) continue;
+    if (botLike(list)) { filtered.bots++; continue; }
+    if (opts.uk && list[0].geo !== "GB") { filtered.abroad++; continue; }
     sessions.push({ sid, vid: list[0].vid, pvs: list, start: list[0].ts, orders: [], steps: new Set() });
   }
   const sessBySid = new Map(sessions.map((s) => [s.sid, s]));
@@ -64,7 +81,7 @@ export function summarise(day, pvs, cos, ords) {
   }
 
   const out = {
-    day, built: Date.now(), sessions: 0, pageviews: 0, visitors: 0, newVisitors: 0, engaged: 0, bounces: 0,
+    day, built: Date.now(), uk: opts.uk ? 1 : 0, filtered, sessions: 0, pageviews: 0, visitors: 0, newVisitors: 0, engaged: 0, bounces: 0,
     funnel: { sessions: 0, product: 0, add: 0, checkout: 0, started: 0, contact: 0, address: 0, shipping: 0, payment: 0, paid: 0 },
     device: {}, deviceVisitors: {}, os: {}, browser: {}, channel: {}, source: {}, landing: {}, landingSource: {}, next: {}, nextSource: {},
     buttons: {}, sections: {}, pages: {}, paths: {},
@@ -75,6 +92,11 @@ export function summarise(day, pvs, cos, ords) {
        (clicks on images/cards that do nothing), per page + element */
     frustration: { rage: {}, dead: {}, rageVisits: { s: 0, a: 0, p: 0 }, deadVisits: { s: 0, a: 0, p: 0 } },
     orders: { n: 0, r: 0, attributed: 0, returning: 0, codes: {}, items: {}, free: 0, freeItems: {} },
+    /* per route: visits that used it, of those opened Shopify's checkout and
+       paid; w = paid visits where it was the last route used (each sale once) */
+    routes: { basket: { s: 0, o: 0, p: 0, r: 0, w: 0 }, buynow: { s: 0, o: 0, p: 0, r: 0, w: 0 }, shoppay: { s: 0, o: 0, p: 0, r: 0, w: 0 } },
+    /* JavaScript errors and failed actions: "kind|page|browser|what" -> times */
+    errors: {}, errVisits: { s: 0, a: 0, p: 0 },
   };
   const visitors = new Set();
   const devVisitors = {};
@@ -87,7 +109,14 @@ export function summarise(day, pvs, cos, ords) {
     const srcKey = `${src.ch}:${src.src}`;
     const revenue = s.orders.reduce((a, o) => a + o.total, 0);
     const paid = s.orders.length > 0 || s.steps.has(5);
-    const add = has("add");
+    const used = new Set();
+    let lastRoute = "";
+    for (const e of ev) {
+      if (e.k === "add") used.add("basket");
+      if (e.k === "checkout") { lastRoute = ROUTE[(e.d && e.d.at) || ""] || "basket"; used.add(lastRoute); }
+    }
+    /* "added": put it in the basket, or went straight to checkout with Buy it now / Shop Pay */
+    const add = has("add") || used.has("buynow") || used.has("shoppay");
     const checkout = has("checkout") || s.steps.size > 0 || paid;
     const eng = s.pvs.reduce((a, p) => a + p.eng, 0);
     const bounce = s.pvs.length === 1 && first.eng < 10000 && first.ev.length === 0;
@@ -105,8 +134,8 @@ export function summarise(day, pvs, cos, ords) {
     const reached = Math.max(-1, ...s.steps);
     const f = out.funnel;
     f.sessions++;
-    if (s.pvs.some((p) => p.path.startsWith("/gummies"))) f.product++;
-    if (add) f.add++;
+    if (s.pvs.some((p) => p.path.startsWith("/gummies")) || add || checkout) f.product++;
+    if (add || checkout) f.add++;
     if (checkout) f.checkout++;
     ["started", "contact", "address", "shipping", "payment"].forEach((k, i) => { if (reached >= i || paid) f[k]++; });
     if (paid) f.paid++;
@@ -118,6 +147,15 @@ export function summarise(day, pvs, cos, ords) {
     const fr = out.frustration;
     for (const e of ev) if (e.k === "rage" || e.k === "dead") bump(fr[e.k], `${e.path}|${(e.d && e.d.at) || "?"}`);
     for (const k of ["rage", "dead"]) if (has(k)) { const x = fr[k + "Visits"]; x.s++; if (add) x.a++; if (paid) x.p++; }
+    for (const e of ev) {
+      if (e.k !== "err" && e.k !== "fail") continue;
+      const what = e.k === "fail" ? `${(e.d && e.d.at) || "?"}: ${(e.d && e.d.m) || "failed"}` : `${(e.d && e.d.m) || "?"}${e.d && e.d.h ? " (" + e.d.h + ")" : ""}`;
+      bump(out.errors, `${e.k}|${e.path}|${first.br || "other"}|${what.replace(/\|/g, "/")}`);
+    }
+    if (has("err") || has("fail")) { const x = out.errVisits; x.s++; if (add) x.a++; if (paid) x.p++; }
+    const opened = s.steps.size > 0 || paid;
+    for (const k of used) { const x = out.routes[k]; x.s++; if (opened) x.o++; if (paid) { x.p++; x.r += revenue; } }
+    if (paid && lastRoute) out.routes[lastRoute].w++;
     mx(seg(out.channel, src.ch));
     mx(seg(out.source, srcKey));
     mx(seg(out.landing, first.path));
@@ -207,6 +245,7 @@ export function summarise(day, pvs, cos, ords) {
   out.paths = Object.fromEntries(Object.entries(out.paths).sort((a, b) => b[1].n - a[1].n).slice(0, 300));
   out.landingSource = Object.fromEntries(Object.entries(out.landingSource).sort((a, b) => b[1].s - a[1].s).slice(0, 600));
   out.nextSource = Object.fromEntries(Object.entries(out.nextSource).filter(([k]) => out.landingSource[k]));
+  out.errors = Object.fromEntries(Object.entries(out.errors).sort((a, b) => b[1] - a[1]).slice(0, 200));
 
   return out;
 }
@@ -214,7 +253,7 @@ export function summarise(day, pvs, cos, ords) {
 /* What the hourly job does: today, plus yesterday until 4am (late page
    views), plus any of the last 7 days that has no summary yet. Once a day,
    raw records older than 13 months are deleted (the summaries stay). */
-export async function rollup() {
+export async function rollup(budget = 20000) {
   const today = ukDay();
   const todo = [today];
   if (ukHour() < 4) todo.push(addDays(today, -1));
@@ -222,8 +261,14 @@ export async function rollup() {
     const d = addDays(today, -i);
     if (!todo.includes(d) && !(await store().get(`daily/${d}`))) todo.push(d);
   }
+  /* days since launch with no UK summary yet (built before it existed):
+     rebuilt a few per run, so older days pick up the UK view and bot filter */
+  const { blobs } = await store().list({ prefix: "daily-uk/" });
+  const have = new Set(blobs.map((b) => b.key.slice(9)));
+  for (let d = LAUNCH; d < today; d = addDays(d, 1)) if (!have.has(d) && !todo.includes(d)) todo.push(d);
   const done = [];
-  for (const d of todo) { await computeDay(d); done.push(d); }
+  const t0 = Date.now();
+  for (const d of todo) { if (done.length && Date.now() - t0 > budget) break; await computeDay(d); done.push(d); }
   if (ukHour() === 4) await prune(today);
   return done;
 }

@@ -16,6 +16,8 @@ function setDemo(on) {
   try { sessionStorage.setItem('lz-hq-demo', on ? '1' : '0'); } catch (e) {}
   load();
 }
+/* UK only: leaves out visits from abroad (we only sell in the UK). */
+let uk = (() => { try { return sessionStorage.getItem('lz-hq-uk') === '1'; } catch (e) { return false; } })();
 
 /* ---------- formatting ---------- */
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -64,6 +66,8 @@ function showLogin(totp) {
   $('[data-hq-form] [name="password"]').focus();
 }
 function showDash() {
+  /* whoever logs in here is us: leave this browser out of the site analytics (js/track.js) */
+  try { localStorage.setItem('lz-internal', '1'); } catch (e) {}
   $('[data-hq-login]').hidden = true;
   $('[data-hq-controls]').hidden = false;
   $('[data-hq-dash]').hidden = false;
@@ -143,6 +147,11 @@ $('[data-hq-import]').addEventListener('submit', async (e) => {
   btn.disabled = false;
 });
 $('[data-hq-demo]').addEventListener('click', () => setDemo(!demo));
+$('[data-hq-uk]').addEventListener('click', () => {
+  uk = !uk;
+  try { sessionStorage.setItem('lz-hq-uk', uk ? '1' : '0'); } catch (e) {}
+  load();
+});
 $('[data-hq-demo-switch]').addEventListener('click', () => setDemo(!demo));
 $$('[data-days]').forEach((b) => b.addEventListener('click', () => {
   days = Number(b.dataset.days);
@@ -153,7 +162,7 @@ $$('[data-days]').forEach((b) => b.addEventListener('click', () => {
 async function load() {
   msg('Loading…');
   try {
-    data = await api('data?days=' + days + (demo ? '&demo=1' : ''));
+    data = await api('data?days=' + days + (demo ? '&demo=1' : '') + (uk ? '&uk=1' : ''));
     msg('');
     render();
   } catch (e) {
@@ -192,7 +201,7 @@ function rowClicks(el, fn) {
 }
 
 /* ---------- panels ---------- */
-const STEPS = [['sessions', 'Visits'], ['product', 'Product page'], ['add', 'Added to basket'], ['checkout', 'Pressed checkout'], ['started', 'Checkout opened'], ['contact', 'Contact details'], ['address', 'Address'], ['shipping', 'Delivery'], ['payment', 'Payment details'], ['paid', 'Paid']];
+const STEPS = [['sessions', 'Visits'], ['product', 'Product page'], ['add', 'Added (basket or Buy it now)'], ['checkout', 'Pressed checkout'], ['started', 'Checkout opened'], ['contact', 'Contact details'], ['address', 'Address'], ['shipping', 'Delivery'], ['payment', 'Payment details'], ['paid', 'Paid']];
 const ADVICE = {
   product: 'Most visitors never reach the product page. Make the hero "Shop now" stronger and link the gummies from the entry pages that bring the most visits.',
   add: 'People look at the product but don’t add it. Put price, delivery cost and what’s inside right next to the Add button, and check how far down the product page they get.',
@@ -249,7 +258,7 @@ function kpis(t, p) {
     ['CONVERSION RATE', pct(f.paid, f.sessions), rate(f.paid, f.sessions), rate(pf.paid, pf.sessions), true, true],
     ['REVENUE', money(o.r), o.r, po.r, true, false],
     ['ORDERS', int(o.n), o.n, po.n, true, false],
-    ['ADD-TO-BASKET RATE', pct(f.add, f.sessions), rate(f.add, f.sessions), rate(pf.add, pf.sessions), true, true],
+    ['ADD / BUY-NOW RATE', pct(f.add, f.sessions), rate(f.add, f.sessions), rate(pf.add, pf.sessions), true, true],
     ['BASKETS LEFT', pct((t.basket || {}).left, f.add), rate((t.basket || {}).left, f.add), null, false, true],
     ['CHECKOUT ABANDONMENT', f.checkout ? pct(f.checkout - f.paid, f.checkout) : '–', rate(f.checkout - f.paid, f.checkout), rate(pf.checkout - pf.paid, pf.checkout), false, true],
     ['ENGAGED TIME / VISIT', dur(t.engaged / (t.sessions || 1)), t.engaged / (t.sessions || 1), p.engaged / (p.sessions || 1), true, false],
@@ -306,6 +315,10 @@ function chart(el, series, key, kind) {
   } else {
     svg += `<polyline class="line" points="${vals.map((v, i) => `${x(i)},${y(v)}`).join(' ')}"/>`;
   }
+  /* change-log notes: a yellow line on their day */
+  const at = new Map(series.map((d, i) => [d.day, i]));
+  const marks = (data.notes || []).filter((n) => at.has(n.day));
+  svg += [...new Set(marks.map((n) => at.get(n.day)))].map((i) => `<line class="mark" x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${H - B}"/><path class="mark-flag" d="M${x(i)} ${T} l7 4 l-7 4z"/>`).join('');
   svg += `<line class="cross" data-cross x1="0" x2="0" y1="${T}" y2="${H - B}" visibility="hidden"/><circle class="dot" data-dot r="5" visibility="hidden"/>`;
   svg += `<rect class="hit" x="${L}" y="0" width="${W - L - R}" height="${H}"/></svg>`;
   el.innerHTML = svg;
@@ -317,7 +330,8 @@ function chart(el, series, key, kind) {
     cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('visibility', 'visible');
     dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(vals[i])); dot.setAttribute('visibility', 'visible');
     const d = series[i];
-    tip.innerHTML = `<b>${esc(dayLabel(d.day))}</b><br>${int(d.sessions)} visits · ${int(d.add)} added · ${int(d.paid)} orders${d.revenue ? ' · ' + money(d.revenue) : ''}`;
+    const said = marks.filter((n) => n.day === d.day).map((n) => `<br><span class="hq-tip__note">✎ ${esc(n.text)}</span>`).join('');
+    tip.innerHTML = `<b>${esc(dayLabel(d.day))}</b><br>${int(d.sessions)} visits · ${int(d.add)} added · ${int(d.paid)} orders${d.revenue ? ' · ' + money(d.revenue) : ''}${said}`;
     tip.hidden = false;
     tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 14) + 'px';
     tip.style.top = e.clientY + 14 + 'px';
@@ -326,6 +340,64 @@ function chart(el, series, key, kind) {
   s.addEventListener('pointermove', move);
   s.addEventListener('pointerleave', out);
 }
+
+/* Add to basket vs Buy it now vs Shop Pay */
+const ROUTES = [['basket', 'Add to basket, then Check out'], ['buynow', 'Buy it now'], ['shoppay', 'Shop Pay']];
+function routes(t) {
+  const r = t.routes || {};
+  const rows = ROUTES.map(([k, name]) => [name, r[k] || { s: 0, o: 0, p: 0, r: 0, w: 0 }]);
+  $('[data-hq-routes]').innerHTML = rows.some(([, x]) => x.s)
+    ? table([
+      { h: 'Route', f: (x) => esc(x[0]) },
+      { h: 'Visits that used it', f: (x) => int(x[1].s) },
+      { h: 'Opened checkout', f: (x) => pct(x[1].o, x[1].s) },
+      { h: 'Bought', f: (x) => pct(x[1].p, x[1].s) },
+      { h: 'Won the sale', f: (x) => int(x[1].w) },
+      { h: 'Revenue (visits)', f: (x) => money(x[1].r) },
+    ], rows, { caption: 'Buy routes' })
+    : '<p class="hq-empty">Nothing yet for this range.</p>';
+}
+
+/* JavaScript errors and failed actions */
+const ERR_KIND = { err: 'Page error', fail: 'Failed' };
+function errors(t) {
+  const ev = t.errVisits || {}, f = t.funnel || {};
+  const rows = entries(t.errors).sort((a, b) => b[1] - a[1]).map(([k, n]) => { const [kind, page, br, ...what] = k.split('|'); return { kind, page, br, what: what.join('|'), n }; });
+  $('[data-hq-errors]').innerHTML = stats([
+    ['VISITS WITH AN ERROR', `${int(ev.s)} (${pct(ev.s, t.sessions)})`],
+    ['…OF THOSE, BOUGHT', `${pct(ev.p, ev.s)} vs ${pct(f.paid, f.sessions)} overall`],
+  ]) + table([
+    { h: 'Type', f: (x) => esc(ERR_KIND[x.kind] || x.kind) },
+    { h: 'What happened', f: (x) => esc(x.what) },
+    { h: 'Page', f: (x) => esc(x.page) },
+    { h: 'Browser', f: (x) => esc(BR_NAMES[x.br] || x.br) },
+    { h: 'Times', f: (x) => int(x.n) },
+  ], rows.slice(0, 30), { rank: true, caption: 'Errors' });
+}
+
+/* Change log: notes drawn on the charts */
+function notes() {
+  const list = (data.notes || []).slice().reverse();
+  const el = $('[data-hq-notes]');
+  el.innerHTML = list.length
+    ? list.map((n) => `<li><b>${esc(dayLabel(n.day))} ${esc(n.day.slice(0, 4))}</b><span>${esc(n.text)}</span><button type="button" class="hq-notes__del" data-note-del="${esc(n.id)}" aria-label="Delete the note: ${esc(n.text)}">Delete</button></li>`).join('')
+    : '<li class="hq-empty">No changes noted yet.</li>';
+  $$('[data-note-del]', el).forEach((b) => b.addEventListener('click', async () => {
+    if (!confirm('Delete this note?')) return;
+    try { data.notes = (await api('notes-delete', { method: 'POST', body: JSON.stringify({ id: b.dataset.noteDel }) })).notes; render(); } catch (ex) { $('[data-hq-note-status]').textContent = ex.message; }
+  }));
+}
+$('[data-hq-noteform]').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.currentTarget, status = $('[data-hq-note-status]');
+  if (!f.day.value || !f.text.value.trim()) { status.textContent = 'Give a date and a short note of what changed.'; (f.day.value ? f.text : f.day).focus(); return; }
+  try {
+    data.notes = (await api('notes', { method: 'POST', body: JSON.stringify({ day: f.day.value, text: f.text.value }) })).notes;
+    status.textContent = 'Note added.';
+    f.text.value = '';
+    render();
+  } catch (ex) { status.textContent = ex.message; }
+});
 
 function sources(t) {
   const rows = entries(t.source).sort((a, b) => b[1].s - a[1].s);
@@ -535,12 +607,18 @@ function render() {
   const t = data.totals || {};
   demoBanner();
   const p = data.prev || {};
+  const fl = t.filtered || {};
+  const left = [fl.bots && `${int(fl.bots)} automated-looking visit${fl.bots === 1 ? '' : 's'}`, uk && fl.abroad && `${int(fl.abroad)} visit${fl.abroad === 1 ? '' : 's'} from outside the UK`].filter(Boolean);
   $('[data-hq-built]').textContent = data.built
-    ? `${demo ? 'Demo · ' : ''}${dayLabel(data.from)} to ${dayLabel(data.to)}${!demo && data.launch && data.from === data.launch ? ' (the new site’s launch: nothing earlier is counted)' : ''} · numbers last rebuilt ${new Date(data.built).toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })} (hourly, or press Refresh)`
+    ? `${demo ? 'Demo · ' : ''}${uk ? 'UK only · ' : ''}${dayLabel(data.from)} to ${dayLabel(data.to)}${!demo && data.launch && data.from === data.launch ? ' (the new site’s launch: nothing earlier is counted)' : ''} · numbers last rebuilt ${new Date(data.built).toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })} (hourly, or press Refresh)` +
+      (left.length ? ` · left out: ${left.join(' and ')}` : '') +
+      (uk && !demo && data.missing ? ` · ${int(data.missing)} day${data.missing === 1 ? '' : 's'} not in the UK view yet (filled in hourly)` : '')
     : 'No summaries yet. They build hourly once visits come in, or press Refresh.';
+  $('[data-hq-uk]').setAttribute('aria-pressed', String(uk));
   kpis(t, p);
   const worst = boss(t);
   funnel(t, worst);
+  routes(t);
   chart($('[data-hq-trend="sessions"]'), data.series, 'sessions', 'line');
   chart($('[data-hq-trend="paid"]'), data.series, 'paid', 'bar');
   sources(t);
@@ -551,10 +629,12 @@ function render() {
   basket(t);
   devices(t);
   frustration(t);
+  errors(t);
   pages(t);
   game(t);
   orders(t);
   achievements(t);
+  notes();
 }
 $('[data-hq-landing-filter]').addEventListener('change', () => data && landing(data.totals || {}));
 
@@ -577,5 +657,6 @@ $('[data-hq-copy]').addEventListener('click', async (e) => {
   setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
 });
 buildLink();
+$('[data-hq-noteform]').day.value = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
 
 start();

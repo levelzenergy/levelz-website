@@ -158,3 +158,20 @@
 .hq p.hq-import__status{flex-basis:100%;margin:0;font-size:15px}
 .hq p.hq-import__status:empty{display:none}
 .hq-import[hidden]{display:none}
+
+/* buy routes, change log, errors */
+.hq-chart .mark{stroke:var(--levelz-yellow);stroke-width:2;stroke-dasharray:4 3}
+.hq-chart .mark-flag{fill:var(--levelz-yellow)}
+.hq-tip__note{color:var(--levelz-yellow)}
+.hq-noteform{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--space-3);margin:0 0 var(--space-4)}
+.hq-noteform__text{flex:1 1 320px}
+.hq-noteform .hq-import__status{flex-basis:100%}
+.hq-notes{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:360px;overflow:auto}
+.hq-notes li{display:flex;align-items:center;gap:var(--space-3);padding:10px 12px;background:var(--ink-1);border-radius:var(--radius-sm);font-size:15px}
+.hq-notes li b{flex:0 0 auto;font:700 13px var(--font-display);color:var(--levelz-yellow);text-transform:uppercase;letter-spacing:.06em}
+.hq-notes li span{flex:1}
+.hq-notes__del{background:none;border:2px solid var(--ink-5);border-radius:var(--radius-pill);color:#fff;padding:6px 12px;font:600 13px var(--font-body);cursor:pointer}
+.hq-notes__del:hover,.hq-notes__del:focus-visible{border-color:var(--levelz-pink)}
+.hq-notes__del:focus-visible{outline:3px solid var(--levelz-yellow);outline-offset:2px}
+.hq p.hq-note--after{margin:var(--space-4) 0 0}
+[data-hq-uk][aria-pressed="true"]{background:var(--levelz-pink);border-color:var(--levelz-pink);color:#fff}

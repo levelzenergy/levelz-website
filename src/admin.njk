@@ -24,6 +24,7 @@ noCanonical: true
         <button type="button" data-days="{{ d[0] }}" aria-pressed="{{ 'true' if d[0] == 30 else 'false' }}">{{ d[1] }}</button>
         {%- endfor %}
       </div>
+      <button type="button" class="pbtn pbtn--sm pbtn--ghost" data-hq-uk aria-pressed="false">UK only</button>
       <button type="button" class="pbtn pbtn--sm pbtn--ghost" data-hq-demo aria-pressed="false">Demo data</button>
       <button type="button" class="pbtn pbtn--sm pbtn--ghost" data-hq-refresh>Refresh</button>
       <button type="button" class="pbtn pbtn--sm pbtn--ghost" data-hq-logout>Log out</button>
@@ -58,6 +59,7 @@ noCanonical: true
       <summary class="caps">How to read this dashboard</summary>
       <ol>
         <li><b>Pick a date range</b> at the top. Each headline number is compared with the period before it: ▲ green is better, ▼ red is worse.</li>
+        <li><b>UK only</b> (top) leaves out visits from abroad. We only sell in the UK, so this is the truer conversion rate. Bots and link previews (no tap, scroll or mouse movement, gone within 3 seconds) are always left out, and so is any browser that has logged in here.</li>
         <li><b>Start with Boss level.</b> It names the step where the most people drop out and what usually fixes it. Fix one thing at a time, then watch that number for a week or two.</li>
         <li><b>Funnel:</b> each bar is the share of all visits that got that far. "Drop" is how many were lost since the step before. The yellow bar is the boss.</li>
         <li><b>Where they came from:</b> select a source (say Google), and Entry pages shows the pages those visitors landed on. Select a page to see where they went next and how many bought. Send creators and ads to the pages that sell; give the busy-but-weak ones a clearer route to the shop.</li>
@@ -65,6 +67,9 @@ noCanonical: true
         <li><b>How far down the page:</b> grey is everyone, pink is people who added to the basket. A section where pink is much higher than grey is persuading people: move it higher up the page.</li>
         <li><b>Frustration signals:</b> rage clicks (tapping again and again) and dead clicks (tapping a picture that does nothing) are a ready-made fix list.</li>
         <li><b>Devices:</b> if phones add to basket much less often than desktop, something on mobile is in the way. In-app browsers (Instagram, TikTok) often do worst.</li>
+        <li><b>Buy routes:</b> Add to basket, Buy it now and Shop Pay side by side. "Added" everywhere on this page includes Buy it now and Shop Pay presses.</li>
+        <li><b>Change log:</b> note every change you make to the site (date and one line). It's drawn on the charts, so you can compare the weeks before and after. With our number of visits, that's more reliable than A/B tests.</li>
+        <li><b>Errors:</b> anything that broke for a visitor (checkout not starting, page code failing), by page and browser. Fix these first.</li>
         <li><b>Wait for enough visits.</b> Below about 100 visits on a step, differences are mostly chance.</li>
       </ol>
     </details>
@@ -81,8 +86,14 @@ noCanonical: true
 
     <section class="hq-panel" aria-labelledby="funnel-title">
       <h2 id="funnel-title" class="caps">Funnel</h2>
-      <p class="hq-note">Visits that reached each step (or a later one). The checkout steps and "Paid" fill in once the Shopify pixel and order webhook are connected.</p>
+      <p class="hq-note">Visits that reached each step (or a later one). "Added" includes Buy it now and Shop Pay, which skip the basket. Shopify's checkout steps are recorded from 11 December 2026.</p>
       <div data-hq-funnel></div>
+    </section>
+
+    <section class="hq-panel" aria-labelledby="routes-title">
+      <h2 id="routes-title" class="caps">Buy routes</h2>
+      <p class="hq-note">The three ways to buy, compared. A visit that used two routes counts in both rows; "Won the sale" credits each paid visit once, to the route used last before paying.</p>
+      <div data-hq-routes></div>
     </section>
 
     <div class="hq-grid2">
@@ -95,6 +106,18 @@ noCanonical: true
         <div class="hq-chart" data-hq-trend="paid"></div>
       </section>
     </div>
+
+    <section class="hq-panel" aria-labelledby="notes-title">
+      <h2 id="notes-title" class="caps">Change log</h2>
+      <p class="hq-note">Note each change to the site or marketing (new hero, price, creator campaign). Each one shows as a yellow line on the charts above: compare the two weeks before with the two weeks after.</p>
+      <form class="hq-noteform" data-hq-noteform novalidate>
+        <label class="hq-field"><span class="px">DATE</span><input type="date" name="day" required></label>
+        <label class="hq-field hq-noteform__text"><span class="px">WHAT CHANGED</span><input type="text" name="text" maxlength="140" placeholder="e.g. moved flavour cards above the game" required></label>
+        <button type="submit" class="pbtn pbtn--sm">Add note</button>
+        <p class="hq-import__status" data-hq-note-status role="status"></p>
+      </form>
+      <ul class="hq-notes" data-hq-notes></ul>
+    </section>
 
     <section class="hq-panel" aria-labelledby="src-title">
       <h2 id="src-title" class="caps">Where they came from</h2>
@@ -162,6 +185,12 @@ noCanonical: true
       <div data-hq-frustration></div>
     </section>
 
+    <section class="hq-panel" aria-labelledby="err-title">
+      <h2 id="err-title" class="caps">Errors</h2>
+      <p class="hq-note">Things that went wrong for visitors: "Failed" is something they asked for that didn't work (such as Shopify checkout not starting); "Page error" is the site's own code failing. Recorded from 11 December 2026. Check the page in that browser and fix the top rows first.</p>
+      <div data-hq-errors></div>
+    </section>
+
     <section class="hq-panel" aria-labelledby="pages-title">
       <h2 id="pages-title" class="caps">Pages</h2>
       <div data-hq-pages></div>
@@ -187,6 +216,7 @@ noCanonical: true
         <label class="hq-field"><span class="px">NAME</span><input name="campaign" placeholder="creator handle or campaign"></label>
       </form>
       <div class="hq-linkout"><code data-hq-link></code><button type="button" class="pbtn pbtn--sm" data-hq-copy>Copy</button></div>
+      <p class="hq-note hq-note--after"><b>Leave your own visits out:</b> any browser that logs in here is left out automatically from now on. On other phones and browsers you use, open <code>levelzenergy.co.uk/?lz_internal=1</code> once (a message confirms it; <code>?lz_internal=0</code> undoes it). Visits before that can't be separated.</p>
     </section>
   </div>
 </main>

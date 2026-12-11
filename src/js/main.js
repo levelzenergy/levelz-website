@@ -2,7 +2,7 @@
    panda narrator, add-to-cart buttons and the newsletter form. */
 import { DATA, onCart, add, setQty, lines, count, total } from './store.js';
 import { configured, checkoutUrl } from './shopify.js';
-import { track } from './track.js';
+import { track, fail } from './track.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -238,6 +238,7 @@ if (drawer) {
     try {
       location.href = await checkoutUrl(lines());
     } catch (err) {
+      fail('basket-checkout', err);
       msg.textContent = 'Sorry, checkout could not start: ' + err.message + ' Please try again.';
       checkoutBtn.disabled = false;
     }

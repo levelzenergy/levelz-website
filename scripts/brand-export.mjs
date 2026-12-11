@@ -68,6 +68,7 @@ const EXPORT_CSS = `/* brand.levelzenergy.co.uk only: hide the new website's men
 const TRACK_STUB = `/* Brand portal export: no analytics on brand.levelzenergy.co.uk. */
 export const ids = () => null;
 export function track() {}
+export function fail() {}
 `;
 const README = `LEVELZ BRAND PORTAL — upload to brand.levelzenergy.co.uk
 ==========================================================

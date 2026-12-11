@@ -33,7 +33,7 @@ function rng(seedText) {
   return () => ((x = (x * 48271) % 2147483647) / 2147483647);
 }
 
-function makeDay(day) {
+function makeDay(day, uk) {
   const r = rng("levelz-demo-" + day);
   const pick = (list) => { let t = r() * list.reduce((a, [, w]) => a + w, 0); for (const [v, w] of list) if ((t -= w) <= 0) return v; return list[0][0]; };
   const id = () => Math.floor(r() * 36 ** 10).toString(36).padStart(10, "0") + Math.floor(r() * 36 ** 10).toString(36).padStart(10, "0");
@@ -80,6 +80,7 @@ function makeDay(day) {
     if (src === "google-ads") intent *= 1.2;
     if (land === "/blog/are-energy-gummies-safe-for-adults/" || land === "/blog/best-no-crash-energy-gummies-gaming/") intent *= 1.3;
     const returning = r() < 0.06;
+    const geo = pick([["GB", 82], ["US", 7], ["IE", 4], ["DE", 3], ["IN", 2], ["NL", 2]]);
     if (returning) intent *= 2;
 
     /* the pages of the visit */
@@ -98,7 +99,10 @@ function makeDay(day) {
     const sawProduct = pages.includes("/gummies");
     const addChance = (sawProduct ? 0.105 : 0.022) * intent;
     const added = r() < addChance;
-    const checkout = added && r() < 0.62;
+    /* product page buyers: Add to basket, Buy it now (straight to checkout) or Shop Pay */
+    const route = added && sawProduct ? pick([["product-add", 80], ["product-buynow", 14], ["product-shoppay", 6]]) : "product-add";
+    const direct = route !== "product-add";
+    const checkout = added && (direct ? r() < 0.9 : r() < 0.62);
     let reached = -1;
     if (checkout) { reached = 0; while (reached < 5 && r() < STEP_ON[reached]) reached++; }
     const paid = reached === 5;
@@ -109,7 +113,7 @@ function makeDay(day) {
 
     let t = start + Math.floor(r() * 864e5 * 0.9);
     if (t > latest) t = Math.max(start, latest - Math.floor(r() * 3600e3));
-    const addPage = !added ? -1 : sawProduct && r() < 0.8 ? pages.lastIndexOf("/gummies") : Math.floor(r() * pages.length);
+    const addPage = !added ? -1 : sawProduct && (direct || r() < 0.8) ? pages.lastIndexOf("/gummies") : Math.floor(r() * pages.length);
     pages.forEach((p, i) => {
       const last = i === pages.length - 1;
       const kind = p === "/" ? "/" : p === "/gummies" ? "/gummies" : p.startsWith("/blog/") && p !== "/blog/" ? "post" : null;
@@ -136,14 +140,17 @@ function makeDay(day) {
       if (p === "/" && played && dev === "mobile" && r() < 0.15) e(16000, "rage", { at: "arcade:start" });
       if (r() < 0.006) e(12000, "rage", { at: "header:basket" });
       if (p === "/gummies" && r() < 0.008) e(12000, "rage", { at: "product-add" });
-      if (i === addPage) {
-        const at = p === "/gummies" ? (r() < 0.93 ? "product-add" : "product-buynow") : p === "/" ? (r() < 0.85 ? "flavour-card" : "crew-pick") : "blog-shop-card";
+      if (i === addPage && direct) {
+        if (route === "product-shoppay") e(20000, "shoppay", { at: route });
+        e(20000, "checkout", { at: route });
+      } else if (i === addPage) {
+        const at = p === "/gummies" ? "product-add" : p === "/" ? (r() < 0.85 ? "flavour-card" : "crew-pick") : "blog-shop-card";
         e(20000, "add", { at, f: fl, q, b: q === 1 ? "single" : q === 2 ? "double" : "triple" });
         if (checkout && !last) e(26000, "checkout", { at: "basket-checkout", n: q });
       }
       if (checkout && last && !ev.some((x) => x[1] === "checkout")) e(30000, "checkout", { at: "basket-checkout", n: q });
       if (p === "/" && r() < 0.015) e(40000, "signup");
-      const inBasket = added && i >= addPage;
+      const inBasket = added && !direct && i >= addPage;
       t += 30e3 + Math.floor(r() * 150e3);
       pvs.push({
         pv: id(), sid, vid, nv: returning ? 0 : 1, entry: i === 0 ? 1 : 0, n: i + 1, path: p,
@@ -151,7 +158,7 @@ function makeDay(day) {
         dev, os, br, w: dev === "mobile" ? 390 : dev === "tablet" ? 820 : 1440, ts: Math.min(t, latest),
         eng: bounce ? 2000 + Math.floor(r() * 7000) : 12000 + Math.floor(r() * (kind === "post" ? 160e3 : 90e3)),
         scroll: bounce ? Math.floor(r() * 25) : Math.floor(20 + r() * 80), sec: bounce ? sec.slice(0, 1) : sec, ev: bounce ? [] : ev,
-        b0: returning && r() < 0.6 ? 1 : 0, b: { n: inBasket ? q : 0, v: inBasket ? q * PRICE : 0 }, geo: "GB",
+        b0: returning && r() < 0.6 ? 1 : 0, b: { n: inBasket ? q : 0, v: inBasket ? q * PRICE : 0 }, geo, hi: 1,
       });
     });
     if (reached >= 0) for (let k = 0; k <= reached; k++) cos.push({ e: STEPS[k], token: sid, sid, vid, v: q * PRICE, ts: t });
@@ -161,14 +168,19 @@ function makeDay(day) {
       ords.push({ id: sid, ts: Math.min(t + 240e3, latest), sid, vid, total, subtotal: q * PRICE, currency: "GBP", codes: code ? [code] : [], items: [{ v: fl, t: fl === "berry" ? "Sour Mixed Berry" : "Sour Tropical Fruit", q }], returning: returning ? 1 : 0, source: "web" });
     }
   }
-  return summarise(day, pvs, cos, ords);
+  /* a few link previews and bots, which the summary leaves out */
+  for (let b = 0; b < Math.round(visits * 0.04); b++) {
+    const sid = id();
+    pvs.push({ pv: id(), sid, vid: id(), nv: 1, entry: 1, n: 1, path: "/", ref: "", utm: {}, click: [], dev: "desktop", os: "linux", br: "chrome", w: 1280, ts: Math.min(start + Math.floor(r() * 864e5 * 0.9), latest), eng: 1000, scroll: 0, sec: [], ev: [], b0: 0, b: { n: 0, v: 0 }, geo: "US", hi: 0 });
+  }
+  return summarise(day, pvs, cos, ords, { uk });
 }
 
 const cache = new Map();
-export function demoDay(day) {
-  const key = day === ukDay() ? day + ":" + new Date().getUTCHours() : day;
-  if (!cache.has(key)) { if (cache.size > 900) cache.clear(); cache.set(key, makeDay(day)); }
+export function demoDay(day, uk = false) {
+  const key = (day === ukDay() ? day + ":" + new Date().getUTCHours() : day) + (uk ? ":uk" : "");
+  if (!cache.has(key)) { if (cache.size > 1800) cache.clear(); cache.set(key, makeDay(day, uk)); }
   return cache.get(key);
 }
-export const demoDays = (list) => list.map(demoDay);
+export const demoDays = (list, uk = false) => list.map((d) => demoDay(d, uk));
 export { addDays };

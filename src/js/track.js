@@ -20,7 +20,12 @@
       analytics or marketing consent (consent.js, GTM_ID) and then reads it.
 
    Other scripts call track('event', {...}) for things only they know about
-   (game played, newsletter sign-up). */
+   (game played, newsletter sign-up), and fail('where', error) when something
+   the visitor asked for didn't work (e.g. Shopify checkout not starting).
+   JavaScript errors on our pages are recorded too (message and file only).
+
+   Our own visits: open any page with ?lz_internal=1 (or log in to /admin/)
+   and this browser is left out from then on; ?lz_internal=0 undoes it. */
 import { DATA, count, total, lines, flavour, bundle } from './store.js';
 
 const VID = 'lz-vid';
@@ -28,6 +33,7 @@ const SESS = 'lz-sess';
 const GAP = 30 * 60 * 1000;
 const VID_LIFE = 396 * 24 * 60 * 60 * 1000;
 const MAX_EVENTS = 150;
+const INTERNAL = 'lz-internal';
 
 const get = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -45,8 +51,24 @@ const os = /iPhone|iPad|iPod/.test(ua) || iPadOS ? 'ios' : /Android/.test(ua) ? 
 const br = /Instagram/.test(ua) ? 'instagram-app' : /FBAN|FBAV|FB_IAB/.test(ua) ? 'facebook-app' : /musical_ly|TikTok|BytedanceWebview/i.test(ua) ? 'tiktok-app' : /Snapchat/.test(ua) ? 'snapchat-app'
   : /SamsungBrowser/.test(ua) ? 'samsung' : /Edg(e|A|iOS)?\//.test(ua) ? 'edge' : /OPR\/|Opera/.test(ua) ? 'opera' : /Firefox|FxiOS/.test(ua) ? 'firefox' : /CriOS|Chrome\//.test(ua) ? 'chrome' : /Safari/.test(ua) ? 'safari' : 'other';
 
+/* ?lz_internal=1 / =0: leave this browser out of (or back in) the analytics */
+function note(text) {
+  const n = document.createElement('p');
+  n.setAttribute('role', 'status');
+  n.textContent = text;
+  Object.assign(n.style, { position: 'fixed', left: '50%', top: '24px', transform: 'translateX(-50%)', zIndex: 2147483647, margin: 0, padding: '12px 18px', background: '#111', color: '#fff', border: '3px solid #fca41b', borderRadius: '10px', font: '600 15px/1.4 system-ui, sans-serif', maxWidth: '90vw', textAlign: 'center' });
+  const show = () => { document.body.appendChild(n); setTimeout(() => n.remove(), 6000); };
+  if (document.body) show(); else addEventListener('DOMContentLoaded', show);
+}
+{
+  const flag = new URLSearchParams(location.search).get('lz_internal');
+  if (flag === '1') { put(INTERNAL, 1); note('This browser is now left out of the Levelz site analytics.'); }
+  if (flag === '0') { del(INTERNAL); note('This browser is counted in the Levelz site analytics again.'); }
+}
+
 function allowed() {
   if (location.pathname.startsWith('/admin')) return false;
+  if (get(INTERNAL)) return false;
   if (navigator.globalPrivacyControl === true || navigator.webdriver) return false;
   if (/bot|crawl|spider|slurp|lighthouse|pagespeed|headless|preview/i.test(ua)) return false;
   /* read the saved cookie choice directly: consent.js may not have run yet */
@@ -91,7 +113,7 @@ if (on) {
     path, flav: q.get('flavour') || undefined,
     ref, utm, click,
     dev, os, br, w: w0,
-    ts: now, eng: 0, scroll: 0, sec: [], ev: [],
+    ts: now, eng: 0, scroll: 0, sec: [], ev: [], hi: 0,
     b0: count(),
   };
 }
@@ -136,8 +158,24 @@ export function track(k, d) {
   toDataLayer(k, d || {});
   if (!on || !rec || rec.ev.length >= MAX_EVENTS) return;
   rec.ev.push([Date.now() - rec.ts, k, d || 0]);
-  if (k === 'checkout') flush();
+  if (k === 'checkout' || k === 'fail') flush();
 }
+
+/* ---------- things that went wrong ---------- */
+const errText = (m) => String(m || '').replace(/https?:\/\/\S+/g, '').replace(/[|\s]+/g, ' ').trim().slice(0, 100);
+/* Something the visitor asked for didn't work (e.g. checkout didn't start). */
+export const fail = (at, err) => track('fail', { at, m: errText((err && err.message) || err) });
+let errs = 0;
+const jsError = (m, file, line) => {
+  m = errText(m);
+  /* "Script error." is another site's script: no detail to act on */
+  if (!m || /^script error\.?$/i.test(m) || errs >= 5) return;
+  errs++;
+  const f = String(file || '').split(/[?#]/)[0].split('/').pop();
+  track('err', { m, h: f ? f + ':' + (line || 0) : '' });
+};
+addEventListener('error', (e) => { if (e.message) jsError(e.message, e.filename, e.lineno); });
+addEventListener('unhandledrejection', (e) => { const r = e.reason; jsError((r && r.message) || r); });
 
 /* ---------- send ---------- */
 function flush() {
@@ -156,7 +194,8 @@ window.addEventListener('pagehide', flush);
 /* ---------- engaged time: tab visible and the visitor active in the last 30s ---------- */
 if (on) {
   let lastActive = Date.now();
-  const poke = () => { lastActive = Date.now(); };
+  /* hi: the visitor moved, tapped, scrolled or typed (bots usually don't) */
+  const poke = () => { lastActive = Date.now(); if (rec) rec.hi = 1; };
   ['pointerdown', 'keydown', 'scroll', 'touchstart', 'mousemove'].forEach((e) => addEventListener(e, poke, { passive: true }));
   setInterval(() => { if (on && document.visibilityState === 'visible' && Date.now() - lastActive < 30000) rec.eng += 1000; }, 1000);
 }

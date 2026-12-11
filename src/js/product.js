@@ -1,6 +1,7 @@
 /* Product page: gallery, flavour switch, quantity, buy now, actives. */
 import { DATA, flavour, add } from './store.js';
 import { configured, checkoutUrl, shopPayStore, variantId } from './shopify.js';
+import { fail } from './track.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -104,6 +105,7 @@ $('[data-p-buynow]').addEventListener('click', async () => {
   try {
     location.href = await checkoutUrl([{ flavour: current, qty, sub: false }]);
   } catch (err) {
+    fail('product-buynow', err);
     msg.textContent = 'Sorry, checkout could not start: ' + err.message;
   }
 });

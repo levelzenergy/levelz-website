@@ -11,7 +11,7 @@ import { ukDay } from "../lib/days.mjs";
 
 const ID = /^[a-z0-9]{8,24}$/;
 const STEPS = ["checkout_started", "checkout_contact_info_submitted", "checkout_address_info_submitted", "checkout_shipping_info_submitted", "payment_info_submitted", "checkout_completed"];
-const EVENTS = new Set(["add", "cart", "checkout", "shoppay", "flav", "qty", "out", "click", "rage", "dead", "game", "gameover", "signup", "contact"]);
+const EVENTS = new Set(["add", "cart", "checkout", "shoppay", "flav", "qty", "out", "click", "rage", "dead", "game", "gameover", "signup", "contact", "err", "fail"]);
 const OS = ["ios", "android", "windows", "macos", "chromeos", "linux", "other"];
 const BROWSERS = ["safari", "chrome", "edge", "firefox", "samsung", "opera", "instagram-app", "facebook-app", "tiktok-app", "snapchat-app", "other"];
 const BOT = /bot|crawl|spider|slurp|lighthouse|pagespeed|headless|preview|facebookexternalhit|embedly|monitor/i;
@@ -39,6 +39,7 @@ function cleanEvent(e) {
   if (d.f) out.f = tag(d.f);
   if (d.b) out.b = tag(d.b);
   if (d.h) out.h = str(d.h, 80);
+  if (d.m) out.m = str(d.m, 100).replace(/\|/g, "/");
   if (d.q !== undefined) out.q = num(d.q, 99);
   if (d.n !== undefined) out.n = num(d.n, 99);
   if (d.s !== undefined) out.s = num(d.s, 1000);
@@ -58,7 +59,7 @@ function cleanPageview(r, geo) {
     ref: str(r.ref, 160), utm, click: Array.isArray(r.click) ? r.click.filter((c) => /^[a-z]{4,8}$/.test(c)).slice(0, 6) : [],
     dev: ["mobile", "tablet", "desktop"].includes(r.dev) ? r.dev : "desktop", w: num(r.w, 10000),
     os: OS.includes(r.os) ? r.os : "other", br: BROWSERS.includes(r.br) ? r.br : "other",
-    ts: num(r.ts, 9e15), eng: num(r.eng, 864e5), scroll: num(r.scroll, 100),
+    ts: num(r.ts, 9e15), eng: num(r.eng, 864e5), scroll: num(r.scroll, 100), hi: r.hi ? 1 : 0,
     sec: Array.isArray(r.sec) ? r.sec.map(tag).filter(Boolean).slice(0, 40) : [],
     ev: Array.isArray(r.ev) ? r.ev.slice(0, 150).map(cleanEvent).filter(Boolean) : [],
     b0: num(r.b0, 999), b: { n: num(r.b && r.b.n, 999), v: num(r.b && r.b.v, 1e7) },

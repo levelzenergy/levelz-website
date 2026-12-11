@@ -3,7 +3,10 @@
    POST /api/admin/login     { password, code }  (CSRF token required)
    POST /api/admin/logout    (CSRF token required)
    GET  /api/admin/data?days=30   summaries for the range + the one before it
-                                  (&demo=1: made-up demo numbers, nothing stored)
+                                  (&uk=1: UK visits only; &demo=1: made-up demo
+                                  numbers, nothing stored), plus the change log
+   POST /api/admin/notes     { day, text }  add a change-log note (drawn on the charts)
+   POST /api/admin/notes-delete  { id }  remove one
    POST /api/admin/refresh   rebuild today's summary now (CSRF token required)
    POST /api/admin/import-orders  { orders: [...] }  past paid orders from an
                              uploaded Shopify export (read in the browser by
@@ -97,7 +100,7 @@ export default async (req, context) => {
   }
 
   if (route === "refresh" && req.method === "POST") {
-    const done = await rollup();
+    const done = await rollup(BUDGET);
     return json({ done });
   }
 
@@ -132,18 +135,40 @@ export default async (req, context) => {
     return json({ done, left: todo });
   }
 
+  if (route === "notes" && req.method === "POST") {
+    let body = {};
+    try { body = await req.json(); } catch {}
+    const text = String(body.text || "").replace(/\s+/g, " ").trim().slice(0, 140);
+    if (!isDay(body.day) || !text) return json({ error: "Give a date and a short note of what changed." }, 400);
+    const notes = (await store().get("notes")) || [];
+    if (notes.length >= 500) return json({ error: "The change log is full (500 notes). Delete some old ones first." }, 400);
+    notes.push({ id: nonce().slice(0, 12), day: body.day, text, at: Date.now() });
+    await store().setJSON("notes", notes);
+    return json({ notes });
+  }
+
+  if (route === "notes-delete" && req.method === "POST") {
+    let body = {};
+    try { body = await req.json(); } catch {}
+    const notes = ((await store().get("notes")) || []).filter((n) => n.id !== String(body.id || ""));
+    await store().setJSON("notes", notes);
+    return json({ notes });
+  }
+
   if (route === "data" && req.method === "GET") {
     const days = Math.max(1, Math.min(400, parseInt(url.searchParams.get("days") || "30", 10) || 30));
     const to = ukDay();
     const list = (end, n) => Array.from({ length: n }, (_, i) => addDays(end, -i)).reverse();
     const demo = url.searchParams.get("demo") === "1";
+    const uk = url.searchParams.get("uk") === "1";
+    const prefix = uk ? "daily-uk/" : "daily/";
     /* real data starts at the new site's launch (demo data shows full ranges) */
     const live = (l) => (demo ? l : l.filter((d) => d >= LAUNCH));
     const cur = live(list(to, days)), prev = live(list(addDays(to, -days), days));
     const [a, b] = demo
-      ? [demoDays(cur), demoDays(prev)]
-      : await Promise.all([getMany(cur.map((d) => `daily/${d}`)), getMany(prev.map((d) => `daily/${d}`))]);
-    const strip = (o) => { const { day, built, ...rest } = o; return rest; };
+      ? [demoDays(cur, uk), demoDays(prev, uk)]
+      : await Promise.all([getMany(cur.map((d) => prefix + d)), getMany(prev.map((d) => prefix + d))]);
+    const strip = (o) => { const { day, built, uk: _u, ...rest } = o; return rest; };
     const totals = a.reduce((acc, d) => merge(acc, strip(d)), {});
     const before = b.reduce((acc, d) => merge(acc, { sessions: d.sessions, funnel: d.funnel, orders: { n: d.orders.n, r: d.orders.r, free: d.orders.free || 0 }, engaged: d.engaged }), {});
     const series = cur.map((day) => {
@@ -151,7 +176,10 @@ export default async (req, context) => {
       return { day, sessions: d ? d.sessions : 0, add: d ? d.funnel.add : 0, checkout: d ? d.funnel.checkout : 0, paid: d ? d.funnel.paid : 0, revenue: d ? d.orders.r : 0 };
     });
     const built = a.reduce((m, d) => Math.max(m, d.built || 0), 0);
-    return json({ from: cur[0], to, days, launch: LAUNCH, totals, prev: before, series, built, demo });
+    /* days in the range whose UK summary isn't built yet (filled in hourly) */
+    const missing = cur.length - a.length;
+    const notes = ((await store().get("notes")) || []).sort((x, y) => (x.day < y.day ? -1 : x.day > y.day ? 1 : x.at - y.at));
+    return json({ from: cur[0], to, days, launch: LAUNCH, totals, prev: before, series, built, demo, uk, missing, notes });
   }
 
   return json({ error: "Not found" }, 404);

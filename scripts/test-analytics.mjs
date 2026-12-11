@@ -42,7 +42,7 @@ console.log("Collector");
 /* 1: Google search -> blog post -> product -> add -> checkout -> paid */
 const s1 = visit("desktop");
 await send(pv(s1, "/blog/are-energy-gummies-safe-for-adults/", { ref: "www.google.com/", sec: ["post"], ev: [[9000, "click", { at: "blog-shop-card:x", h: "/gummies" }]] }));
-await send(pv(s1, "/gummies", { sec: ["phero", "inside"], ev: [[5000, "add", { at: "product-add", f: "berry", q: 2, b: "double" }], [8000, "checkout", { at: "basket-checkout", n: 2 }]], b: { n: 2, v: 4798 } }));
+await send(pv(s1, "/gummies", { sec: ["phero", "inside"], ev: [[4000, "err", { m: "x is not defined", h: "product.js:12" }], [5000, "add", { at: "product-add", f: "berry", q: 2, b: "double" }], [8000, "checkout", { at: "basket-checkout", n: 2 }]], b: { n: 2, v: 4798 } }));
 /* 2: ChatGPT -> product -> add -> leaves with a full basket */
 const s2 = visit("mobile");
 await send(pv(s2, "/gummies", { utm: { source: "chatgpt.com" }, ev: [[3000, "add", { at: "product-add", f: "tropical", q: 1 }]], b: { n: 1, v: 2499 } }));
@@ -55,6 +55,15 @@ await send(pv(s4, "/", { ref: "l.instagram.com/", sec: ["shop", "flavours", "arc
 /* 5: TikTok ad on a phone, bounce */
 const s5 = visit("mobile");
 await send(pv(s5, "/", { click: ["ttclid"], eng: 4000 }));
+/* 6: product page -> Buy it now -> checkout opened, then Shopify fails once */
+const s6 = visit("desktop");
+await send(pv(s6, "/gummies", { ev: [[3000, "checkout", { at: "product-buynow" }], [3500, "fail", { at: "product-buynow", m: "Load failed | twice" }]], hi: 1 }));
+/* 7: a bot: no interaction, gone in a second (left out) */
+const s7 = visit("desktop");
+await send(pv(s7, "/", { eng: 1000, scroll: 0, hi: 0 }));
+/* 8: a visitor from the US (left out of the UK view) */
+const s8 = visit("desktop");
+await t(req("/api/t", { body: pv(s8, "/", { hi: 1 }), headers: { "sec-fetch-site": "same-origin" } }), { ip: "198.51.100.4", geo: { country: { code: "US" } } });
 
 const bad1 = await t(req("/api/t", { body: pv(visit(), "/"), headers: { "sec-fetch-site": "cross-site" } }), ctx);
 ok(bad1.status === 403, "page view from another site is refused (403)");
@@ -67,6 +76,7 @@ console.log("Checkout pixel + order webhook");
 const steps = ["checkout_started", "checkout_contact_info_submitted", "checkout_address_info_submitted", "checkout_shipping_info_submitted", "payment_info_submitted", "checkout_completed"];
 for (const e of steps) await t(req("/api/t/checkout", { body: { e, token: "tok1", sid: s1.sid, vid: s1.vid, v: 4798 } }), ctx);
 for (const e of steps.slice(0, 3)) await t(req("/api/t/checkout", { body: { e, token: "tok4", sid: s4.sid, vid: s4.vid, v: 2499 } }), ctx);
+await t(req("/api/t/checkout", { body: { e: steps[0], token: "tok6", sid: s6.sid, vid: s6.vid, v: 2499 } }), ctx);
 const order = JSON.stringify({ id: 1001, created_at: new Date().toISOString(), total_price: "47.98", subtotal_price: "47.98", currency: "GBP", discount_codes: [{ code: "abicoops10" }], line_items: [{ variant_id: 1, title: "Sour Mixed Berry", quantity: 2 }], note_attributes: [{ name: "_lz_sid", value: s1.sid }, { name: "_lz_vid", value: s1.vid }], customer: { orders_count: 1, email: "secret@example.com" } });
 const sig = createHmac("sha256", "test-webhook-secret").update(order).digest("base64");
 const w1 = await orders(req("/api/shopify/orders", { body: order, headers: { "x-shopify-hmac-sha256": sig } }));
@@ -79,9 +89,16 @@ ok(w3.status === 200, "Shopify test order acknowledged (200)");
 
 console.log("Summary");
 const d = await computeDay(ukDay());
-ok(d.sessions === 5, `5 visits (got ${d.sessions})`);
-ok(d.funnel.product === 2 && d.funnel.add === 3 && d.funnel.checkout === 2, `funnel product/add/checkout = 2/3/2 (got ${d.funnel.product}/${d.funnel.add}/${d.funnel.checkout})`);
-ok(d.funnel.started === 2 && d.funnel.shipping === 1 && d.funnel.paid === 1, `checkout started/shipping/paid = 2/1/1 (got ${d.funnel.started}/${d.funnel.shipping}/${d.funnel.paid})`);
+ok(d.sessions === 7 && d.filtered.bots === 1, `7 visits, the bot left out (got ${d.sessions}, ${d.filtered.bots} left out)`);
+ok(d.funnel.product === 4 && d.funnel.add === 4 && d.funnel.checkout === 3, `funnel product/add/checkout = 4/4/3, Buy it now counted as added (got ${d.funnel.product}/${d.funnel.add}/${d.funnel.checkout})`);
+ok(d.funnel.started === 3 && d.funnel.shipping === 1 && d.funnel.paid === 1, `checkout started/shipping/paid = 3/1/1 (got ${d.funnel.started}/${d.funnel.shipping}/${d.funnel.paid})`);
+ok(d.routes.basket.s === 3 && d.routes.basket.p === 1 && d.routes.basket.w === 1 && d.routes.buynow.s === 1 && d.routes.buynow.o === 1 && d.routes.buynow.p === 0, "buy routes: basket 3 visits (1 bought), Buy it now 1 visit (checkout opened)");
+ok(d.errors["err|/gummies|chrome|x is not defined (product.js:12)"] === 1 && d.errors["fail|/gummies|chrome|product-buynow: Load failed / twice"] === 1 && d.errVisits.s === 2 && d.errVisits.p === 1, "page errors and failed checkouts counted by page and browser");
+const { botLike } = await import("../netlify/lib/rollup.mjs");
+ok(botLike([{ eng: 1000, scroll: 0, ev: [] }]) && !botLike([{ eng: 1000, scroll: 0, ev: [], hi: 1 }]) && !botLike([{ eng: 1000, scroll: 30, ev: [] }]) && !botLike([{ eng: 9000, scroll: 0, ev: [], hi: 0 }]), "bot rule: no interaction and under 3s only");
+const dUk = (await import("../netlify/lib/store.mjs")).store();
+const ukSum = await dUk.get(`daily-uk/${ukDay()}`);
+ok(ukSum && ukSum.sessions === 6 && ukSum.filtered.abroad === 1 && ukSum.orders.n === 1, `UK summary leaves out the US visit (got ${ukSum && ukSum.sessions})`);
 ok(d.orders.n === 1 && d.orders.r === 4798 && d.orders.attributed === 1, "order matched to its visit, £47.98");
 ok(d.source["search:google"] && d.source["search:google"].p === 1, "Google visit credited with the sale");
 ok(d.source["ai:chatgpt"] && d.source["social:instagram"] && d.source["paid:tiktok"] && d.source["direct:direct"], "ChatGPT, Instagram, TikTok ad and direct all recognised");
@@ -92,8 +109,8 @@ ok(d.basket.left === 1, "one basket left without checkout");
 ok(d.game.played.s === 1 && d.game.plays === 1, "game play recorded");
 ok(d.bounces === 1, `1 quick exit (got ${d.bounces}; the visit with rage clicks isn't a quick exit)`);
 ok(d.frustration.rage["/|flavours:pouch"] === 1 && d.frustration.dead["/|flavours:sour-mixed-berry-gummies-pouch"] === 1 && d.frustration.rageVisits.s === 1, "rage and dead clicks counted per page and element");
-ok(d.device.mobile.s === 3 && d.device.desktop.s === 2 && d.deviceVisitors.mobile === 3, "device split: 3 phone, 2 desktop visits; 3 phone visitors");
-ok(d.os.ios.s === 3 && d.browser["instagram-app"].s === 3 && d.browser.chrome.s === 2, "operating system and browser recorded");
+ok(d.device.mobile.s === 3 && d.device.desktop.s === 4 && d.deviceVisitors.mobile === 3, "device split: 3 phone, 4 desktop visits; 3 phone visitors");
+ok(d.os.ios.s === 3 && d.browser["instagram-app"].s === 3 && d.browser.chrome.s === 4, "operating system and browser recorded");
 ok(d.paths["/blog/are-energy-gummies-safe-for-adults/ › /gummies"].p === 1, "path to checkout recorded");
 ok(!JSON.stringify(d).includes("secret@example.com"), "no customer email stored");
 
@@ -124,15 +141,30 @@ ok(good.status === 200 && jar["__Host-lz_adm"], "right password + code logs in a
 const replay = await call("login", { method: "POST", body: { password: PASSWORD, code: auth.totp(process.env.ADMIN_TOTP_SECRET, step) }, csrf: g.csrf });
 ok(replay.status === 401, "the same 2FA code can't be used twice");
 const data = await (await call("data?days=7")).json();
-ok(data.totals.sessions === 5 && data.totals.funnel.paid === 1 && data.series.length === 7, "dashboard data: 5 visits, 1 sale, 7 days of series");
+ok(data.totals.sessions === 7 && data.totals.funnel.paid === 1 && data.series.length === 7, "dashboard data: 7 visits, 1 sale, 7 days of series");
+const ukData = await (await call("data?days=7&uk=1")).json();
+ok(ukData.uk === true && ukData.totals.sessions === 6 && ukData.totals.filtered.abroad === 1, "UK only: 6 visits, 1 from abroad left out");
+const demoUk = await (await call("data?days=7&demo=1&uk=1")).json();
+const demoAll = await (await call("data?days=7&demo=1")).json();
+ok(demoUk.totals.sessions < demoAll.totals.sessions && demoAll.totals.filtered.bots > 0, "demo data: UK view smaller, bots left out");
 const demo = await (await call("data?days=30&demo=1")).json();
 ok(demo.demo === true && demo.totals.sessions > 500 && demo.totals.orders.n > 0 && demo.series.length === 30, `demo data: ${demo.totals.sessions} made-up visits, ${demo.totals.orders.n} orders over 30 days`);
 const again = await (await call("data?days=7")).json();
-ok(again.totals.sessions === 5 && again.demo === false, "demo data doesn't touch the real numbers");
+ok(again.totals.sessions === 7 && again.demo === false, "demo data doesn't touch the real numbers");
 const noTok = await call("refresh", { method: "POST" });
 ok(noTok.status === 403, "refresh without CSRF token refused (403)");
 const ref = await call("refresh", { method: "POST", csrf: g.csrf });
 ok(ref.status === 200, "refresh with CSRF token works");
+
+console.log("Change log");
+ok((await call("notes", { method: "POST", body: { day: ukDay(), text: "Moved flavour cards up" } })).status === 403, "note without CSRF token refused (403)");
+ok((await call("notes", { method: "POST", body: { day: "nope", text: "x" }, csrf: g.csrf })).status === 400, "note without a proper date refused (400)");
+const n1 = await (await call("notes", { method: "POST", body: { day: ukDay(), text: "  Moved   flavour cards up <b>  " }, csrf: g.csrf })).json();
+ok(n1.notes.length === 1 && n1.notes[0].text === "Moved flavour cards up <b>", "note saved (spaces tidied; shown escaped on the page)");
+const withNote = await (await call("data?days=7")).json();
+ok(withNote.notes.length === 1 && withNote.notes[0].day === ukDay(), "notes come back with the dashboard data");
+const n2 = await (await call("notes-delete", { method: "POST", body: { id: n1.notes[0].id }, csrf: g.csrf })).json();
+ok(n2.notes.length === 0, "note deleted");
 
 console.log("Upload past orders (Shopify CSV export)");
 const { ordersFromCsv } = await import("../src/js/shopify-csv.js");
