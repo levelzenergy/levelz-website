@@ -92,8 +92,18 @@
 
 # Creator / discount short links (UpPromote) are handled by the last redirect
 # rule in this file (/:slug -> netlify/functions/affiliate-link.mjs).
-# Discount-only links (Shopify /discount/CODE, no ?sca_ref) are not, so they
-# still need their own rule here:
+# Shopify discount share links made while levelzenergy.co.uk was the shop's
+# primary domain (before 16 Oct 2026) still point here: send any
+# /discount/CODE to the Shopify domain, which saves the code, then shows the
+# loading page (shopify/loading-page.liquid) and returns to this site.
+# Query strings (e.g. ?redirect=…) are passed on automatically.
+[[redirects]]
+  from = "/discount/*"
+  to = "https://shop.levelzenergy.co.uk/discount/:splat"
+  status = 302
+  force = true
+
+# Other discount-only short links (no ?sca_ref) still need their own rule:
 [[redirects]]
   from = "/test20"
   to = "https://shop.levelzenergy.co.uk/test20"
