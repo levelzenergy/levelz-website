@@ -121,12 +121,12 @@ $('[data-hq-import]').addEventListener('submit', async (e) => {
   try {
     status.textContent = 'Reading the file…';
     const { orders, skipped } = ordersFromCsv(await file.text());
-    let imported = 0, rejected = 0;
+    let imported = 0, rejected = 0, early = 0;
     const days = new Set();
     for (let i = 0; i < orders.length; i += 250) {
       status.textContent = `Uploading orders… ${i} of ${orders.length}`;
       const r = await api('import-orders', { method: 'POST', body: JSON.stringify({ orders: orders.slice(i, i + 250) }) });
-      imported += r.imported; rejected += r.rejected;
+      imported += r.imported; rejected += r.rejected; early += r.early || 0;
       r.days.forEach((d) => days.add(d));
     }
     let left = [...days];
@@ -135,8 +135,8 @@ $('[data-hq-import]').addEventListener('submit', async (e) => {
       status.textContent = `Rebuilding daily numbers… ${total - left.length} of ${total} days`;
       left = (await api('rebuild', { method: 'POST', body: JSON.stringify({ days: left }) })).left;
     }
-    const notes = [skipped.unpaid && `${skipped.unpaid} not paid`, skipped.test && `${skipped.test} test`, (skipped.noId + rejected) && `${skipped.noId + rejected} unreadable`].filter(Boolean);
-    status.textContent = `Done: ${imported} paid order${imported === 1 ? '' : 's'} imported` + (notes.length ? ` (skipped: ${notes.join(', ')}).` : '.');
+    const notes = [early && `${early} from the old site, before ${dayLabel(data && data.launch || '2026-10-16')}`, skipped.unpaid && `${skipped.unpaid} not paid`, skipped.test && `${skipped.test} test`, (skipped.noId + rejected) && `${skipped.noId + rejected} unreadable`].filter(Boolean);
+    status.textContent = `Done: ${imported} order${imported === 1 ? '' : 's'} imported` + (notes.length ? ` (skipped: ${notes.join(', ')}).` : '.');
     f.reset();
     if (!demo) await load();
   } catch (ex) { status.textContent = ex.message; }
@@ -264,7 +264,15 @@ function kpis(t, p) {
       d = `<small class="${cls}">${word === 'up' ? '▲' : word === 'down' ? '▼' : '■'} ${word} ${Math.abs(diff).toFixed(1)}${isRate ? ' pts' : '%'} vs previous ${days} days</small>`;
     }
     return `<div class="hq-kpi"><span class="px">${l}</span><b>${v}</b>${d}</div>`;
-  }).join('');
+  }).join('') + freeTile(o);
+}
+
+/* Free (£0) orders: samples, giveaways, 100% codes. Shown on their own so
+   they never inflate orders, revenue or conversion. */
+function freeTile(o) {
+  const pouches = Object.values(o.freeItems || {}).reduce((a, n) => a + n, 0);
+  const top = entries(o.codes).filter(([, c]) => c.f).sort((a, b) => b[1].f - a[1].f).slice(0, 3).map(([k, c]) => `${esc(k)} (${int(c.f)})`).join(', ');
+  return `<div class="hq-kpi hq-kpi--free"><span class="px">FREE ORDERS · SAMPLES &amp; GIVEAWAYS</span><b>${int(o.free)}</b><small>${int(pouches)} pouch${pouches === 1 ? '' : 'es'} given away${top ? ' · top codes: ' + top : ''}. Not counted in orders, revenue, average order or conversion.</small></div>`;
 }
 
 function funnel(t, worst) {
@@ -475,14 +483,15 @@ function game(t) {
 
 function orders(t) {
   const o = t.orders || {};
-  const codes = entries(o.codes).sort((a, b) => b[1].n - a[1].n);
+  const codes = entries(o.codes).sort((a, b) => (b[1].n + (b[1].f || 0)) - (a[1].n + (a[1].f || 0)));
   $('[data-hq-orders]').innerHTML = stats([
-    ['ORDERS', int(o.n)],
+    ['PAID ORDERS', int(o.n)],
+    ['FREE ORDERS', int(o.free)],
     ['REVENUE', money(o.r)],
     ['AVERAGE ORDER', o.n ? money(o.r / o.n) : '–'],
     ['MATCHED TO A VISIT', pct(o.attributed, o.n)],
     ['REPEAT CUSTOMERS', pct(o.returning, o.n)],
-  ]) + table([{ h: 'Discount code', f: (r) => esc(r[0]) }, { h: 'Orders', f: (r) => int(r[1].n) }, { h: 'Revenue', f: (r) => money(r[1].r) }], codes.slice(0, 20), { caption: 'Discount codes' });
+  ]) + table([{ h: 'Discount code', f: (r) => esc(r[0]) }, { h: 'Paid orders', f: (r) => int(r[1].n) }, { h: 'Revenue', f: (r) => money(r[1].r) }, { h: 'Free orders', f: (r) => int(r[1].f || 0) }], codes.slice(0, 20), { caption: 'Discount codes' });
 }
 
 function achievements(t) {
@@ -527,7 +536,7 @@ function render() {
   demoBanner();
   const p = data.prev || {};
   $('[data-hq-built]').textContent = data.built
-    ? `${demo ? 'Demo · ' : ''}${dayLabel(data.from)} to ${dayLabel(data.to)} · numbers last rebuilt ${new Date(data.built).toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })} (hourly, or press Refresh)`
+    ? `${demo ? 'Demo · ' : ''}${dayLabel(data.from)} to ${dayLabel(data.to)}${!demo && data.launch && data.from === data.launch ? ' (the new site’s launch: nothing earlier is counted)' : ''} · numbers last rebuilt ${new Date(data.built).toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })} (hourly, or press Refresh)`
     : 'No summaries yet. They build hourly once visits come in, or press Refresh.';
   kpis(t, p);
   const worst = boss(t);

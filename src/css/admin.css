@@ -51,6 +51,10 @@
 .hq-kpi .px{display:block;font-size:9px;line-height:1.6;color:var(--levelz-yellow)}
 .hq-kpi b{display:block;margin:8px 0 4px;font:700 30px/1 var(--font-display)}
 .hq-kpi small{font-size:13px}
+.hq-kpi--free{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px var(--space-4);border-color:var(--levelz-yellow)}
+.hq-kpi--free .px{flex-basis:100%}
+.hq-kpi--free b{margin:0}
+.hq-kpi--free small{flex:1 1 280px;font-size:15px}
 .hq-up{color:var(--status-success)}
 .hq-down{color:var(--status-danger)}
 .hq-flat{color:var(--text-inactive)}

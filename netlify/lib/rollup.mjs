@@ -4,7 +4,7 @@
    (see merge()). Runs hourly (functions/rollup-cron.mjs) and from the
    dashboard's Refresh button. */
 import { store, getMany } from "./store.mjs";
-import { ukDay, addDays, ukHour } from "./days.mjs";
+import { ukDay, addDays, ukHour, LAUNCH } from "./days.mjs";
 import { classify } from "./sources.mjs";
 
 /* Shopify checkout steps (custom pixel), in order. */
@@ -48,10 +48,16 @@ export function summarise(day, pvs, cos, ords) {
   }
   const sessBySid = new Map(sessions.map((s) => [s.sid, s]));
 
-  /* checkout steps and orders -> visits */
-  for (const c of cos) { const s = c.sid && sessBySid.get(c.sid); const i = STEPS.indexOf(c.e); if (s && i > -1) s.steps.add(i); }
-  const dayOrders = ords.filter((o) => ukDay(o.ts) === day);
+  /* checkout steps and orders -> visits. Free (£0) orders, such as creator
+     samples on a 100% code, aren't sales: they don't count as a visit buying
+     and are counted on their own (orders.free). Nothing before LAUNCH. */
+  for (const c of cos) {
+    const s = c.sid && sessBySid.get(c.sid); const i = STEPS.indexOf(c.e);
+    if (s && i > -1 && !(i === 5 && c.v === 0)) s.steps.add(i);
+  }
+  const dayOrders = ords.filter((o) => ukDay(o.ts) === day && day >= LAUNCH);
   for (const o of ords) {
+    if (!(o.total > 0)) continue;
     let s = o.sid && sessBySid.get(o.sid);
     if (!s && o.vid) s = sessions.filter((x) => x.vid === o.vid && x.start <= o.ts).sort((a, b) => b.start - a.start)[0];
     if (s && !s.orders.some((x) => x.id === o.id)) s.orders.push(o);
@@ -68,7 +74,7 @@ export function summarise(day, pvs, cos, ords) {
     /* frustration: rage clicks (3+ fast clicks in one spot) and dead clicks
        (clicks on images/cards that do nothing), per page + element */
     frustration: { rage: {}, dead: {}, rageVisits: { s: 0, a: 0, p: 0 }, deadVisits: { s: 0, a: 0, p: 0 } },
-    orders: { n: 0, r: 0, attributed: 0, returning: 0, codes: {}, items: {} },
+    orders: { n: 0, r: 0, attributed: 0, returning: 0, codes: {}, items: {}, free: 0, freeItems: {} },
   };
   const visitors = new Set();
   const devVisitors = {};
@@ -184,6 +190,12 @@ export function summarise(day, pvs, cos, ords) {
   /* orders placed this day (attributed or not) */
   for (const o of dayOrders) {
     const ord = out.orders;
+    if (!(o.total > 0)) {
+      ord.free++;
+      for (const c of o.codes || []) { const x = ord.codes[c] || (ord.codes[c] = { n: 0, r: 0 }); x.f = (x.f || 0) + 1; }
+      for (const it of o.items || []) bump(ord.freeItems, it.t || it.v, it.q);
+      continue;
+    }
     ord.n++; ord.r += o.total;
     if (o.sid || o.vid) ord.attributed++;
     if (o.returning) ord.returning++;

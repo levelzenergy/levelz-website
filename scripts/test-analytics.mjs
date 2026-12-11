@@ -146,11 +146,13 @@ const csv = "﻿" + [HEAD,
   row({ Name: "#1102", Email: "x@example.com", "Financial Status": "paid", Total: "1.00", "Created at": stamp(3), "Lineitem name": "Test", "Payment Method": "Bogus Gateway", Id: "2002" }),
   row({ Name: "#1103", Email: "y@example.com", "Financial Status": "pending", Total: "24.99", "Created at": stamp(4), Id: "2003" }),
   row({ Name: "#1104", Email: "fan@example.com", "Financial Status": "partially_refunded", Currency: "GBP", Subtotal: "24.99", Total: "24.99", "Created at": stamp(2), "Lineitem quantity": "1", "Lineitem name": "Sour Tropical Fruit", Id: "2004", Source: "web" }),
+  row({ Name: "#1105", Email: "creator@example.com", "Financial Status": "paid", Currency: "GBP", Subtotal: "24.99", Total: "0.00", "Discount Code": "LVLZ-FREE-TEST", "Created at": stamp(2), "Lineitem quantity": "2", "Lineitem name": "Sour Mixed Berry", Id: "2005", Source: "shopify_draft_order" }),
+  row({ Name: "#1000", Email: "old@example.com", "Financial Status": "paid", Currency: "GBP", Total: "29.99", "Created at": "2026-09-01 12:00:00 +0100", "Lineitem quantity": "1", "Lineitem name": "Sour Mixed Berry", Id: "1999" }),
   row({ Name: "#1001", Email: "z@example.com", "Financial Status": "paid", Total: "47.98", "Created at": stamp(0), "Lineitem quantity": "2", "Lineitem name": "Sour Mixed Berry", Id: "1001" }),
 ].join("\r\n") + "\r\n";
 const parsed = ordersFromCsv(csv);
 const p1 = parsed.orders.find((o) => o.id === "2001");
-ok(parsed.orders.length === 3 && parsed.skipped.unpaid === 1 && parsed.skipped.test === 1, `CSV: 3 paid orders read, 1 unpaid + 1 test skipped (got ${parsed.orders.length})`);
+ok(parsed.orders.length === 5 && parsed.skipped.unpaid === 1 && parsed.skipped.test === 1, `CSV: 5 paid orders read, 1 unpaid + 1 test skipped (got ${parsed.orders.length})`);
 ok(p1 && p1.total === 3998 && p1.items.length === 2 && p1.codes[0] === "LVLZNSAUSAGE20" && p1.sid === s1.sid, "CSV: totals, both line items, code and visit IDs from Note Attributes");
 ok(!JSON.stringify(parsed).match(/secret person|private road|example\.com/i), "CSV: no names, addresses or emails leave the browser");
 ok(parsed.orders.find((o) => o.id === "2004").returning === 1 && p1.returning === 0, "CSV: same email's later order counts as repeat");
@@ -162,7 +164,7 @@ ok((await call("import-orders", { method: "POST", body: { orders: parsed.orders 
 const bad = await (await call("import-orders", { method: "POST", body: { orders: [{ id: "abc", ts: 1 }, { id: "5", ts: now + 9e9 }] }, csrf: g.csrf })).json();
 ok(bad.imported === 0 && bad.rejected === 2, "server rejects orders with a bad ID or date");
 const up = await (await call("import-orders", { method: "POST", body: { orders: parsed.orders }, csrf: g.csrf })).json();
-ok(up.imported === 3 && up.days.includes(day(now - 3 * 864e5)) && up.days.includes(day(now)), "upload stores the orders and lists their days");
+ok(up.imported === 4 && up.early === 1 && !up.days.some((d) => d < "2026-10-16") && up.days.includes(day(now - 3 * 864e5)) && up.days.includes(day(now)), "upload stores the orders and lists their days");
 ok((await call("rebuild", { method: "POST", body: { days: up.days } })).status === 403, "rebuild without CSRF token refused (403)");
 const rb = await (await call("rebuild", { method: "POST", body: { days: up.days }, csrf: g.csrf })).json();
 ok(rb.left.length === 0 && rb.done.length === up.days.length, "rebuild does every day it was given");
@@ -171,6 +173,12 @@ await call("rebuild", { method: "POST", body: { days: up.days }, csrf: g.csrf })
 const after = await (await call("data?days=30", { csrf: g.csrf })).json();
 const ao = after.totals.orders, bo = before.totals.orders;
 ok(ao.n === bo.n + 2, `uploading twice, and the webhook's order 1001, never count twice (${bo.n} → ${ao.n})`);
+ok(ao.free === (bo.free || 0) + 1 && ao.freeItems["Sour Mixed Berry"] === 2 && ao.codes["LVLZ-FREE-TEST"].f === 1 && ao.codes["LVLZ-FREE-TEST"].n === 0, "£0 order counted as a free order (with its code and pouches), not as an order");
+ok(ao.items["Sour Mixed Berry"] === (bo.items["Sour Mixed Berry"] || 0) + 1, "free pouches kept out of the sold items");
+const year = await (await call("data?days=365", { csrf: g.csrf })).json();
+ok(year.from === "2026-10-16" && year.series[0].day === "2026-10-16" && year.launch === "2026-10-16", "12-month view starts at the new site's launch (16 Oct)");
+const demoYear = await (await call("data?days=365&demo=1", { csrf: g.csrf })).json();
+ok(demoYear.series.length === 365, "demo data still shows the full range");
 ok(ao.r === bo.r + 3998 + 2499, "revenue adds the uploaded totals");
 ok(ao.codes.LVLZNSAUSAGE20 && ao.codes.LVLZNSAUSAGE20.n === 1, "discount code counted (upper case)");
 ok(ao.returning === (bo.returning || 0) + 1, "repeat customer counted");

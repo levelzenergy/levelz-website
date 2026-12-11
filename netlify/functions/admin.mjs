@@ -14,7 +14,7 @@
    Failed logins: 5 per address per 15 minutes, 30 in total per hour. */
 import { createHash } from "node:crypto";
 import { store, getMany, json } from "../lib/store.mjs";
-import { ukDay, addDays, isDay } from "../lib/days.mjs";
+import { ukDay, addDays, isDay, LAUNCH } from "../lib/days.mjs";
 import { rollup, merge, computeDay } from "../lib/rollup.mjs";
 import { fromUpload, saveOrder } from "../lib/orders.mjs";
 import { demoDays } from "../lib/demo.mjs";
@@ -107,10 +107,11 @@ export default async (req, context) => {
     const list = Array.isArray(body.orders) ? body.orders : null;
     if (!list || list.length > 250) return json({ error: "Send up to 250 orders at a time." }, 400);
     const days = new Set();
-    let imported = 0, rejected = 0;
+    let imported = 0, rejected = 0, early = 0;
     for (const o of list) {
       const rec = fromUpload(o);
       if (!rec) { rejected++; continue; }
+      if (ukDay(rec.ts) < LAUNCH) { early++; continue; } /* old Shopify site */
       await saveOrder(rec);
       imported++;
       /* an order counts on its own day, and towards a visit that began the day before */
@@ -118,7 +119,7 @@ export default async (req, context) => {
       days.add(d); days.add(addDays(d, -1));
     }
     const today = ukDay();
-    return json({ imported, rejected, days: [...days].filter((d) => d <= today).sort() });
+    return json({ imported, rejected, early, days: [...days].filter((d) => d <= today).sort() });
   }
 
   if (route === "rebuild" && req.method === "POST") {
@@ -135,20 +136,22 @@ export default async (req, context) => {
     const days = Math.max(1, Math.min(400, parseInt(url.searchParams.get("days") || "30", 10) || 30));
     const to = ukDay();
     const list = (end, n) => Array.from({ length: n }, (_, i) => addDays(end, -i)).reverse();
-    const cur = list(to, days), prev = list(addDays(to, -days), days);
     const demo = url.searchParams.get("demo") === "1";
+    /* real data starts at the new site's launch (demo data shows full ranges) */
+    const live = (l) => (demo ? l : l.filter((d) => d >= LAUNCH));
+    const cur = live(list(to, days)), prev = live(list(addDays(to, -days), days));
     const [a, b] = demo
       ? [demoDays(cur), demoDays(prev)]
       : await Promise.all([getMany(cur.map((d) => `daily/${d}`)), getMany(prev.map((d) => `daily/${d}`))]);
     const strip = (o) => { const { day, built, ...rest } = o; return rest; };
     const totals = a.reduce((acc, d) => merge(acc, strip(d)), {});
-    const before = b.reduce((acc, d) => merge(acc, { sessions: d.sessions, funnel: d.funnel, orders: { n: d.orders.n, r: d.orders.r }, engaged: d.engaged }), {});
+    const before = b.reduce((acc, d) => merge(acc, { sessions: d.sessions, funnel: d.funnel, orders: { n: d.orders.n, r: d.orders.r, free: d.orders.free || 0 }, engaged: d.engaged }), {});
     const series = cur.map((day) => {
       const d = a.find((x) => x.day === day);
       return { day, sessions: d ? d.sessions : 0, add: d ? d.funnel.add : 0, checkout: d ? d.funnel.checkout : 0, paid: d ? d.funnel.paid : 0, revenue: d ? d.orders.r : 0 };
     });
     const built = a.reduce((m, d) => Math.max(m, d.built || 0), 0);
-    return json({ from: cur[0], to, days, totals, prev: before, series, built, demo });
+    return json({ from: cur[0], to, days, launch: LAUNCH, totals, prev: before, series, built, demo });
   }
 
   return json({ error: "Not found" }, 404);
