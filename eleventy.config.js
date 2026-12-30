@@ -164,6 +164,20 @@ export default function (eleventyConfig) {
         return `<div class="table-scroll" role="region" aria-label="${lastHeading.replace(/"/g, "&quot;")} (table)"`;
       });
   });
+  /* Shop strips inside a post: `top` goes in before the first H2 (after the
+     intro); `mid` before the H2 nearest the middle, once a post has 4+ sections.
+     The full shop box at the end stays (post.njk). */
+  eleventyConfig.addFilter("shopStrips", (html, top, mid) => {
+    let out = String(html);
+    const h2s = [...out.matchAll(/<h2 id="[^"]+">/g)].map((m) => m.index);
+    if (!h2s.length) return out;
+    const inserts = [];
+    if (top) inserts.push([h2s[0], top]);
+    if (mid && h2s.length >= 4) inserts.push([h2s[Math.floor(h2s.length / 2)], mid]);
+    /* Insert from the back so earlier offsets stay valid. */
+    inserts.sort((a, b) => b[0] - a[0]).forEach(([at, s]) => { out = out.slice(0, at) + s + "\n" + out.slice(at); });
+    return out;
+  });
   eleventyConfig.addFilter("headings", (html) =>
     [...String(html).matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g)].map((m) => ({ id: m[1], text: stripTags(m[2]) }))
   );

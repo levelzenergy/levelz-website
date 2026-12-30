@@ -1,4 +1,4 @@
-/* Shop content: flavours, power-ups, crew, bundles, narrator lines, creators.
+/* Shop content: flavours, power-ups, crew, bundles, creators.
    Ported from the old data.js. Also sent to the browser as JSON for the cart. */
 export default {
   "legal": "Each serving (2 gummies) contains 150mg of caffeine. Recommended use: Do not exceed 2 gummies per day. Chew thoroughly before swallowing. Intended for healthy adults only. Food supplements are not a substitute for a varied diet and healthy lifestyle. Not recommended if you are pregnant, breastfeeding, have a medical condition or are under medical supervision, please consult with your doctor before taking this product. Excessive consumption may produce laxative effects. Not suitable for children under 18. Keep out of the reach of children.",
@@ -226,15 +226,5 @@ export default {
       "note": "One pouch a month",
       "sub": true
     }
-  ],
-  "narration": {
-    "shop": "Welcome to the cabinet. Two flavours, both £24.99 a pouch. Pick a fighter.",
-    "bundles": "Mix the flavours however you like.",
-    "arcade": "This is my game. Tap to hop me through the bamboo — let's see how far you can get.",
-    "powerups": "Every gummy carries this lot. Click one and I'll explain what it actually does.",
-    "crew": "The five of us. Click a face and I'll tell you what they play and which flavour they take.",
-    "cartAdd": "Nice. That's in the basket — keep shopping or hit checkout when you're ready.",
-    "cartEmpty": "Basket's empty. That's a tragedy I can fix in two clicks.",
-    "done": "Order placed. Go and win something."
-  }
+  ]
 };

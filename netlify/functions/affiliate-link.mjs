@@ -41,7 +41,10 @@ export default async (req) => {
      storefront, never anywhere else). */
   if (!target || !target.searchParams.get("sca_ref")) return notFound(url.origin);
 
-  const dest = new URL(target.pathname + target.search, url.origin);
+  /* Creator links land on the shop page, not the home page: visits that start
+     on /gummies convert several times better (first-party analytics, Dec 2026). */
+  const path = target.pathname === "/" || target.pathname === "" ? "/gummies" : target.pathname;
+  const dest = new URL(path + target.search, url.origin);
   /* Keep any extra tags on the creator's link (utm_source etc.). */
   for (const [k, v] of url.searchParams) if (k !== "slug" && !dest.searchParams.has(k)) dest.searchParams.set(k, v);
 

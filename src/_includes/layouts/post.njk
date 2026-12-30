@@ -7,6 +7,9 @@ layout: layouts/arcade.njk
 {%- set c = blogConfig.categories[category] -%}
 {%- set toc = html | headings -%}
 {%- set faqList = html | faqs -%}
+{%- set shopTo = shop or ("inside" if category == "ingredients" else "product") -%}
+{%- set stripTop %}{{ b.strip(shopTo, blogConfig.links, "top") }}{% endset -%}
+{%- set stripMid %}{{ b.strip(shopTo, blogConfig.links, "mid") }}{% endset -%}
 <div class="blog-main">
 <div class="wrap">
   <nav class="crumbs px" aria-label="Breadcrumb">
@@ -40,7 +43,7 @@ layout: layouts/arcade.njk
       <div class="tldr slab slab--lit"><h2 class="tldr__title caps">Quick answer</h2><p>{{ tldr }}</p></div>
       {%- endif %}
       <div class="prose">
-{{ html | safe }}
+{{ html | shopStrips(stripTop, stripMid) | safe }}
       </div>
       <section class="author-box slab" aria-labelledby="about-author">
         {{ b.avatar(author, 64) }}

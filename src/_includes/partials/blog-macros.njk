@@ -32,6 +32,22 @@
 </section>
 {%- endmacro %}
 
+{#- Compact shop strip for inside a post. `to`: product | berry | tropical | inside.
+    A post sets `shop:` in its front matter; ingredient posts default to "inside". -#}
+{% macro strip(to, links, where) -%}
+{%- set to = to if to in ["product", "berry", "tropical", "inside"] else "product" -%}
+{%- if to == "berry" -%}{% set copy = "Sour Mixed Berry caffeine gummies: 150mg caffeine a serving, zero sugar, £24.99 a pouch with free UK delivery." %}{% set label = "Shop Sour Mixed Berry" %}
+{%- elif to == "tropical" -%}{% set copy = "Sour Tropical Fruit caffeine gummies: 150mg caffeine a serving, zero sugar, £24.99 a pouch with free UK delivery." %}{% set label = "Shop Sour Tropical Fruit" %}
+{%- elif to == "inside" -%}{% set copy = "Every Levelz serving has 150mg caffeine, 150mg L-theanine and 500mg Lion's Mane, with zero sugar. See the full label." %}{% set label = "What's inside" %}
+{%- else -%}{% set copy = "Levelz caffeine gummies: 150mg caffeine a serving, zero sugar, £24.99 a pouch with free UK delivery." %}{% set label = "Shop gummies" %}
+{%- endif -%}
+<aside class="bstrip slab" aria-label="Shop Levelz gummies">
+  <img class="bstrip__pouch" src="/assets/product/pouch-{{ 'berry' if to == 'berry' else 'tropical' }}-front.png" alt="" eleventy:widths="120" sizes="60px" loading="lazy">
+  <p class="bstrip__copy">{{ copy }}</p>
+  <a class="pbtn pbtn--sm" href="{{ links[to] }}" data-track="blog-strip-{{ where }}">{{ label }}</a>
+</aside>
+{%- endmacro %}
+
 {% macro catStrip(L, blogConfig) -%}
 <nav class="cat-strip" aria-label="Blog categories">
   <a class="chip" href="/blog/"{% if not L.activeCat %} data-on="1" aria-current="page"{% endif %}>All <span>{{ L.total }}</span></a>

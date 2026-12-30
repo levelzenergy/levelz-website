@@ -261,6 +261,7 @@ document.addEventListener('click', (e) => {
   burst = burst.filter((c) => tnow - c.t < 800 && Math.abs(c.x - e.clientX) < 40 && Math.abs(c.y - e.clientY) < 40);
   burst.push({ t: tnow, x: e.clientX, y: e.clientY });
   const el = t.closest(INTERACTIVE);
+  if (t.closest('canvas, .game__frame')) return; /* tapping fast is how the game is played */
   if (burst.length === 3) track('rage', { at: el ? nameOf(el) : deadName(t) || where(t) + ':' + slug(t.tagName) });
 
   if (!el) {

@@ -31,6 +31,12 @@
 .bcard__title{margin:0;font-size:23px;line-height:var(--line-height-heading);letter-spacing:.01em;text-shadow:3px 3px 0 var(--levelz-purple)}
 .bcard__title a{color:var(--text-body);text-decoration:none}
 .bcard__title a:hover{color:var(--levelz-pink)}
+/* The whole card is the link, not just the title; the category chip stays its own link. */
+.bcard{position:relative}
+.bcard__title a::after{content:"";position:absolute;inset:0;z-index:1}
+.bcard__title a:focus-visible::after{outline:3px solid var(--levelz-yellow);outline-offset:-3px}
+.bcard__cat{position:relative;z-index:2}
+.bcard:hover .bcard__title a{color:var(--levelz-pink)}
 .bcard__excerpt{margin:0;font-size:var(--font-size-body-s);line-height:var(--line-height-body);color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .bcard__meta{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;white-space:nowrap;min-width:0;margin:auto 0 0;padding-top:var(--space-3);color:var(--text-faint)}
 /* author, date and read time always stay on one line; the author icon sits without a box */
@@ -115,6 +121,13 @@
 .author-box__role{font-family:var(--font-pixel);font-size:10px;color:var(--text-accent-purple)}
 
 /* ---- Shop card: two bobbing pouches, falling gummy stars, a button under each ---- */
+.bstrip{display:flex;align-items:center;gap:var(--space-4);padding:var(--space-4) var(--space-5);margin:2em 0}
+.bstrip picture{display:contents}
+.bstrip__pouch{width:60px;height:auto;flex:0 0 auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+.bstrip__copy{margin:0;flex:1 1 auto;font-size:var(--font-size-copy);line-height:1.4;color:var(--levelz-white)}
+.prose .bstrip .pbtn{flex:0 0 auto;color:#fff;text-decoration:none}
+.prose .bstrip .pbtn:hover{color:#fff}
+@media (max-width:560px){.bstrip{flex-wrap:wrap}.bstrip__copy{flex-basis:calc(100% - 60px - var(--space-4))}.bstrip .pbtn{width:100%}}
 .bcta{position:relative;overflow:hidden;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-5);padding:var(--space-6) var(--space-5);margin-top:var(--space-8);background:linear-gradient(135deg,var(--ink-3) 0%,var(--ink-2) 100%)}
 .bcta::before{content:"";position:absolute;inset:0;background:var(--gradient-electric);opacity:.08;pointer-events:none}
 .bcta__item{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:var(--space-5)}

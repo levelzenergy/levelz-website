@@ -21,6 +21,7 @@ keywords: ["one", "two"]
 related: [other-slug, another-slug]
 tldr: "Summary shown in the box under the hero"
 draft: true                    # optional: shows in local preview, never published
+shop: berry                    # optional: where the in-post shop strips point (product | berry | tropical | inside). Ingredient posts default to inside, everything else to product
 ---
 ```
 

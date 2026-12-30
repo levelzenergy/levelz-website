@@ -1236,6 +1236,9 @@ if (canvas) {
     if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); go(); }
   });
   ui.overlay.addEventListener('mousedown', (e) => { if (phase === 'idle' && e.target === ui.overlay) { e.preventDefault(); go(); } });
+  /* Phones: a tap on the idle overlay starts straight away, without waiting for
+     the browser's synthesised mouse event (which some in-app browsers never send). */
+  ui.overlay.addEventListener('touchstart', (e) => { if (phase === 'idle' && e.target === ui.overlay) { e.preventDefault(); go(); } }, { passive: false });
   $('[data-g-start]').addEventListener('click', go);
   $('[data-g-again]').addEventListener('click', go);
 

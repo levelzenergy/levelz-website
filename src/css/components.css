@@ -55,8 +55,13 @@ picture{display:contents}
 .attract__stats span{font-size:10px;color:rgba(252,252,252,.7)}
 .attract__art{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:0;min-height:520px}
 .attract__art picture{display:contents}
-.attract__pouch{position:relative;z-index:1;width:62%;max-width:340px;height:auto;filter:drop-shadow(0 20px 30px rgba(0,0,0,.6))}
-.attract__pouch--2{margin-left:-52px;animation-delay:.5s}
+.attract__pouch{position:relative;z-index:1;width:62%;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:10px;text-decoration:none}
+.attract__pouchimg{width:100%;height:auto;filter:drop-shadow(0 20px 30px rgba(0,0,0,.6))}
+.attract__pouch--2{margin-left:-52px}
+.attract__pouch--2 .attract__pouchimg{animation-delay:.5s}
+.attract__pouchname{font-size:9px;letter-spacing:.08em;color:var(--levelz-white);text-align:center;text-shadow:2px 2px 0 var(--levelz-purple);transition:color var(--duration-fast) var(--ease-standard)}
+.attract__pouch:hover .attract__pouchname,.attract__pouch:focus-visible .attract__pouchname{color:var(--levelz-yellow)}
+.attract__pouch:hover .attract__pouchimg{transform:translateY(-6px)}
 .attract__gummy{position:absolute;z-index:3}
 .attract__gummy--a{top:6px;left:0;width:58px;transform:rotate(-16deg)}
 .attract__gummy--b{bottom:34px;right:-8px;width:52px;transform:rotate(22deg)}
@@ -108,6 +113,7 @@ body.calm .rail__panda,body.gaming .rail__panda{animation-play-state:paused}
 .game__over[hidden]{display:none}
 .game__over[data-phase="idle"]{cursor:pointer}
 .game__idle,.game__end{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
+.game__endbtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .game__idle[hidden],.game__end[hidden],.game__name[hidden],[data-g-handle][hidden]{display:none}
 .game__result{font-size:12px}
 .game__namelbl{line-height:1.8}
@@ -262,10 +268,6 @@ body.calm .foot__links a,body.calm .foot__links button{font-family:var(--font-di
 .drawer__msg{margin:0;font-size:13px;line-height:1.6;color:var(--text-body)}
 .drawer__msg:empty{display:none}
 
-/* ---- Narrator ---- */
-.narr[hidden]{display:none}
-.narr__b p{margin:0;font-size:14px;line-height:1.6;color:var(--text-body);text-wrap:pretty}
-
 /* ---- Cookie banner ---- */
 .lzc{position:fixed;z-index:2147483000;font:500 16px/1.5 "Barlow",system-ui,sans-serif;color:#c9c7d6}
 .lzc h2{margin:0 0 8px;color:#fcfcfc;font:700 20px/1.05 "Chakra Petch",sans-serif;text-transform:uppercase}
@@ -327,11 +329,6 @@ body.calm .loved__track{animation:none}
 body.calm .loved__viewport{overflow-x:auto;scrollbar-width:none}
 @media (prefers-reduced-motion:reduce){.loved__track,.marq__track{animation:none!important}.loved__viewport{overflow-x:auto}}
 
-/* ---- Narrator sits bottom-left, clear of the basket and its checkout button ---- */
-.narr{left:20px;right:auto;flex-direction:row-reverse}
-.narr__b::after{right:auto;left:-11px;border-left:0;border-right:11px solid var(--levelz-white)}
-.narr__x{left:auto;right:-11px}
-@media (max-width:560px){.narr{left:12px;right:12px;bottom:12px;max-width:none}.narr__p{width:56px}}
 
 /* ---- Power-ups: bigger Kumo beside the description ---- */
 .powerups .dlg__row>img{width:128px;height:128px;image-rendering:pixelated}

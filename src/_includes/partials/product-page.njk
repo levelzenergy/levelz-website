@@ -13,6 +13,7 @@
           <img class="gallery__img{% if s.fill %} gallery__img--fill{% endif %}" src="{{ s.src }}" alt="Levelz {{ f.name }} caffeine gummies, {{ s.label | lower }}" data-shot="{{ loop.index0 }}"{% if not loop.first %} hidden{% endif %} eleventy:widths="480,800,1200" sizes="(max-width: 900px) 92vw, 760px"{% if loop.first and f.id == fl.id %} loading="eager" fetchpriority="high"{% endif %}>
           {%- endfor %}
           <div class="scan"></div>
+          <button type="button" class="gallery__zoom" data-zoom aria-label="See {{ f.name }} photo larger"><span class="px" aria-hidden="true">⤢ TAP TO ZOOM</span></button>
         </div>
         <div class="gallery__thumbs" role="group" aria-label="{{ f.name }} photos">
           {%- for s in product.shots[f.id] %}
@@ -49,13 +50,21 @@
         {%- endfor %}
       </div>
       <div class="slab slab--lit buybox">
+        <fieldset class="packs">
+          <legend class="px lbl">HOW MANY POUCHES</legend>
+          <label class="pack">
+            <input type="radio" name="pack" value="one" checked data-p-pack>
+            <span class="pack__body"><b class="caps">1 pouch</b><span class="pack__sub"><span data-p-pack-name>{{ fl.name }}</span> · 30 servings</span></span>
+            <b class="pack__price">£{{ fl.price }}</b>
+          </label>
+          <label class="pack">
+            <input type="radio" name="pack" value="both" data-p-pack>
+            <span class="pack__body"><b class="caps">2 pouches, one of each</b><span class="pack__sub">Sour Mixed Berry + Sour Tropical Fruit · 60 servings</span></span>
+            <b class="pack__price">£{{ ((fl.price | float) * 2) | round(2) }}</b>
+          </label>
+        </fieldset>
         <div class="buybox__row">
-          <div class="qty qty--lg" role="group" aria-label="Number of pouches">
-            <button type="button" class="caps" data-p-qty="-1" aria-label="Fewer pouches">−</button>
-            <output class="caps" data-p-qty-out aria-live="polite">1</output>
-            <button type="button" class="caps" data-p-qty="1" aria-label="More pouches">+</button>
-          </div>
-          <div class="buybox__price"><b data-p-total>£24.99</b><span class="px lbl" data-p-unit>£24.99 / POUCH</span></div>
+          <div class="buybox__price"><b data-p-total>£{{ fl.price }}</b><span class="px lbl" data-p-unit>£{{ fl.price }} / POUCH</span></div>
         </div>
         <div class="buybox__actions">
           <button type="button" class="pbtn" data-add="{{ fl.id }}" data-bundle="single" data-qty="1" data-track="product-add" data-p-add>Add to basket</button>
@@ -92,6 +101,19 @@
       </div>
     </div>
   </div>
+  {#- Phones: Add to basket follows the reader once the buy box has scrolled away (product.js). -#}
+  <div class="stickybuy" data-p-sticky hidden>
+    <div class="stickybuy__txt"><b class="caps" data-p-sticky-name>{{ fl.name }}</b><span data-p-sticky-price>£{{ fl.price }}</span></div>
+    <button type="button" class="pbtn pbtn--sm" data-p-sticky-add data-track="sticky-add">Add to basket</button>
+  </div>
+  {#- Photo lightbox: opened by the zoom button or a tap on the main photo (product.js). -#}
+  <dialog class="lightbox" data-lightbox aria-label="Product photos">
+    <button type="button" class="lightbox__x" data-lb-close aria-label="Close"><span aria-hidden="true">✕</span></button>
+    <button type="button" class="lightbox__nav lightbox__nav--prev" data-lb-prev aria-label="Previous photo"><span aria-hidden="true">◀</span></button>
+    <figure class="lightbox__fig" data-lb-fig></figure>
+    <button type="button" class="lightbox__nav lightbox__nav--next" data-lb-next aria-label="Next photo"><span aria-hidden="true">▶</span></button>
+    <p class="px lightbox__count" data-lb-count aria-live="polite"></p>
+  </dialog>
 </section>
 
 {#- ======================= Actives ======================= -#}

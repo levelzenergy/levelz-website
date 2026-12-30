@@ -1,5 +1,5 @@
 /* Shared behaviour for the arcade pages: header, display mode, cart drawer,
-   panda narrator, add-to-cart buttons and the newsletter form. */
+   add-to-cart buttons and the newsletter form. */
 import { DATA, onCart, add, setQty, lines, count, total } from './store.js';
 import { configured, checkoutUrl } from './shopify.js';
 import { track, fail } from './track.js';
@@ -79,45 +79,6 @@ document.addEventListener('click', (e) => {
 });
 if (location.hash) requestAnimationFrame(() => scrollToId(location.hash.slice(1)));
 
-/* ---------------- Narrator ---------------- */
-const narr = $('[data-narr]');
-const narrText = $('[data-narr-text]');
-/* Home talks from the start; the product page only pipes up after an add. */
-const isHome = !!document.getElementById('shop');
-let said = isHome ? 'shop' : null;
-let narrOff = !isHome;
-let scrolledPast = false;
-function renderNarr() {
-  if (!narr) return;
-  const msg = said && DATA.narration[said];
-  const drawerOpen = drawer && drawer.dataset.open === '1';
-  const show = !!msg && !narrOff && scrolledPast && !drawerOpen;
-  if (show && narrText.textContent !== msg) narrText.textContent = msg;
-  narr.hidden = !show;
-}
-export function narrate(key) {
-  if (said === key && !narrOff) return;
-  said = key;
-  narrOff = false;
-  renderNarr();
-}
-if (narr) {
-  $('[data-narr-close]').addEventListener('click', () => { narrOff = true; renderNarr(); });
-  const onScroll = () => {
-    const past = window.scrollY > 240;
-    if (past !== scrolledPast) { scrolledPast = past; renderNarr(); }
-  };
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-  /* Never let the bubble sit on top of whatever has keyboard focus. */
-  document.addEventListener('focusin', (e) => {
-    if (narr.hidden || narr.contains(e.target)) return;
-    const a = narr.getBoundingClientRect();
-    const b = e.target.getBoundingClientRect();
-    if (a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top) { narrOff = true; renderNarr(); }
-  });
-}
-
 /* ---------------- Section tracking (home page) ---------------- */
 const navLinks = $$('.hud__link[data-section]');
 const sections = navLinks.map((a) => document.getElementById(a.dataset.section)).filter(Boolean);
@@ -131,8 +92,6 @@ if (sections.length) {
       a.dataset.on = on ? '1' : '0';
       if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
     });
-    const key = cur ? cur.id : 'shop';
-    if (said !== 'cartAdd' && DATA.narration[key] && said !== key) { said = key; renderNarr(); }
   }, { rootMargin: `-${HUD_OFFSET + 64}px 0px -55% 0px` });
   sections.forEach((s) => io.observe(s));
 }
@@ -182,7 +141,6 @@ export function openCart() {
   if (hud && hud.dataset.menu === '1') { hud.dataset.menu = '0'; if (burger) burger.setAttribute('aria-expanded', 'false'); }
   drawer.dataset.open = '1';
   scrim.dataset.open = '1';
-  renderNarr();
   $('[data-cart-close]').focus();
 }
 
@@ -191,7 +149,6 @@ export function closeCart() {
   drawer.dataset.open = '0';
   scrim.dataset.open = '0';
   msg.textContent = '';
-  renderNarr();
   const back = lastFocus && lastFocus !== document.body && document.contains(lastFocus) && !drawer.contains(lastFocus) ? lastFocus : $('.hud__cart');
   back.focus();
 }
@@ -216,10 +173,7 @@ if (drawer) {
     }
   });
   document.addEventListener('keydown', (e) => {
-    if (drawer.dataset.open !== '1') {
-      if (e.key === 'Escape' && narr && !narr.hidden) { narrOff = true; renderNarr(); }
-      return;
-    }
+    if (drawer.dataset.open !== '1') return;
     if (e.key === 'Escape') { e.preventDefault(); closeCart(); return; }
     if (e.key !== 'Tab') return;
     const f = focusables();
@@ -253,8 +207,6 @@ document.addEventListener('click', (e) => {
   add(b.dataset.add, b.dataset.bundle || 'single', n);
   const fl = DATA.flavours.find((f) => f.id === b.dataset.add);
   if (live && fl) live.textContent = `${fl.name} added to basket`;
-  said = 'cartAdd';
-  narrOff = false;
   openCart();
 });
 

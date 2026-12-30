@@ -141,6 +141,16 @@ Owner works plan-first: evaluate and plan before big changes, then implement. Br
 - Owner decisions: authors stay first-name only (no full names/LinkedIn, no reviewer); creator pages stay indexable as they are; ignore non-UK traffic; naming competitors (Sneak, Myprotein…) in comparisons is fine; no reviews platform or Merchant Center yet; lab/GMP proof to follow later.
 - `blog.` / `brand.` are Netlify domain aliases with DNS pointing at Netlify, but on 2026-11-23 the certificate only covered `*.netlify.app`, so HTTPS failed: renew the certificate in Netlify (Domain management › HTTPS).
 
+## Done in session 7 (2026-12-30) — CRO round 1 (from the first-party analytics report)
+- Three new creators (Andybrew3, ZoomNineTails, GotGames_TB) in `creators.js`; channel links still to come.
+- **Product page:** tap the main photo (or "Tap to zoom") opens a `<dialog class="lightbox">` with swipe/arrow keys between shots; the quantity stepper is gone, replaced by a **pack picker** ("1 pouch" / "2 pouches, one of each" = two single lines in the basket; Buy it now and Shop Pay follow it); on ≤760px a **sticky Add to basket bar** (`.stickybuy`) appears once the buy box scrolls off the top. Events `zoom` and `pack` go to `track()`.
+- **Panda narrator removed** (owner decision: no use, AI-sounding copy): partial, JS, CSS and `narration` data all deleted.
+- **Dead taps fixed:** whole home flavour card and whole blog card are links (`::after` stretched over the card; buttons/category chip sit above it); hero pouches link to their flavour pages with the flavour name under each.
+- **Blog shop strips:** `shopStrips` filter (eleventy.config.js) puts a compact strip (`b.strip`, `.bstrip`) before the first H2 and before the middle H2 (posts with 4+ sections); the full box at the end stays. Target comes from `shop:` front matter (product | berry | tropical | inside); ingredient posts default to `inside`.
+- **Game:** "Shop gummies" on the game-over screen; a tap on the idle overlay starts the game at once (touchstart); taps on the canvas no longer count as rage clicks in `track.js`.
+- **Creator links land on `/gummies`:** `affiliate-link.mjs` rewrites a `/` destination to `/gummies` (visits that start on the shop page convert ~6× better). Dashboard Link builder defaults to Gummies. Social bios still to be updated by the owner.
+- Not done from the report: reviews/quotes (owner to supply), Shopify 2-pouch automatic discount (owner, in Shopify), newsletter incentive copy, Android/in-app browser checkout test.
+
 ## Shopify original DNS (backup, before moving the domain to Netlify)
 - `levelzenergy.co.uk` A `23.227.38.65`
 - `www.levelzenergy.co.uk` CNAME `shops.myshopify.com`

@@ -26,7 +26,6 @@
    take a quarter of the screen, so it scrolls away with the page. */
 @media (orientation:landscape) and (max-height:500px){
   .hud{position:relative}
-  .narr{display:none}
 }
 
 /* ---------- Hero ---------- */
@@ -47,8 +46,9 @@
 @media (max-width:760px){
   .attract__copy>.eyebrow{white-space:nowrap;font-size:clamp(6px,calc((100vw - 2 * var(--layout-gutter)) / 40),10px)}
   body.calm .attract__copy>.eyebrow{font-size:clamp(6px,calc((100vw - 2 * var(--layout-gutter)) / 44),12px)!important}
-  .attract__pouch{flex-shrink:0;width:64%;max-width:375px}
-  .attract__pouch--2{margin-left:-27%}
+  .attract__pouch{flex-shrink:0;width:57%;max-width:375px}
+  .attract__pouch--2{margin-left:-14%}
+  .attract__pouchname{font-size:7px;letter-spacing:.04em}
 }
 /* Phone landscape: copy and pouches side by side, compact. */
 @media (orientation:landscape) and (max-height:500px) and (max-width:1024px){
@@ -86,13 +86,11 @@
 .game__frame.is-full .game__over{padding-top:64px}
 .game__frame.is-full .game__name input{font-size:16px} /* 16px stops iOS zooming in on focus */
 html.game-full,html.game-full body{overflow:hidden}
-html.game-full .narr{display:none}
 
 /* Tablet landscape: game board sits under the canvas only when tight. */
 @media (min-width:901px) and (max-width:1100px){
   .ggame{grid-template-columns:minmax(0,1fr) 220px}
 }
-
 
 /* ---------- Crew ----------
    Phones: an odd last card (Rich) sits centred, and the setup/session box
@@ -108,7 +106,6 @@ html.game-full .narr{display:none}
   .crew__close{display:flex;position:absolute;top:0;right:0;width:44px;height:44px;align-items:center;justify-content:center;border:3px solid var(--ink-0);border-radius:var(--radius-pill);background:var(--levelz-pink);color:#fff;box-shadow:0 4px 0 #9c0a56;cursor:pointer}
   .crew__facts{grid-template-columns:minmax(0,1fr)}
   html.crew-open,html.crew-open body{overflow:hidden}
-  html.crew-open .narr{display:none}
 }
 
 /* ---------- Blog ---------- */

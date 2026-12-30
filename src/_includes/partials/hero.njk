@@ -35,8 +35,14 @@
     <div class="attract__art">
       <div class="attract__pouches">
         {{ fx.drops(16, 0, 0) }}
-        <img class="bob attract__pouch" src="/assets/product/pouch-tropical-front.png" alt="Levelz Sour Tropical Fruit caffeine gummies pouch" eleventy:widths="400,800" sizes="(max-width: 900px) 56vw, 340px" loading="eager" fetchpriority="high">
-        <img class="bob attract__pouch attract__pouch--2" src="/assets/product/pouch-berry-front.png" alt="Levelz Sour Mixed Berry caffeine gummies pouch" eleventy:widths="400,800" sizes="(max-width: 900px) 56vw, 340px" loading="eager">
+        <a class="attract__pouch" href="/gummies/sour-tropical-fruit" data-track="hero-pouch-tropical">
+          <img class="bob attract__pouchimg" src="/assets/product/pouch-tropical-front.png" alt="Levelz Sour Tropical Fruit caffeine gummies pouch" eleventy:widths="400,800" sizes="(max-width: 900px) 56vw, 340px" loading="eager" fetchpriority="high">
+          <span class="px attract__pouchname">SOUR TROPICAL FRUIT</span>
+        </a>
+        <a class="attract__pouch attract__pouch--2" href="/gummies/sour-mixed-berry" data-track="hero-pouch-berry">
+          <img class="bob attract__pouchimg" src="/assets/product/pouch-berry-front.png" alt="Levelz Sour Mixed Berry caffeine gummies pouch" eleventy:widths="400,800" sizes="(max-width: 900px) 56vw, 340px" loading="eager">
+          <span class="px attract__pouchname">SOUR MIXED BERRY</span>
+        </a>
         {{ fx.drops(7, 101, 2) }}
         <img class="attract__gummy attract__gummy--a" src="/assets/product/gummy-yellow.png" alt="" width="58" height="56" eleventy:ignore>
         <img class="attract__gummy attract__gummy--b" src="/assets/product/gummy-purple.png" alt="" width="52" height="49" eleventy:ignore>

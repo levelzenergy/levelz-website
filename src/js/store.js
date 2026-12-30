@@ -2,7 +2,7 @@
    The cart is kept in localStorage so it survives moving between pages. */
 
 const raw = document.getElementById('lz-data');
-export const DATA = raw ? JSON.parse(raw.textContent) : { flavours: [], bundles: [], narration: {}, powerups: [], crew: [] };
+export const DATA = raw ? JSON.parse(raw.textContent) : { flavours: [], bundles: [], powerups: [], crew: [] };
 
 const KEY = 'lz-cart-v1';
 const listeners = new Set();

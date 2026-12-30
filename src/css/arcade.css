@@ -105,6 +105,10 @@ a:hover{color:var(--text-link-hover);text-decoration:underline}
 .fcard:hover .fcard__pouch{transform:translateY(-8px) scale(1.04)}
 .fruit{position:absolute;width:56px;opacity:.9;transition:transform var(--duration-slow) var(--ease-arcade)}
 .fcard:hover .fruit{transform:rotate(-12deg) scale(1.12)}
+/* The whole card (pouch included) opens the flavour page; the button stays on top. */
+.fcard h3 a::after{content:"";position:absolute;inset:0;z-index:1}
+.fcard__buy{position:relative;z-index:2}
+.fcard h3 a:focus-visible::after{outline:3px solid var(--levelz-yellow);outline-offset:-3px}
 
 /* Cart drawer */
 .drawer{position:fixed;top:0;right:0;bottom:0;width:400px;max-width:92%;z-index:50;background:var(--ink-2);border-left:3px solid var(--ink-5);display:flex;flex-direction:column;transition:transform var(--duration-slow) var(--ease-standard)}
@@ -132,10 +136,9 @@ body.calm .pbtn:active{transform:scale(.97);box-shadow:none}
 body.calm .pbtn--purple:hover{box-shadow:var(--glow-purple)}
 body.calm .dlg{border-width:1px;border-color:var(--border-hairline);border-radius:var(--radius-md);background:var(--ink-3)}
 body.calm .dlg::before{display:none}
-body.calm .narr{display:none}
 body.calm .meter{border-width:1px;border-radius:var(--radius-sm)}
 body.calm img{image-rendering:auto}
-body.calm .crew img,body.calm .narr img{image-rendering:pixelated}
+body.calm .crew img{image-rendering:pixelated}
 
 /* Mode switch */
 .modes{display:flex;align-items:center;gap:8px;flex:0 0 auto}
@@ -145,12 +148,6 @@ body.calm .crew img,body.calm .narr img{image-rendering:pixelated}
 body.calm .mode{border-width:1px;border-color:var(--border-hairline)}
 body.calm .mode button{font-family:var(--font-display);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
 
-/* ---- Panda narrator ---- */
-.narr{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;align-items:flex-end;gap:12px;max-width:430px;animation:pop .34s var(--ease-arcade)}
-.narr__p{width:76px;flex:0 0 auto}
-.narr__b{position:relative;background:var(--ink-0);border:3px solid var(--levelz-white);padding:14px 16px}
-.narr__b::after{content:"";position:absolute;right:-11px;bottom:17px;width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:11px solid var(--levelz-white)}
-.narr__x{position:absolute;top:-11px;left:-11px;width:24px;height:24px;border-radius:var(--radius-pill);border:3px solid var(--ink-0);background:var(--levelz-pink);color:#fff;font-family:var(--font-display);font-weight:700;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center}
 
 /* ---- Bundles ---- */
 .bundle{position:relative;border:3px solid var(--ink-5);border-radius:var(--radius-lg);background:var(--ink-3);padding:24px 22px;display:flex;flex-direction:column;gap:14px;text-align:left;transition:border-color var(--duration-fast) var(--ease-standard),transform var(--duration-fast) var(--ease-arcade),box-shadow var(--duration-base) var(--ease-out)}
